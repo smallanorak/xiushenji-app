@@ -1,0 +1,117 @@
+// test-html-inline.mjs —— 防漂移：把 xiushenji-demo.html 的内联脚本放进 vm 跑一遍，
+// 校验页面内的常量与纯函数和模块层（core-*.js）保持一致。
+// 单文件原型必须能双击运行，所以逻辑会在 HTML 里再写一份；这个测试就是那份拷贝的守门人。
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { QUICK_TAGS as MODULE_QUICK_TAGS } from './core-quick.js';
+import { DB_VERSION_CURRENT, LOCAL_SCHEMA_CURRENT } from './core-migrate.js';
+import { parseAmount as moduleParseAmount } from './core-math.js';
+
+const html = fs.readFileSync(new URL('./xiushenji-demo.html', import.meta.url), 'utf8');
+const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.ok(blocks.length >= 1, 'HTML 中应存在内联脚本');
+const code = blocks[blocks.length - 1][1];
+
+// 最小 DOM 桩：只满足顶层语句与本次要调用的函数，不模拟渲染
+const registry = new Map();
+const stubEl = () => ({
+  style: {}, classList: { add() {}, remove() {}, toggle() {} },
+  innerHTML: '', textContent: '', value: '', appendChild() {}, addEventListener() {}
+});
+const getEl = (id) => {
+  if (!registry.has(id)) registry.set(id, stubEl());
+  return registry.get(id);
+};
+const sandbox = {
+  document: {
+    addEventListener() {},
+    getElementById: getEl,
+    querySelector: () => stubEl(),
+    querySelectorAll: () => [],
+    createElement: () => stubEl(),
+    documentElement: stubEl()
+  },
+  window: {},
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  navigator: {},
+  console,
+  setTimeout, clearTimeout, setInterval, clearInterval,
+  Date, Math, Number, String, Object, Array, JSON, Set, Map, RegExp, Error, isFinite, isNaN, parseInt, parseFloat
+};
+vm.createContext(sandbox);
+vm.runInContext(
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid };',
+  sandbox
+);
+const inline = sandbox.__inline;
+
+// 1. 版本号与模块层一致
+assert.equal(inline.DB_VERSION, DB_VERSION_CURRENT, 'HTML 的 DB_VERSION 必须与模块层一致');
+assert.equal(inline.LOCAL_SCHEMA_VERSION, LOCAL_SCHEMA_CURRENT, 'HTML 的 LOCAL_SCHEMA_VERSION 必须与模块层一致');
+assert.equal(inline.DB_VERSION, 2);
+
+// 2. 快捷记账登记表与模块层逐字一致（防两处改一处）
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inline.QUICK_TAGS)),
+  JSON.parse(JSON.stringify(MODULE_QUICK_TAGS)),
+  'QUICK_TAGS 在 HTML 与 core-quick.js 中必须一致'
+);
+
+// 3. 每个登记的分类都能在 CATEGORIES 里找到，数量 > 0
+for (const rt of Object.keys(inline.QUICK_TAGS)) {
+  for (const ty of Object.keys(inline.QUICK_TAGS[rt])) {
+    const names = (inline.CATEGORIES[rt]?.[ty] || []).map(c => c.name);
+    for (const t of inline.QUICK_TAGS[rt][ty]) {
+      assert.ok(names.includes(t.category), `${rt}/${ty} 的「${t.category}」不在 CATEGORIES 中`);
+      assert.ok(t.amount > 0, `${rt}/${ty} 的「${t.category}」数量必须 > 0`);
+    }
+  }
+}
+
+// 4. 页面内 quickTagsOf：解析出的标签带单位/颜色/数量
+const emo = inline.quickTagsOf('emotion', 'expense');
+assert.equal(emo.length, 4);
+assert.equal(emo[0].name, '焦虑');
+assert.equal(emo[0].unit, '次');
+assert.ok(/^#[0-9A-Fa-f]{6}$/.test(emo[0].color));
+const energy = inline.quickTagsOf('energy', 'income');
+assert.equal(energy.length, 3);
+assert.equal(energy[0].amount, 80);
+assert.equal(energy[0].unit, '点');
+
+// 5. 未登记资源返回空，不抛错（跨 vm realm，用 JSON 归一后比较）
+assert.deepEqual(JSON.parse(JSON.stringify(inline.quickTagsOf('money', 'expense'))), []);
+assert.deepEqual(JSON.parse(JSON.stringify(inline.quickTagsOf('time', 'income'))), []);
+
+// 6. 页面内 parseAmount 与模块层对同一批输入结果一致（含负数拒绝）
+const cases = ['12.5', '  100  ', '花了35.5元', '', null, 'abc', '-5', '−5', '0', '0.001', '1.005'];
+for (const c of cases) {
+  assert.equal(inline.parseAmount(c), moduleParseAmount(c), `parseAmount(${JSON.stringify(c)}) 两份实现不一致`);
+}
+
+// 7. escapeHtml 关键字符全部转义
+assert.equal(inline.escapeHtml('<img src=x onerror=alert(1)>').includes('<'), false);
+assert.equal(inline.escapeHtml('"a"&\'b\''), '&quot;a&quot;&amp;&#39;b&#39;');
+
+// 8. 快捷区渲染：情感支出出 4 个标签，切到金钱整块隐藏
+inline.state.currentTab = 'emotion';
+inline.state.recordType = 'expense';
+inline.updateCategoryGrid();
+const quickBox = getEl('quickTags');
+assert.ok(quickBox.innerHTML.includes('焦虑'), '情感支出应渲染「焦虑」标签');
+assert.ok(quickBox.innerHTML.includes('一键记下 · 消耗'), '应显示消耗分组标题');
+assert.equal(quickBox.style.display, 'block');
+
+inline.state.currentTab = 'money';
+inline.updateCategoryGrid();
+assert.equal(quickBox.style.display, 'none', '金钱无快捷标签时应整块隐藏');
+assert.equal(quickBox.innerHTML, '', '隐藏时应清空内容，不留空壳');
+
+inline.state.currentTab = 'energy';
+inline.state.recordType = 'income';
+inline.updateCategoryGrid();
+assert.ok(quickBox.innerHTML.includes('充沛'), '精力收入应渲染「充沛」标签');
+assert.ok(quickBox.innerHTML.includes('80点'), '标签应带出预设数量与单位');
+
+console.log('✅ html-inline 一致性测试通过');
