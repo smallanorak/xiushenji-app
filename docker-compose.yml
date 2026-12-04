@@ -23,7 +23,7 @@ services:
     environment:
       TZ: Asia/Shanghai
       SPRING_PROFILES_ACTIVE: mysql
-      DB_URL: jdbc:mysql://mysql:3306/xiushenji?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true
+      DB_URL: jdbc:mysql://mysql:3306/xiushenji?useUnicode=true&characterEncoding=utf8&connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true
       DB_USER: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请设置 MYSQL_ROOT_PASSWORD}
       # 不提供默认密钥：未设置时启动守卫会拒绝启动，避免把示例密钥带上线

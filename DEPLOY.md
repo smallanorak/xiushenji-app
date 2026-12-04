@@ -38,7 +38,7 @@
 3. 换设备时登录同一账号即可拉回记录；未登录时记录只在本机。
 
 ### 数据归属与切换账号
-- 每条本地记录都带账号归属。**换账号不会删除、也不会上传上一个账号的记录**；同步卡片会提示「另有 N 条属于其他账号」。
+- 每条本地记录都带账号归属。**换账号不会删除、也不会上传上一个账号的记录**；记录列表、回收站、额度与成就都只展示当前账号作用域内的数据。
 - 远端删除会传播到其他设备，但本地只是移入回收站，不物理删除。
 
 ### 生产环境必须覆盖的配置
@@ -49,6 +49,7 @@
 | `XIUSHENJI_JWT_SECRET` | 令牌签名密钥，至少 32 字符；不设置会启动失败，不再有仓库默认值可用 |
 | `XIUSHENJI_CORS_ORIGINS` | 允许的前端来源，逗号分隔；生产不允许 `*` |
 | `SPRING_PROFILES_ACTIVE=mysql` | 使用 MySQL 档（`DB_URL` / `DB_USER` / `DB_PASSWORD` 走环境变量，Flyway 建表） |
+| `DB_URL` | 默认已带 `connectionTimeZone=%2B08:00`；官方 MySQL 镜像默认不加载时区表，不要改成 `Asia/Shanghai`，否则 Flyway 会报 `Unknown or incorrect time zone` |
 
 示例：
 
@@ -67,7 +68,7 @@ java -jar target/xiushenji-server-0.1.0.jar
 - 数据库结构由 Flyway 管理；`V1__init.sql` 建表、`V2__idempotency.sql` 给 `record` 补 `client_id` 与唯一索引、`V3__datetime.sql` 把时间列改为 `DATETIME(3)`，老库升级前先备份。
 
 ### 服务端备份（MySQL）
-- 每日执行 `DB_PASSWORD=... ./scripts/backup-mysql.sh /var/backups/xiushenji`，脚本用 `mysqldump --single-transaction`，保留 7 天。
+- 每日执行 `DB_PASSWORD=... ./scripts/backup-mysql.sh /var/backups/xiushenji`，脚本用 `mysqldump --single-transaction --no-tablespaces`，保留 7 天；备份账号不需要 `PROCESS` 权限。
 - 至少做一次恢复演练：`gunzip -c <file>.sql.gz | mysql -h <host> -u <user> -p <db>`，核对记录数与最新一条时间。
 - `docker-compose.yml` 提供 app + MySQL 8 的最小本地编排；启动前必须设置 `MYSQL_ROOT_PASSWORD` 与 `XIUSHENJI_JWT_SECRET`，例如 `MYSQL_ROOT_PASSWORD='...' XIUSHENJI_JWT_SECRET='...' docker compose up -d`。未设置时 compose 或启动守卫会直接拒绝，不会用示例密钥起服务。生产请限制端口、在反向代理后上 HTTPS。
 

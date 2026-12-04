@@ -40,7 +40,7 @@ node run-tests.mjs          # 9 个测试文件：定点/成就/导出/导入/�
 ```bash
 cd xiushenji-server
 mvn spring-boot:run -Dspring-boot.run.profiles=dev   # dev 档：内存 H2，自动建表
-mvn test                                             # 35 个用例（18 集成 + 9 守卫 + 4 限流 + 2 报告口径 + 2 就绪探针）
+mvn test                                             # 37 个用例（18 集成 + 11 守卫 + 4 限流 + 2 报告口径 + 2 就绪探针）
 ```
 
 详细接口、表结构与取舍见 [`xiushenji-server/README.md`](xiushenji-server/README.md)。

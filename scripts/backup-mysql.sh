@@ -17,7 +17,7 @@ file="$OUT_DIR/${DB_NAME}-${stamp}.sql.gz"
 
 MYSQL_PWD="$DB_PASSWORD" mysqldump \
   --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" \
-  --single-transaction --quick --routines --triggers \
+  --single-transaction --quick --routines --triggers --no-tablespaces \
   "$DB_NAME" | gzip -9 > "$file"
 
 # 保留最近 7 天；更早的自动清理
