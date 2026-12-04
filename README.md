@@ -20,6 +20,7 @@ xiushenji/
 ├── check-env.html           # 真机能力自检页（IndexedDB / 语音 / 通知 / CSS）
 ├── xiushenji-server/        # 后端（Spring Boot 3.3.5 + JDK 17 + MySQL/H2）
 ├── SECURITY.md              # 安全边界、漏洞报告与部署基线
+├── LICENSE                  # Apache License 2.0
 ├── .env.example             # 服务端环境变量示例（真实 .env 已被忽略）
 ├── REVIEW.md ~ REVIEW5.md   # 五轮审核记录；REVIEW4/5 含安全细节，目前仅本地保留
 ├── REGRESSION.md            # 真机矩阵回归清单
@@ -102,3 +103,7 @@ node sync-smoke.mjs http://localhost:8080
 - 回归清单：[`REGRESSION.md`](REGRESSION.md)
 - 原型部署与运维：[`DEPLOY.md`](DEPLOY.md)，环境变量模板：[`.env.example`](.env.example)
 - 后端说明：[`xiushenji-server/README.md`](xiushenji-server/README.md)
+
+## 许可证
+
+Apache License 2.0，见 [`LICENSE`](LICENSE)。Copyright 2026 smallanorak。
