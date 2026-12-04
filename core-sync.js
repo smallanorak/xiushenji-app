@@ -106,14 +106,14 @@ export function remotePatch(view) {
  *   生成一条 updates（远端改过，以远端为准）；
  * - 内容指纹相同的本地未绑定记录只做「绑定」，不重复插入；
  * - 其余远端记录插入本地，id 从 startId 起顺延。
- * demo 记录是内置示例，不参与绑定也不入库。
+ * demo 记录是内置示例，不参与绑定也不入库；回收站记录与别的账号的记录同样不参与。
  */
-export function planMerge(localRecords, remoteViews, startId) {
+export function planMerge(localRecords, remoteViews, startId, ownerKey) {
   const bound = new Set();
   const unboundByFp = new Map();
   for (const r of localRecords || []) {
     if (r.remoteId) bound.add(Number(r.remoteId));
-    else if (!r.demo && r.id != null) unboundByFp.set(fingerprint(r), r);
+    else if (!r.demo && !r.deletedAt && !isForeignRecord(r, ownerKey) && r.id != null) unboundByFp.set(fingerprint(r), r);
   }
 
   const added = [];
@@ -158,10 +158,39 @@ export function planMerge(localRecords, remoteViews, startId) {
 /**
  * 远端删除传播：本地绑定了 remoteId、但远端已不存在的记录。
  * 只能在「完整拉取」（拿到全部页）之后调用，否则会把没翻到的记录误判成已删。
+ * 只处理「明确属于当前账号」的记录：切到另一个账号时，别的账号的记录不在它的远端列表里，
+ * 但那是「不属于这个账号」，不是「被删了」。
  */
-export function planDeletions(localRecords, remoteViews) {
+export function planDeletions(localRecords, remoteViews, ownerKey) {
   const alive = new Set((remoteViews || []).map(v => Number(v.id)));
   return (localRecords || [])
-    .filter(r => r.remoteId && !r.demo && r.id != null && !alive.has(Number(r.remoteId)))
+    .filter(r => r.remoteId && !r.demo && r.id != null && !r.deletedAt
+      && ownerKey && r.owner === ownerKey
+      && !alive.has(Number(r.remoteId)))
     .map(r => r.id);
+}
+
+/** 账号标识：服务器地址 + 用户名，规范化后拼接。用于判断本地记录属于哪个账号。 */
+export function ownerKeyOf(serverUrl, username) {
+  const server = String(serverUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+  const user = String(username || '').trim().toLowerCase();
+  if (!server || !user) return '';
+  return server + '|' + user;
+}
+
+/** 这条记录是不是别的账号的（有归属且与当前账号不同）。 */
+export function isForeignRecord(record, ownerKey) {
+  return !!record && !!record.owner && !!ownerKey && record.owner !== ownerKey;
+}
+
+/**
+ * 删除传播的保险丝：一批待删记录（>= 3 条）遇上远端总量骤降（清零、或比上次少一半以上）时，
+ * 先别删——很可能是服务端重建/换库/登错账号，而不是用户真的删光了。
+ * 单条删除不放行会误伤「在另一台设备上删掉最后一笔」的日常操作，而本地已是回收站，可恢复。
+ */
+export function shouldPauseDeletions(lastTotal, total, candidateCount) {
+  if (!candidateCount || candidateCount < 3) return false;
+  if (total === 0) return true;
+  const last = Number(lastTotal) || 0;
+  return last >= 3 && total < last * 0.5;
 }

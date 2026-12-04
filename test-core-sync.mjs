@@ -1,7 +1,8 @@
 // test-core-sync.mjs —— 云同步纯逻辑：时间串、载荷、远端转换、指纹与合并计划
 import assert from 'node:assert/strict';
 import {
-  toRecordTime, parseRecordTime, toApiPayload, fromApiRecord, fingerprint, planMerge, planDeletions, SYNC_PAGE_SIZE
+  toRecordTime, parseRecordTime, toApiPayload, fromApiRecord, fingerprint, planMerge, planDeletions, SYNC_PAGE_SIZE,
+  ownerKeyOf, isForeignRecord, shouldPauseDeletions
 } from './core-sync.js';
 
 const d = new Date(2026, 11, 4, 9, 5, 7, 321);
@@ -86,13 +87,44 @@ const legacyPlan = planMerge([{ ...a, id: 1, remoteId: 500, remoteUpdatedAt: '20
   [{ ...remoteViews[0], updatedAt: undefined }], 10);
 assert.deepEqual(legacyPlan.updates, []);
 
-// 远端删除传播：完整拉取后，绑定了 remoteId 却不在列表里的记录判定为已删
-assert.deepEqual(planDeletions([{ ...a, id: 1, remoteId: 500 }, { ...a, id: 2 }], [remoteViews[0]]), []);
+// 远端删除传播：完整拉取后，只有「已绑定 + 归属当前账号 + 不在回收站 + 远端缺失」的记录才算删除
+const ownerA = 'http://localhost:18080|a';
+assert.deepEqual(planDeletions([{ ...a, id: 1, remoteId: 500, owner: ownerA }, { ...a, id: 2 }], [remoteViews[0]], ownerA), []);
 assert.deepEqual(
-  planDeletions([{ ...a, id: 1, remoteId: 500 }, { ...a, id: 2, remoteId: 501 }, { ...a, id: 3 }], [remoteViews[0]]),
+  planDeletions([{ ...a, id: 1, remoteId: 500, owner: ownerA }, { ...a, id: 2, remoteId: 501, owner: ownerA }, { ...a, id: 3 }], [remoteViews[0]], ownerA),
   [2], '只有绑定且远端缺失的记录才算删除，本地未绑定的不动'
 );
-assert.deepEqual(planDeletions([{ ...a, id: 9, remoteId: 777, demo: true }], []), [], 'demo 不参与删除判断');
+assert.deepEqual(planDeletions([{ ...a, id: 9, remoteId: 777, demo: true, owner: ownerA }], [], ownerA), [], 'demo 不参与删除判断');
+assert.deepEqual(
+  planDeletions([{ ...a, id: 4, remoteId: 601, owner: ownerA }], [], 'http://localhost:18080|b'),
+  [], '换账号后，上一个账号的记录不能被当成远端已删'
+);
+assert.deepEqual(planDeletions([{ ...a, id: 5, remoteId: 602 }], [], ownerA), [], '未认领归属的旧记录不自动删');
+assert.deepEqual(
+  planDeletions([{ ...a, id: 6, remoteId: 603, owner: ownerA, deletedAt: '2026-12-01T00:00:00.000Z' }], [], ownerA),
+  [], '已在回收站的记录不重复处理'
+);
+
+// 归属标识与「别的账号」判定
+assert.equal(ownerKeyOf('HTTP://Localhost:18080/', ' Alice '), 'http://localhost:18080|alice');
+assert.equal(ownerKeyOf('', 'alice'), '');
+assert.equal(isForeignRecord({ owner: ownerA }, 'http://localhost:18080|b'), true);
+assert.equal(isForeignRecord({ owner: ownerA }, ownerA), false);
+assert.equal(isForeignRecord({}, ownerA), false);
+
+// 合并计划：别的账号的记录不参与指纹绑定
+const foreignPlan = planMerge([{ ...a, id: 2, amount: 88, owner: 'http://localhost:18080|b' }], [remoteViews[1]], 10, ownerA);
+assert.deepEqual(foreignPlan.bindings, [], '别的账号同内容记录不能被绑定到当前账号');
+assert.equal(foreignPlan.added.length, 1, '当前账号缺这条时应新增，而不是复用别的账号的记录');
+
+// 删除保险丝：一批（>= 3 条）遇上远端清零或骤降过半才停；单条删除放行
+assert.equal(shouldPauseDeletions(10, 0, 3), true);
+assert.equal(shouldPauseDeletions(10, 4, 3), true);
+assert.equal(shouldPauseDeletions(10, 5, 3), false);
+assert.equal(shouldPauseDeletions(2, 0, 1), false, '单条删除不应被保险丝拦下');
+assert.equal(shouldPauseDeletions(10, 0, 2), false, '两条以内的小批量删除放行，回收站可恢复');
+assert.equal(shouldPauseDeletions(10, 0, 0), false);
+assert.equal(shouldPauseDeletions(0, 9, 3), false);
 
 // 空输入不炸
 const empty = planMerge([], [], 5);

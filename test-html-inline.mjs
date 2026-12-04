@@ -10,7 +10,9 @@ import { parseAmount as moduleParseAmount } from './core-math.js';
 import {
   toRecordTime as moduleRecordTime, toApiPayload as modulePayload,
   fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote,
-  remotePatch as moduleRemotePatch, planDeletions as modulePlanDeletions
+  remotePatch as moduleRemotePatch, planDeletions as modulePlanDeletions,
+  ownerKeyOf as moduleOwnerKey, isForeignRecord as moduleIsForeign,
+  shouldPauseDeletions as moduleShouldPause
 } from './core-sync.js';
 
 const html = fs.readFileSync(new URL('./xiushenji-demo.html', import.meta.url), 'utf8');
@@ -46,7 +48,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions };',
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions };',
   sandbox
 );
 const inline = sandbox.__inline;
@@ -161,20 +163,49 @@ const planModule = modulePlanMerge(
 );
 assert.deepEqual(JSON.parse(JSON.stringify(planInline)), JSON.parse(JSON.stringify(planModule)), '合并计划两份实现不一致');
 
-const deletionsInline = inline.syncPlanDeletions(
-  [{ ...sample, id: 1, remoteId: 500 }, { ...sample, id: 2, remoteId: 501 }, { ...sample, id: 3 }],
-  [remoteView]
-);
-const deletionsModule = modulePlanDeletions(
-  [{ ...sample, id: 1, remoteId: 500 }, { ...sample, id: 2, remoteId: 501 }, { ...sample, id: 3 }],
-  [remoteView]
-);
+const ownerA = 'http://localhost:18080|a';
+const ownerB = 'http://localhost:18080|b';
+const bound = [
+  { ...sample, id: 1, remoteId: 500, owner: ownerA },
+  { ...sample, id: 2, remoteId: 501, owner: ownerA },
+  { ...sample, id: 3, remoteId: 502 },                 // 未认领归属：不自动删，避免旧数据被误判
+  { ...sample, id: 4, remoteId: 503, owner: ownerA, deletedAt: '2026-12-01T00:00:00.000Z' }
+];
+const deletionsInline = inline.syncPlanDeletions(bound, [remoteView], ownerA);
+const deletionsModule = modulePlanDeletions(bound, [remoteView], ownerA);
 assert.deepEqual(
   JSON.parse(JSON.stringify(deletionsInline)),
   JSON.parse(JSON.stringify(deletionsModule)),
   '远端删除判定两份实现不一致'
 );
-assert.deepEqual(JSON.parse(JSON.stringify(deletionsInline)), [1, 2], '只有绑定且远端缺失的记录才算删除');
+assert.deepEqual(JSON.parse(JSON.stringify(deletionsInline)), [1, 2], '只删「已绑定 + 归属当前账号 + 不在回收站」的记录');
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inline.syncPlanDeletions(bound, [], ownerB))), [],
+  '换到另一个账号时，绝不能把上一个账号的记录当成远端已删'
+);
+
+// 归属标识：大小写与尾斜杠归一，缺一不可
+assert.equal(inline.syncOwnerKey('HTTP://Localhost:18080/', ' Alice '), 'http://localhost:18080|alice');
+assert.equal(inline.syncOwnerKey('', 'alice'), '');
+assert.equal(inline.syncIsForeign({ owner: ownerA }, ownerB), true);
+assert.equal(inline.syncIsForeign({ owner: ownerA }, ownerA), false);
+assert.equal(inline.syncIsForeign({}, ownerA), false, '未认领归属的旧记录不算别的账号');
+assert.equal(moduleOwnerKey('HTTP://Localhost:18080/', ' Alice '), inline.syncOwnerKey('HTTP://Localhost:18080/', ' Alice '));
+assert.equal(moduleIsForeign({ owner: ownerA }, ownerB), inline.syncIsForeign({ owner: ownerA }, ownerB));
+
+// 删除保险丝：一批（>= 3 条）遇清零必停；降幅过半且历史 >= 3 也停；单条放行
+const pauseCases = [[10, 0, 5], [10, 4, 5], [10, 5, 5], [2, 0, 1], [10, 0, 0], [10, 0, 2], [0, 9, 3]];
+for (const [last, total, count] of pauseCases) {
+  assert.equal(
+    inline.syncShouldPauseDeletions(last, total, count),
+    moduleShouldPause(last, total, count),
+    `保险丝判定不一致：last=${last} total=${total} count=${count}`
+  );
+}
+assert.equal(inline.syncShouldPauseDeletions(10, 0, 5), true, '批量记录遇远端清零必须暂停删除');
+assert.equal(inline.syncShouldPauseDeletions(10, 4, 5), true, '降幅过半必须暂停删除');
+assert.equal(inline.syncShouldPauseDeletions(10, 0, 2), false, '单条/两条删除放行，避免误伤跨设备删最后一笔');
+assert.equal(inline.syncShouldPauseDeletions(10, 0, 0), false, '没有待删记录时不必暂停');
 
 // 10. 同步 UI 的挂载点必须在页面里，否则 renderSyncCard 会静默失效
 for (const id of ['syncServer', 'syncUser', 'syncPass', 'syncLoggedOut', 'syncLoggedIn', 'syncStatus']) {

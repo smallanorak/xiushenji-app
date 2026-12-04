@@ -699,6 +699,41 @@ body {
   margin-left: 4px;
 }
 
+/* 示例数据说明条 */
+.demo-notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--divider);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* 回收站 */
+.trash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.trash-item:last-child { border-bottom: none; }
+.trash-main { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; }
+.trash-cat { font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trash-amt { font-size: 13px; color: var(--text-secondary); }
+.trash-days { font-size: 11px; color: var(--text-light); margin-left: auto; }
+.trash-restore {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
 .empty-state {
   text-align: center;
   padding: 30px 0;
@@ -1827,6 +1862,18 @@ body {
         </div>
       </div>
       <div class="sync-status" id="syncStatus">未登录，记录仅存本机</div>
+      <div id="syncPauseActions" style="display:none;margin-top:8px">
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">检测到远端记录骤减。要保留本地这批记录，还是按远端删除？</div>
+        <div class="sync-actions">
+          <button style="background:var(--primary);color:#fff" onclick="syncResolvePause('upload')">保留本地并重新上传</button>
+          <button style="background:var(--divider);color:var(--text)" onclick="syncResolvePause('delete')">按远端删除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="budget-edit-section animate-slide" id="trashSection" style="display:none">
+      <div class="section-title"><span class="dot"></span>回收站（7 天内可恢复）</div>
+      <div id="trashList"></div>
     </div>
 
     <div class="budget-edit-section animate-slide">
@@ -2486,18 +2533,23 @@ function updateRecordList() {
   populateMonthFilter();
   const real = realRecords();
   let records = state.records
-    .filter(r => r.resourceType === state.currentTab);
+    .filter(r => r.resourceType === state.currentTab && !r.deletedAt && (!r.demo || real.length === 0));
   if (state.monthFilter) {
     records = records.filter(r => monthKeyOf(r.time) === state.monthFilter);
   }
   records = records.sort((a,b) => b.time - a.time).slice(0, 50);
 
-  if (real.length === 0) {
-    container.innerHTML = '<div class="empty-state">暂无真实记账数据，快来记一笔吧 ✍️（当前展示为内置示例数据）</div>';
+  if (records.length === 0) {
+    container.innerHTML = '<div class="empty-state">暂无真实记账数据，快来记一笔吧 ✍️</div>';
     return;
   }
 
-  container.innerHTML = records.map(r => `
+  // 还没有真实记录时才展示示例，并明确说明；有真实记录后示例自动退场
+  const notice = real.length === 0
+    ? '<div class="demo-notice">以下是内置示例数据，记下第一笔后自动隐藏</div>'
+    : '';
+
+  container.innerHTML = notice + records.map(r => `
     <div class="record-item${r.demo ? ' demo-item' : ''}">
       <div class="record-icon" style="background:${r.color}">${r.icon}</div>
       <div class="record-info">
@@ -2507,10 +2559,10 @@ function updateRecordList() {
       <div class="record-amount ${r.type}">
         ${r.type === 'income' ? '+' : '-'}${escapeHtml(r.amount)} ${escapeHtml(r.unit)}
       </div>
-      <div class="record-actions">
+      ${r.demo ? '' : `<div class="record-actions">
         <button class="record-action-btn" title="编辑" onclick="openEditModal(${r.id})">✏️</button>
         <button class="record-action-btn danger" title="删除" onclick="askDeleteRecord(${r.id})">🗑️</button>
-      </div>
+      </div>`}
     </div>
   `).join('');
 }
@@ -2878,7 +2930,7 @@ function switchPage(page) {
   document.getElementById('nav' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
   if (page === 'stats') updateStatsPage();
   if (page === 'achievements') updateAllAchievementsPage();
-  if (page === 'profile') { updateProfilePage(); updateBudgetEditList(); }
+  if (page === 'profile') { updateProfilePage(); updateBudgetEditList(); purgeTrash(false); renderTrash(); }
 }
 
 function setRecordType(type) {
@@ -3056,19 +3108,76 @@ function closeConfirmModal() {
   document.getElementById('confirmModal').classList.remove('show');
 }
 
-// 确认删除：从内存与库中移除，重算（已解锁成就积分不回退）
+// 确认删除：软删除（deletedAt），7 天内可在「我的 → 回收站」恢复；
+// 远端删除随后异步传播，其他设备同步到时同样进各自回收站。
 function confirmDeleteRecord() {
   const id = deletingRecordId;
-  const idx = state.records.findIndex(r => r.id === id);
-  if (idx >= 0) {
-    const removed = state.records[idx];
-    state.records.splice(idx, 1);
+  const rec = state.records.find(r => r.id === id);
+  if (rec) {
+    rec.deletedAt = new Date().toISOString();
+    if (rec.remoteId) rec.dirty = false;
     recomputeAndRender();
-    dbDeleteRecord(id);
-    if (removed && removed.remoteId) syncDeleteRemote(removed.remoteId);
+    dbPutRecord(rec);
+    renderTrash();
+    if (rec.remoteId) syncDeleteRemote(rec.remoteId);
   }
   closeConfirmModal();
-  showToast('🗑️ 已删除');
+  showToast('🗑️ 已移入回收站，7 天内可在「我的」恢复');
+}
+
+// —— 回收站 ——
+
+const TRASH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function trashRecords() {
+  return state.records.filter(r => !r.demo && r.deletedAt);
+}
+
+function restoreRecord(id) {
+  const rec = state.records.find(r => r.id === id);
+  if (!rec || !rec.deletedAt) { showToast('记录已不在回收站'); return; }
+  delete rec.deletedAt;
+  // 恢复后需要重新推给服务端（远端那条已删或将被删）
+  if (rec.owner === syncCurrentOwner()) rec.dirty = true;
+  recomputeAndRender();
+  dbPutRecord(rec);
+  renderTrash();
+  showToast('✅ 已恢复');
+  syncAfterWrite(rec);
+}
+
+// 清空超过 7 天的回收站记录；启动时与每次进「我的」时调用
+async function purgeTrash(force) {
+  const now = Date.now();
+  const expired = state.records.filter(r => !r.demo && r.deletedAt
+    && (force || now - new Date(r.deletedAt).getTime() > TRASH_TTL_MS));
+  if (!expired.length) return 0;
+  const ids = new Set(expired.map(r => r.id));
+  state.records = state.records.filter(r => !ids.has(r.id));
+  for (const id of ids) await dbDeleteRecord(id);
+  recomputeAndRender();
+  renderTrash();
+  return ids.size;
+}
+
+function renderTrash() {
+  const box = document.getElementById('trashList');
+  const wrap = document.getElementById('trashSection');
+  if (!box || !wrap) return;
+  const list = trashRecords().sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt));
+  wrap.style.display = list.length ? 'block' : 'none';
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = list.map(r => {
+    const meta = RESOURCE_META[r.resourceType] || { unit: '', name: '记录' };
+    const left = Math.max(0, TRASH_TTL_MS - (Date.now() - new Date(r.deletedAt).getTime()));
+    const days = Math.ceil(left / (24 * 60 * 60 * 1000));
+    return '<div class="trash-item">'
+      + '<div class="trash-main"><span class="trash-cat">' + escapeHtml(r.category || meta.name) + '</span>'
+      + '<span class="trash-amt">' + escapeHtml(String(r.amount)) + escapeHtml(meta.unit || '') + '</span>'
+      + '<span class="trash-days">剩余 ' + days + ' 天</span></div>'
+      + '<button class="trash-restore" onclick="restoreRecord(' + r.id + ')">恢复</button>'
+      + '</div>';
+  }).join('');
 }
 
 let isRecording = false;
@@ -3374,9 +3483,10 @@ function parseAmount(raw) {
   return n;
 }
 
-// 真实记账记录：排除内置示例数据（demo 标记），统计/净额/成就/连续天数/报告/导出一律只认真实记录
+// 真实记账记录：排除内置示例数据（demo 标记）和回收站里的记录；
+// 统计/净额/成就/连续天数/报告/导出一律只认真实记录
 function realRecords() {
-  return state.records.filter(r => !r.demo);
+  return state.records.filter(r => !r.demo && !r.deletedAt);
 }
 
 // 清空全部内置示例数据（保留用户真实记录）
@@ -3563,7 +3673,14 @@ const syncInFlight = new Map();
 let syncRunning = false;
 
 function defaultSyncState() {
-  return { serverUrl: 'http://localhost:8080', token: '', nickname: '', username: '', pendingDeletes: [], lastSyncAt: 0 };
+  return {
+    serverUrl: 'http://localhost:8080', token: '', nickname: '', username: '',
+    pendingDeletes: [], lastSyncAt: 0,
+    pendingOwner: '',      // 待重试删除所属的账号，防止把 A 的删除请求发到 B
+    lastRemoteTotal: 0,   // 上次完整拉取时的远端总量，用于识别总量骤降
+    deletePaused: false,  // 删除传播被保险丝暂停
+    deletePausedInfo: null
+  };
 }
 
 function loadSyncState() {
@@ -3579,7 +3696,11 @@ function loadSyncState() {
       username: parsed.username || '',
       // 远端删除失败时排队，下次同步重试；只接受有限数字
       pendingDeletes: Array.isArray(parsed.pendingDeletes) ? parsed.pendingDeletes.map(Number).filter(Number.isFinite) : [],
-      lastSyncAt: Number(parsed.lastSyncAt) || 0
+      lastSyncAt: Number(parsed.lastSyncAt) || 0,
+      lastRemoteTotal: Number(parsed.lastRemoteTotal) || 0,
+      pendingOwner: typeof parsed.pendingOwner === 'string' ? parsed.pendingOwner : '',
+      deletePaused: parsed.deletePaused === true,
+      deletePausedInfo: parsed.deletePausedInfo && typeof parsed.deletePausedInfo === 'object' ? parsed.deletePausedInfo : null
     };
   } catch (err) {
     console.warn('同步配置解析失败：', err);
@@ -3707,13 +3828,13 @@ function syncFingerprint(record) {
   ].join('|');
 }
 
-// 已绑定 remoteId 的跳过；同内容未绑定的只做绑定；其余插入本地。demo 不参与。
-function syncPlan(localRecords, remoteViews, startId) {
+// 已绑定 remoteId 的跳过；同内容未绑定的只做绑定；其余插入本地。demo / 回收站 / 别的账号不参与。
+function syncPlan(localRecords, remoteViews, startId, ownerKey) {
   const bound = new Set();
   const unbound = new Map();
   (localRecords || []).forEach(r => {
     if (r.remoteId) bound.add(Number(r.remoteId));
-    else if (!r.demo && r.id != null) unbound.set(syncFingerprint(r), r);
+    else if (!r.demo && !r.deletedAt && !syncIsForeign(r, ownerKey) && r.id != null) unbound.set(syncFingerprint(r), r);
   });
 
   const added = [];
@@ -3755,12 +3876,37 @@ function syncPlan(localRecords, remoteViews, startId) {
   return { added: added, bindings: bindings, updates: updates, skipped: skipped, nextId: nextId };
 }
 
-// 远端删除传播：绑定过、但远端列表里已经没有的记录（只在完整拉取后调用）
-function syncPlanDeletions(localRecords, remoteViews) {
+// 远端删除传播：绑定过、但远端列表里已经没有的记录（只在完整拉取后调用）。
+// 只处理明确属于当前账号的记录：别的账号的记录不在当前远端列表里，不等于被删。
+function syncPlanDeletions(localRecords, remoteViews, ownerKey) {
   const alive = new Set((remoteViews || []).map(v => Number(v.id)));
   return (localRecords || [])
-    .filter(r => r.remoteId && !r.demo && r.id != null && !alive.has(Number(r.remoteId)))
+    .filter(r => r.remoteId && !r.demo && r.id != null && !r.deletedAt
+      && ownerKey && r.owner === ownerKey
+      && !alive.has(Number(r.remoteId)))
     .map(r => r.id);
+}
+
+// 账号标识：规范化后的「服务器地址|用户名」
+function syncOwnerKey(serverUrl, username) {
+  const server = String(serverUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+  const user = String(username || '').trim().toLowerCase();
+  if (!server || !user) return '';
+  return server + '|' + user;
+}
+
+// 是否为「别的账号」的记录
+function syncIsForeign(record, ownerKey) {
+  return !!record && !!record.owner && !!ownerKey && record.owner !== ownerKey;
+}
+
+// 删除传播的保险丝：一批待删（>= 3 条）遇上远端总量骤降时才暂停；
+// 单条删除放行，否则「在另一台设备删掉最后一笔」会被误拦（本地已是回收站，可恢复）
+function syncShouldPauseDeletions(lastTotal, total, candidateCount) {
+  if (!candidateCount || candidateCount < 3) return false;
+  if (total === 0) return true;
+  const last = Number(lastTotal) || 0;
+  return last >= 3 && total < last * 0.5;
 }
 
 // —— 登录 / 退出 / 状态 ——
@@ -3783,6 +3929,13 @@ async function syncLogin(isRegister) {
     syncState.token = data.token;
     syncState.username = username;
     syncState.nickname = (data.user && data.user.nickname) || username;
+    // 换账号后「上次远端总量」和待重试删除都不能沿用上一个账号的
+    const owner = syncOwnerKey(syncState.serverUrl, username);
+    if (syncState.pendingOwner !== owner) syncState.pendingDeletes = [];
+    syncState.pendingOwner = owner;
+    syncState.lastRemoteTotal = 0;
+    syncState.deletePaused = false;
+    syncState.deletePausedInfo = null;
     saveSyncState();
     document.getElementById('syncPass').value = '';
     renderSyncCard();
@@ -3817,11 +3970,66 @@ function renderSyncCard() {
     ? (syncState.nickname || syncState.username) + ' · ' + syncState.serverUrl
     : '';
   const blocked = state.records.filter(r => !r.demo && r.syncError).length;
+  const owner = syncCurrentOwner();
+  const foreign = state.records.filter(r => !r.demo && !r.deletedAt && syncIsForeign(r, owner)).length;
+  const extra = [];
+  if (blocked) extra.push(blocked + ' 条被服务端拒绝，改后重试');
+  if (syncState.deletePaused) extra.push('远端数据骤减，已暂停删除同步');
+  if (foreign) extra.push('另有 ' + foreign + ' 条属于其他账号，不会上传');
   status.textContent = logged
     ? (syncState.lastSyncAt
       ? '上次同步：' + new Date(syncState.lastSyncAt).toLocaleString()
-      : '已登录，尚未同步') + (blocked ? '；' + blocked + ' 条被服务端拒绝，改后重试' : '')
-    : '未登录，记录仅存本机';
+      : '已登录，尚未同步') + (extra.length ? '；' + extra.join('；') : '')
+    : '未登录，记录仅存本机' + (foreign ? '；本机有 ' + foreign + ' 条其他账号的记录' : '');
+  const pauseBox = document.getElementById('syncPauseActions');
+  if (pauseBox) pauseBox.style.display = logged && syncState.deletePaused ? 'block' : 'none';
+}
+
+// 保险丝触发后由用户拍板：保留本地重新上传，或按远端删除（进回收站）
+async function syncResolvePause(mode) {
+  const info = syncState.deletePausedInfo;
+  const ids = (info && Array.isArray(info.ids)) ? info.ids : [];
+  if (!ids.length) {
+    syncState.deletePaused = false;
+    syncState.deletePausedInfo = null;
+    saveSyncState();
+    renderSyncCard();
+    return;
+  }
+  if (mode === 'upload') {
+    for (const id of ids) {
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) continue;
+      // 解绑后当作新记录重新 POST，服务端重建时把本地数据补回去
+      delete rec.remoteId;
+      delete rec.remoteUpdatedAt;
+      rec.dirty = true;
+      await dbPutRecord(rec);
+    }
+    showToast('已改为保留本地，正在重新上传');
+  } else {
+    const stamp = new Date().toISOString();
+    for (const id of ids) {
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) continue;
+      rec.deletedAt = stamp;
+      await dbPutRecord(rec);
+    }
+    showToast('已按远端删除，可在「我的 → 回收站」恢复');
+  }
+  syncState.deletePaused = false;
+  syncState.deletePausedInfo = null;
+  syncState.lastRemoteTotal = 0;
+  saveSyncState();
+  recomputeAndRender();
+  renderTrash();
+  renderSyncCard();
+  await syncNow(true);
+}
+
+// 当前登录账号的归属标识
+function syncCurrentOwner() {
+  return syncOwnerKey(syncState.serverUrl, syncState.username);
 }
 
 // —— 上行：本地 → 服务端 ——
@@ -3831,7 +4039,9 @@ async function syncPushAll() {
   let updated = 0;
   let failed = 0;
   let rejected = 0;
-  const list = state.records.filter(r => !r.demo);
+  const owner = syncCurrentOwner();
+  // 别的账号的记录、回收站里的记录都不上行
+  const list = state.records.filter(r => !r.demo && !r.deletedAt && !syncIsForeign(r, owner));
   for (const record of list) {
     // 已有单条上传在途，跳过，避免同一条被 POST 两次
     if (syncInFlight.has(record.id)) continue;
@@ -3853,6 +4063,7 @@ async function syncPushAll() {
       record.color = data.record.color;
       record.unit = data.record.unit;
       record.remoteUpdatedAt = String(data.record.updatedAt || '');
+      record.owner = syncCurrentOwner() || record.owner;
       record.synced = true;
       delete record.dirty;
       delete record.syncError;
@@ -3889,6 +4100,13 @@ async function syncPushAll() {
 
 async function syncFlushDeletes() {
   if (!syncState.pendingDeletes.length) return 0;
+  // 队列里的远端 id 属于登录时的账号；账号对不上就丢弃，避免删到别的账号的数据
+  if (syncState.pendingOwner && syncState.pendingOwner !== syncCurrentOwner()) {
+    syncState.pendingDeletes = [];
+    syncState.pendingOwner = '';
+    saveSyncState();
+    return 0;
+  }
   const keep = [];
   let done = 0;
   for (const remoteId of syncState.pendingDeletes) {
@@ -3901,6 +4119,7 @@ async function syncFlushDeletes() {
     }
   }
   syncState.pendingDeletes = keep;
+  if (!keep.length) syncState.pendingOwner = '';
   saveSyncState();
   return done;
 }
@@ -3921,7 +4140,8 @@ async function syncPullAll() {
     page++;
   }
 
-  const plan = syncPlan(state.records, views, state.nextId);
+  const plan = syncPlan(state.records, views, state.nextId, syncCurrentOwner());
+  const owner = syncCurrentOwner();
   let changed = false;
 
   for (const b of plan.bindings) {
@@ -3929,6 +4149,7 @@ async function syncPullAll() {
     if (!local) continue;
     local.remoteId = b.remoteId;
     local.remoteUpdatedAt = b.remoteUpdatedAt;
+    local.owner = owner; // 绑定成功即认领归属
     local.synced = true;
     await dbPutRecord(local);
   }
@@ -3938,11 +4159,13 @@ async function syncPullAll() {
     const local = state.records.find(r => r.id === u.localId);
     if (!local) continue;
     Object.assign(local, u.patch);
+    if (!local.owner) local.owner = owner;
     await dbPutRecord(local);
     changed = true;
   }
 
   if (plan.added.length) {
+    for (const r of plan.added) r.owner = owner;
     state.records = state.records.concat(plan.added);
     // 批量落库，避免一次拉 100 条时开 100 个事务却无人等待
     await dbPutAllRecords(plan.added);
@@ -3953,13 +4176,29 @@ async function syncPullAll() {
   // 远端删除传播：只在拿到全部页之后做，避免把没翻到的记录误删
   let removed = 0;
   if (complete && total === views.length) {
-    const gone = syncPlanDeletions(state.records, views);
-    if (gone.length) {
-      const goneSet = new Set(gone);
-      state.records = state.records.filter(r => !goneSet.has(r.id));
-      for (const id of gone) await dbDeleteRecord(id);
-      removed = gone.length;
-      changed = true;
+    const gone = syncPlanDeletions(state.records, views, owner);
+    if (syncShouldPauseDeletions(syncState.lastRemoteTotal, total, gone.length)) {
+      // 保险丝：清零或骤降一半以上，先不动本地，保留现场等人工确认
+      syncState.deletePaused = true;
+      syncState.deletePausedInfo = {
+        at: Date.now(), lastTotal: syncState.lastRemoteTotal, total: total, count: gone.length, ids: gone
+      };
+      console.warn('远端总量从 ' + syncState.lastRemoteTotal + ' 降到 ' + total + '，暂停删除传播');
+    } else {
+      syncState.deletePaused = false;
+      syncState.deletePausedInfo = null;
+      // 不物理删除：打上 deletedAt 进回收站，7 天内可恢复
+      const stamp = new Date().toISOString();
+      for (const id of gone) {
+        const local = state.records.find(r => r.id === id);
+        if (!local) continue;
+        local.deletedAt = stamp;
+        await dbPutRecord(local);
+        removed++;
+      }
+      if (removed) changed = true;
+      // 只有真正走完删除判定才记录基线，暂停时保留旧值以便下次继续拦截
+      syncState.lastRemoteTotal = total;
     }
   }
 
@@ -3994,7 +4233,8 @@ async function syncNow(quiet) {
       const parts = ['上传 ' + pushed.uploaded + ' 条', '更新 ' + pushed.updated + ' 条', '拉取 ' + pulled.added + ' 条'];
       if (pulled.updated) parts.push('远端改动 ' + pulled.updated + ' 条');
       if (deleted) parts.push('清理 ' + deleted + ' 条');
-      if (pulled.removed) parts.push('同步删除 ' + pulled.removed + ' 条');
+      if (pulled.removed) parts.push('同步删除 ' + pulled.removed + ' 条（已入回收站）');
+      if (syncState.deletePaused) parts.push('远端数据骤减，已暂停删除同步');
       if (pushed.rejected) parts.push('校验失败 ' + pushed.rejected + ' 条（已暂停重试）');
       if (pushed.failed) parts.push('失败 ' + pushed.failed + ' 条（已标记待补）');
       showToast('✅ 同步完成：' + parts.join('，'));
@@ -4028,6 +4268,7 @@ function syncAfterWrite(record) {
       record.color = data.record.color;
       record.unit = data.record.unit;
       record.remoteUpdatedAt = String(data.record.updatedAt || '');
+      record.owner = syncCurrentOwner() || record.owner;
       record.synced = true;
       delete record.dirty;
       delete record.syncError;
@@ -4060,6 +4301,7 @@ function syncDeleteRemote(remoteId) {
   apiRequest('/api/v1/records/' + remoteId, { method: 'DELETE' })
     .catch(err => {
       if (err.status === 404) return;
+      syncState.pendingOwner = syncCurrentOwner();
       syncState.pendingDeletes.push(remoteId);
       saveSyncState();
       console.warn('远端删除失败，已排队重试：', err);
@@ -4119,6 +4361,7 @@ async function init() {
   setDefaultRecordTime();
   loadPushSettings();
   renderSyncCard();
+  purgeTrash(false).then(() => renderTrash());
 
   // 关闭弹窗点击遮罩
   document.getElementById('themeModal').addEventListener('click', function(e) {

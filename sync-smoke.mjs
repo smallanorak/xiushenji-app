@@ -5,7 +5,7 @@
 // 合并计划 → 编辑 → 删除 → CORS 头。只用于本地/自建服务器自检，不写入仓库数据。
 
 import assert from 'node:assert/strict';
-import { toApiPayload, planMerge, planDeletions } from './core-sync.js';
+import { toApiPayload, planMerge, planDeletions, ownerKeyOf } from './core-sync.js';
 
 const base = (process.argv[2] || 'http://localhost:8080').replace(/\/+$/, '');
 const username = 'smoke_' + Date.now().toString(36);
@@ -105,11 +105,18 @@ const changedPlan = planMerge(
 );
 assert.equal(changedPlan.updates.length, 1, '远端 updatedAt 变化时应生成覆盖补丁');
 assert.equal(changedPlan.updates[0].patch.amount, 40);
+const owner = ownerKeyOf(base, username);
 const gonePlan = planDeletions(
-  [{ id: 2, remoteId: remoteIds[1], resourceType: 'time', type: 'income', category: '高效', amount: 1.5, location: '', time: new Date(now) }],
-  after.data.records
+  [{ id: 2, remoteId: remoteIds[1], owner, resourceType: 'time', type: 'income', category: '高效', amount: 1.5, location: '', time: new Date(now) }],
+  after.data.records,
+  owner
 );
 assert.deepEqual(gonePlan, [2], '远端已软删除的记录应判定为本地需删除');
+// 换一个账号的归属标识时，同一条记录不能被误判成「远端已删」
+assert.deepEqual(planDeletions(
+  [{ id: 2, remoteId: remoteIds[1], owner, resourceType: 'time', type: 'income', category: '高效', amount: 1.5, location: '', time: new Date(now) }],
+  after.data.records, ownerKeyOf(base, username + '_other')
+), [], '归属不匹配时不得传播删除');
 console.log('✅ 远端编辑传播 / 删除判定 OK');
 
 // 7. 软删除的记录不应出现在查询里
