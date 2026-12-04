@@ -5,7 +5,7 @@
 // 合并计划 → 编辑 → 删除 → CORS 头。只用于本地/自建服务器自检，不写入仓库数据。
 
 import assert from 'node:assert/strict';
-import { toApiPayload, planMerge } from './core-sync.js';
+import { toApiPayload, planMerge, planDeletions } from './core-sync.js';
 
 const base = (process.argv[2] || 'http://localhost:8080').replace(/\/+$/, '');
 const username = 'smoke_' + Date.now().toString(36);
@@ -51,6 +51,7 @@ for (const record of localSeed) {
   const created = await call('/api/v1/records', { method: 'POST', token, body: toApiPayload(record) });
   remoteIds.push(created.data.record.id);
   assert.equal(created.data.record.unit, { money: '元', time: '小时', emotion: '次' }[record.resourceType], '单位应由服务端快照');
+  assert.ok(created.data.record.updatedAt, '响应必须带 updatedAt，前端靠它判断远端是否改过');
 }
 console.log(`✅ 上传 3 条：${remoteIds.join(',')}`);
 
@@ -94,6 +95,22 @@ const after = await call('/api/v1/records?page=1&size=100', { token });
 assert.equal(after.data.total, 2, '删除后应只剩两条');
 assert.equal(Number(after.data.records.find(r => r.id === remoteIds[0]).amount), 40, '编辑应生效');
 console.log('✅ 编辑 / 删除 OK');
+
+// 6.1 远端编辑传播：本地基线比远端旧 → 生成覆盖补丁；远端已删 → 判定为删除
+const editedView = after.data.records.find(r => r.id === remoteIds[0]);
+const changedPlan = planMerge(
+  [{ id: 1, remoteId: remoteIds[0], remoteUpdatedAt: '2000-01-01T00:00:00', time: new Date(now - 3600_000),
+     resourceType: 'money', type: 'expense', category: '餐饮', amount: 35.5, location: '公司食堂' }],
+  [editedView], 2
+);
+assert.equal(changedPlan.updates.length, 1, '远端 updatedAt 变化时应生成覆盖补丁');
+assert.equal(changedPlan.updates[0].patch.amount, 40);
+const gonePlan = planDeletions(
+  [{ id: 2, remoteId: remoteIds[1], resourceType: 'time', type: 'income', category: '高效', amount: 1.5, location: '', time: new Date(now) }],
+  after.data.records
+);
+assert.deepEqual(gonePlan, [2], '远端已软删除的记录应判定为本地需删除');
+console.log('✅ 远端编辑传播 / 删除判定 OK');
 
 // 7. 软删除的记录不应出现在查询里
 assert.ok(!after.data.records.some(r => r.id === remoteIds[1]), '已删除记录不应返回');

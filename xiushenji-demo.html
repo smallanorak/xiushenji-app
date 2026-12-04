@@ -3034,6 +3034,7 @@ function saveEditRecord() {
   rec.location = location;
   rec.time = recordTime;
   rec.dirty = true; // 已绑定远端的记录，下轮同步用 PUT 覆盖
+  delete rec.syncError; // 用户改过了，允许重新尝试推送
 
   recomputeAndRender();
   dbPutRecord(rec);
@@ -3666,7 +3667,29 @@ function syncFromRemote(view, localId) {
     unit: view.unit,
     location: view.location || '',
     time: isNaN(parsed.getTime()) ? new Date() : parsed,
+    remoteUpdatedAt: String(view.updatedAt || ''),
     userAdded: true,
+    synced: true
+  };
+}
+
+// 远端记录 → 本地补丁（保留本地 id，只覆盖事实与基线）
+function syncRemotePatch(view) {
+  const amount = Number(view.amount);
+  const raw = String(view.recordTime || '').trim().replace(' ', 'T');
+  const parsed = new Date(raw);
+  return {
+    remoteId: Number(view.id),
+    remoteUpdatedAt: String(view.updatedAt || ''),
+    resourceType: view.resourceType,
+    type: view.type,
+    category: view.category,
+    icon: view.icon,
+    color: view.color,
+    amount: isFinite(amount) ? Math.round(amount * 100) / 100 : 0,
+    unit: view.unit,
+    location: view.location || '',
+    time: isNaN(parsed.getTime()) ? new Date() : parsed,
     synced: true
   };
 }
@@ -3695,7 +3718,9 @@ function syncPlan(localRecords, remoteViews, startId) {
 
   const added = [];
   const bindings = [];
+  const updates = [];
   const seenRemoteIds = new Set();
+  const viewByRemoteId = new Map();
   let skipped = 0;
   let nextId = startId;
 
@@ -3704,11 +3729,12 @@ function syncPlan(localRecords, remoteViews, startId) {
     // 翻页漂移或同批重复时，同一个远端 id 只处理一次
     if (seenRemoteIds.has(remoteId)) { skipped++; return; }
     seenRemoteIds.add(remoteId);
+    viewByRemoteId.set(remoteId, view);
     if (bound.has(remoteId)) { skipped++; return; }
     const key = syncFingerprint(view);
     const match = unbound.get(key);
     if (match) {
-      bindings.push({ localId: match.id, remoteId: remoteId });
+      bindings.push({ localId: match.id, remoteId: remoteId, remoteUpdatedAt: String(view.updatedAt || '') });
       unbound.delete(key);
       skipped++;
       return;
@@ -3716,7 +3742,25 @@ function syncPlan(localRecords, remoteViews, startId) {
     added.push(syncFromRemote(view, nextId++));
   });
 
-  return { added: added, bindings: bindings, skipped: skipped, nextId: nextId };
+  // 远端编辑传播：本地没有未推送改动时，以远端为准覆盖
+  (localRecords || []).forEach(r => {
+    if (!r.remoteId || r.demo || r.id == null) return;
+    const view = viewByRemoteId.get(Number(r.remoteId));
+    if (!view || !view.updatedAt) return;
+    if (String(view.updatedAt) === String(r.remoteUpdatedAt || '')) return;
+    if (r.dirty) return;
+    updates.push({ localId: r.id, remoteId: Number(r.remoteId), patch: syncRemotePatch(view) });
+  });
+
+  return { added: added, bindings: bindings, updates: updates, skipped: skipped, nextId: nextId };
+}
+
+// 远端删除传播：绑定过、但远端列表里已经没有的记录（只在完整拉取后调用）
+function syncPlanDeletions(localRecords, remoteViews) {
+  const alive = new Set((remoteViews || []).map(v => Number(v.id)));
+  return (localRecords || [])
+    .filter(r => r.remoteId && !r.demo && r.id != null && !alive.has(Number(r.remoteId)))
+    .map(r => r.id);
 }
 
 // —— 登录 / 退出 / 状态 ——
@@ -3772,10 +3816,11 @@ function renderSyncCard() {
   document.getElementById('syncWho').textContent = logged
     ? (syncState.nickname || syncState.username) + ' · ' + syncState.serverUrl
     : '';
+  const blocked = state.records.filter(r => !r.demo && r.syncError).length;
   status.textContent = logged
     ? (syncState.lastSyncAt
       ? '上次同步：' + new Date(syncState.lastSyncAt).toLocaleString()
-      : '已登录，尚未同步')
+      : '已登录，尚未同步') + (blocked ? '；' + blocked + ' 条被服务端拒绝，改后重试' : '')
     : '未登录，记录仅存本机';
 }
 
@@ -3785,6 +3830,7 @@ async function syncPushAll() {
   let uploaded = 0;
   let updated = 0;
   let failed = 0;
+  let rejected = 0;
   const list = state.records.filter(r => !r.demo);
   for (const record of list) {
     // 已有单条上传在途，跳过，避免同一条被 POST 两次
@@ -3802,21 +3848,43 @@ async function syncPushAll() {
       } else {
         continue;
       }
-      // 服务端快照覆盖本地样式，保证两端显示一致
+      // 服务端快照覆盖本地样式，保证两端显示一致；基线时间用于下一轮判断远端是否又改过
       record.icon = data.record.icon;
       record.color = data.record.color;
       record.unit = data.record.unit;
+      record.remoteUpdatedAt = String(data.record.updatedAt || '');
       record.synced = true;
       delete record.dirty;
+      delete record.syncError;
       await dbPutRecord(record);
     } catch (err) {
+      if (err.status === 401) throw err;
+      if (err.status === 404 && record.remoteId) {
+        // 远端已被别的端删掉：解绑后当作新记录，下一轮重新新增
+        delete record.remoteId;
+        record.dirty = true;
+        record.synced = false;
+        await dbPutRecord(record);
+        failed++;
+        continue;
+      }
+      if (err.status >= 400 && err.status < 500) {
+        // 4xx 是内容不合法，重试也不会成功：记下原因、停掉待补标记，等用户改了再推
+        record.syncError = (err.code || ('HTTP' + err.status)) + ' ' + (err.message || '');
+        delete record.dirty;
+        record.synced = false;
+        await dbPutRecord(record);
+        rejected++;
+        console.warn('记录被服务端拒绝，已停止重试：', record.syncError);
+        continue;
+      }
       failed++;
       record.dirty = true;
       await dbPutRecord(record);
       console.warn('记录同步失败（保留待补标记）：', err);
     }
   }
-  return { uploaded: uploaded, updated: updated, failed: failed };
+  return { uploaded: uploaded, updated: updated, failed: failed, rejected: rejected };
 }
 
 async function syncFlushDeletes() {
@@ -3843,34 +3911,64 @@ async function syncPullAll() {
   const views = [];
   let page = 1;
   let total = 0;
+  let complete = false;
   while (page <= 50) {
     const data = await apiRequest('/api/v1/records?page=' + page + '&size=' + SYNC_PAGE_SIZE);
     total = Number(data.total) || 0;
     const rows = data.records || [];
     views.push(...rows);
-    if (!rows.length || views.length >= total) break;
+    if (!rows.length || views.length >= total) { complete = true; break; }
     page++;
   }
 
   const plan = syncPlan(state.records, views, state.nextId);
+  let changed = false;
 
   for (const b of plan.bindings) {
     const local = state.records.find(r => r.id === b.localId);
     if (!local) continue;
     local.remoteId = b.remoteId;
+    local.remoteUpdatedAt = b.remoteUpdatedAt;
     local.synced = true;
     await dbPutRecord(local);
+  }
+
+  // 远端改过的记录：本地没有未推送改动时以远端为准
+  for (const u of plan.updates) {
+    const local = state.records.find(r => r.id === u.localId);
+    if (!local) continue;
+    Object.assign(local, u.patch);
+    await dbPutRecord(local);
+    changed = true;
   }
 
   if (plan.added.length) {
     state.records = state.records.concat(plan.added);
     // 批量落库，避免一次拉 100 条时开 100 个事务却无人等待
     await dbPutAllRecords(plan.added);
-    state.records.sort((a, b) => new Date(b.time) - new Date(a.time));
     state.nextId = plan.nextId;
+    changed = true;
+  }
+
+  // 远端删除传播：只在拿到全部页之后做，避免把没翻到的记录误删
+  let removed = 0;
+  if (complete && total === views.length) {
+    const gone = syncPlanDeletions(state.records, views);
+    if (gone.length) {
+      const goneSet = new Set(gone);
+      state.records = state.records.filter(r => !goneSet.has(r.id));
+      for (const id of gone) await dbDeleteRecord(id);
+      removed = gone.length;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    state.records.sort((a, b) => new Date(b.time) - new Date(a.time));
     recomputeAndRender();
   }
-  return { added: plan.added.length, bound: plan.bindings.length, skipped: plan.skipped, total: total };
+  return { added: plan.added.length, bound: plan.bindings.length, updated: plan.updates.length,
+    removed: removed, skipped: plan.skipped, total: total };
 }
 
 async function syncNow(quiet) {
@@ -3894,7 +3992,10 @@ async function syncNow(quiet) {
     renderSyncCard();
     if (!quiet) {
       const parts = ['上传 ' + pushed.uploaded + ' 条', '更新 ' + pushed.updated + ' 条', '拉取 ' + pulled.added + ' 条'];
+      if (pulled.updated) parts.push('远端改动 ' + pulled.updated + ' 条');
       if (deleted) parts.push('清理 ' + deleted + ' 条');
+      if (pulled.removed) parts.push('同步删除 ' + pulled.removed + ' 条');
+      if (pushed.rejected) parts.push('校验失败 ' + pushed.rejected + ' 条（已暂停重试）');
       if (pushed.failed) parts.push('失败 ' + pushed.failed + ' 条（已标记待补）');
       showToast('✅ 同步完成：' + parts.join('，'));
     }
@@ -3926,13 +4027,26 @@ function syncAfterWrite(record) {
       record.icon = data.record.icon;
       record.color = data.record.color;
       record.unit = data.record.unit;
+      record.remoteUpdatedAt = String(data.record.updatedAt || '');
       record.synced = true;
       delete record.dirty;
+      delete record.syncError;
       await dbPutRecord(record);
     } catch (err) {
-      record.dirty = true;
+      if (err.status === 404 && record.remoteId) {
+        // 远端已删：解绑，留在本地等下一轮重新新增
+        delete record.remoteId;
+        record.dirty = true;
+        record.synced = false;
+      } else if (err.status >= 400 && err.status < 500 && err.status !== 401) {
+        record.syncError = (err.code || ('HTTP' + err.status)) + ' ' + (err.message || '');
+        delete record.dirty;
+        record.synced = false;
+      } else {
+        record.dirty = true;
+      }
       await dbPutRecord(record);
-      console.warn('单条同步失败，已标记待补：', err);
+      console.warn('单条同步失败：', err);
     }
   })();
   syncInFlight.set(record.id, task);

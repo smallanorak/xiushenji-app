@@ -130,7 +130,7 @@ state = { currentTab, currentPage, recordType, selectedCategory, theme, darkMode
 - [x] **工程化（2026-12-03）**：纯逻辑抽为零 DOM 模块（根目录平铺 `constants-* / core-* / store-db / dom-safe` + `index.js` 聚合，原生 ES Module、零构建）；6 个 Node 内置 assert 测试文件经 `node run-tests.mjs` 实跑全绿，含内联脚本一致性守卫；单文件 HTML 仍是运行主体，view 层未迁。
 - [x] **数据版本与迁移（2026-12-03）**：IndexedDB 升到 v2，`onupgradeneeded` 按 oldVersion 分级（补 `type` 索引 + 历史记录规范化），`onblocked`/`onversionchange` 有处理；localStorage 增加 `xiushenji_schema` 版本键，额度与进度存档有迁移分支。
 - [x] **一键快捷记账（2026-12-03）**：情绪/精力提供配置驱动的常用组合标签，单击即记一笔，Toast 4 秒内可撤销；四资源同构，未登记资源不显示快捷区。
-- [x] **账号与多端同步（2026-12-04，可选）**：`xiushenji-server` 提供注册登录与流水 API（服务端重算成就/等级/额度）；原型「我的 → 云同步」可登录、单条后台补推、拉取补齐。仍是本地优先：不登录/断网照常记账，同步失败只标 `dirty` 待补；多端并发冲突合并与定时同步未做。
+- [x] **账号与多端同步（2026-12-04，可选）**：`xiushenji-server` 提供注册登录与流水 API（服务端重算成就/等级/额度）；原型「我的 → 云同步」可登录、单条后台补推、拉取补齐，并按 `updatedAt` 传播两端的编辑与删除。仍是本地优先：不登录/断网照常记账，网络失败标 `dirty` 待补，4xx 校验失败暂停重试并提示；定时同步与真实推送未做。
 - [ ] **推送真实投递**：推送设置仅存 localStorage，无 Notification API / 服务端定时任务。
 - [ ] **AI 报告**：报告为规则拼接 + 语录随机，未接大模型；智能分析同样为规则（对外不自称 AI）。
 
@@ -140,7 +140,7 @@ state = { currentTab, currentPage, recordType, selectedCategory, theme, darkMode
 | --- | --- | --- |
 | P0 原型加固 | ✅ 已完成：IndexedDB 记录持久化、记录编辑删除、空态与异常处理、成就/积分持久化；2026-12-03 补 XSS 转义、限额 parseFloat、去 AI 自称、报告事件一次性挂载 | 可日常自用的静态 H5 |
 | P1 工程化 | ✅ 已完成（2026-12-03）：原生 ES Module 平铺拆模块（constants/core/store/dom-safe + index.js），常量集中，6 个 Node assert 测试实跑全绿；叠加金额定点、首屏四资源钩子、按月筛选、CSV 导出、本月净额视图、自省卡片 + DEPLOY.md | 可维护前端工程 |
-| P2 后端与账号 | 🚧 进行中：Spring Boot 3.3.5 后端（5 张表、流水/额度/成就/统计/报告 API、11 个集成测试）、原型云同步（登录/自动补推/拉取补齐/CORS）、DB v2 迁移、一键快捷记账均已完成；剩余多端并发冲突合并、定时推送 | 多端可用产品 |
+| P2 后端与账号 | 🚧 进行中：Spring Boot 3.3.5 后端（5 张表、流水/额度/成就/统计/报告 API、11 个集成测试）、原型云同步（登录/自动补推/拉取补齐/CORS/两端编辑与删除传播/错误分级）、DB v2 迁移、一键快捷记账均已完成；剩余定时同步、真实推送 | 多端可用产品 |
 | P3 智能增强 | LLM 生成个性化修身报告、异常消耗洞察、周报月报、数据导出 | 差异化卖点 |
 
 ## 9. 非目标（本期不做）

@@ -9,7 +9,8 @@ import { DB_VERSION_CURRENT, LOCAL_SCHEMA_CURRENT } from './core-migrate.js';
 import { parseAmount as moduleParseAmount } from './core-math.js';
 import {
   toRecordTime as moduleRecordTime, toApiPayload as modulePayload,
-  fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote
+  fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote,
+  remotePatch as moduleRemotePatch, planDeletions as modulePlanDeletions
 } from './core-sync.js';
 
 const html = fs.readFileSync(new URL('./xiushenji-demo.html', import.meta.url), 'utf8');
@@ -45,7 +46,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard };',
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions };',
   sandbox
 );
 const inline = sandbox.__inline;
@@ -134,12 +135,18 @@ assert.equal(inline.SYNC_PAGE_SIZE, 100, '页面同步分页大小必须是 100'
 
 const remoteView = {
   id: 88, resourceType: 'emotion', type: 'expense', category: '焦虑', amount: 1,
-  icon: '焦', color: '#654321', unit: '次', location: '', recordTime: '2026-12-04T09:05:07'
+  icon: '焦', color: '#654321', unit: '次', location: '', recordTime: '2026-12-04T09:05:07',
+  updatedAt: '2026-12-04T09:05:08'
 };
 assert.deepEqual(
   JSON.parse(JSON.stringify(inline.syncFromRemote(remoteView, 9))),
   JSON.parse(JSON.stringify(moduleFromRemote(remoteView, 9))),
   '远端记录转换两份实现不一致'
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inline.syncRemotePatch(remoteView))),
+  JSON.parse(JSON.stringify(moduleRemotePatch(remoteView))),
+  '远端补丁两份实现不一致'
 );
 
 const planInline = inline.syncPlan(
@@ -153,6 +160,21 @@ const planModule = modulePlanMerge(
   10
 );
 assert.deepEqual(JSON.parse(JSON.stringify(planInline)), JSON.parse(JSON.stringify(planModule)), '合并计划两份实现不一致');
+
+const deletionsInline = inline.syncPlanDeletions(
+  [{ ...sample, id: 1, remoteId: 500 }, { ...sample, id: 2, remoteId: 501 }, { ...sample, id: 3 }],
+  [remoteView]
+);
+const deletionsModule = modulePlanDeletions(
+  [{ ...sample, id: 1, remoteId: 500 }, { ...sample, id: 2, remoteId: 501 }, { ...sample, id: 3 }],
+  [remoteView]
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(deletionsInline)),
+  JSON.parse(JSON.stringify(deletionsModule)),
+  '远端删除判定两份实现不一致'
+);
+assert.deepEqual(JSON.parse(JSON.stringify(deletionsInline)), [1, 2], '只有绑定且远端缺失的记录才算删除');
 
 // 10. 同步 UI 的挂载点必须在页面里，否则 renderSyncCard 会静默失效
 for (const id of ['syncServer', 'syncUser', 'syncPass', 'syncLoggedOut', 'syncLoggedIn', 'syncStatus']) {
