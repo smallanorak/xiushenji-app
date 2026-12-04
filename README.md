@@ -19,9 +19,11 @@ xiushenji/
 ├── sync-smoke.mjs           # 对着真实后端跑一遍同步链路（注册/上传/分页/编辑/删除）
 ├── check-env.html           # 真机能力自检页（IndexedDB / 语音 / 通知 / CSS）
 ├── xiushenji-server/        # 后端（Spring Boot 3.3.5 + JDK 17 + MySQL/H2）
-├── REVIEW2.md               # 二轮多视角审核报告（问题、修复状态、验收）
+├── SECURITY.md              # 安全边界、漏洞报告与部署基线
+├── .env.example             # 服务端环境变量示例（真实 .env 已被忽略）
+├── REVIEW.md ~ REVIEW5.md   # 五轮审核记录；REVIEW4/5 含安全细节，目前仅本地保留
 ├── REGRESSION.md            # 真机矩阵回归清单
-├── DEPLOY.md                # 原型静态部署与数据归属说明
+├── DEPLOY.md                # 原型静态部署、云同步与运维说明
 └── PRODUCT.md               # 产品基线（四资源、分类、成就、等级口径）
 ```
 
@@ -64,11 +66,13 @@ node sync-smoke.mjs http://localhost:8080
 边界说清楚：
 
 - **本地优先**：记账、编辑、删除永远先写 IndexedDB，网络失败只标 `dirty`，下一轮同步补。
-- **只补不覆盖**：拉取只补齐本地没有的记录；同内容记录按指纹绑定，避免重复上传。
-- **两端会传播**：远端改过的记录（`updatedAt` 变了）会覆盖到本地；远端删掉的记录在本地进回收站（7 天内可恢复），不物理删除。本地有未推送改动时本地优先，由下一轮 PUT 覆盖远端。
+- **拉取补齐 + 按更新时间传播**：拉取只补齐本地没有的记录；已绑定记录按 `updatedAt` 传播远端修改，不整库覆盖。本地有未推送改动时本地优先，由下一轮 PUT 覆盖远端。
+- **clientId 优先绑定**：同一条记录优先用 `clientId` 做幂等绑定；只有远端和本地都没有 `clientId` 的旧数据才退回内容指纹，避免合法重复记录被误合并。
+- **两端会传播**：远端改过的记录（`updatedAt` 变了）会覆盖到本地；远端删掉的记录在本地进回收站（7 天内可恢复），不物理删除。
 - **错误分级**：网络/5xx 标 `dirty` 下轮重试；4xx 内容不合法则记 `syncError` 并暂停重试，改过之后自动恢复；PUT 遇 404 说明远端已删，自动转为重新新增。
 - **不上 demo**：内置示例数据带 `demo` 标记，不参与同步。
-- **令牌在 localStorage**：仅适合自建/个人部署；公网部署请上 HTTPS、收紧 `WebConfig` 的 CORS 来源。
+- **令牌在 localStorage**：仅适合自建/个人部署；公网部署请上 HTTPS、用 `XIUSHENJI_CORS_ORIGINS` 收紧来源，并按 `XIUSHENJI_TRUSTED_PROXIES` 显式登记入口代理。
+- **限流 IP 默认可信直连来源**：`forward-headers-strategy=none`，不信任 `X-Forwarded-For`；只有请求直接来自可信代理 CIDR 时才解析该头。
 - **仍缺**：自动定时同步、真实推送、跨设备删除墓碑（当前靠「完整拉取 + remoteId 不存在」判定，删除量大时全量拉取的代价偏高）。
 
 ## 当前进度
@@ -93,7 +97,8 @@ node sync-smoke.mjs http://localhost:8080
 ## 文档
 
 - 产品口径：[`PRODUCT.md`](PRODUCT.md)
-- 审核与修复记录：[`REVIEW2.md`](REVIEW2.md)
+- 安全边界与漏洞报告：[`SECURITY.md`](SECURITY.md)
+- 最新审核与修复复测：`REVIEW5.md`（本地未跟踪，含安全细节；公开历史见 [`REVIEW.md`](REVIEW.md) ~ [`REVIEW3.md`](REVIEW3.md)）
 - 回归清单：[`REGRESSION.md`](REGRESSION.md)
-- 原型部署：[`DEPLOY.md`](DEPLOY.md)
+- 原型部署与运维：[`DEPLOY.md`](DEPLOY.md)，环境变量模板：[`.env.example`](.env.example)
 - 后端说明：[`xiushenji-server/README.md`](xiushenji-server/README.md)

@@ -1,6 +1,6 @@
 # 修身记 · 部署与分发说明
 
-> 定位：单文件 H5 原型（零依赖、零构建）+ 可选的自建同步服务。不登录也能用，数据存本机；登录后在同一账号的多台设备间同步。
+> 定位：单文件 H5 原型（零依赖、零构建）+ 可选的自建同步服务。不登录也能用，数据存本机；登录后在同一账号的多台设备间同步。公网部署前先读 [`SECURITY.md`](SECURITY.md)。
 
 ## 一、本地直接使用
 双击 `xiushenji-demo.html` 即可在浏览器打开，数据存于本机 IndexedDB，刷新不丢。删除的记录会进「我的 → 回收站」，7 天内可恢复。
@@ -51,7 +51,7 @@
 | `SPRING_PROFILES_ACTIVE=mysql` | 使用 MySQL 档（`DB_URL` / `DB_USER` / `DB_PASSWORD` 走环境变量，Flyway 建表） |
 | `DB_URL` | 默认已带 `connectionTimeZone=%2B08:00`；官方 MySQL 镜像默认不加载时区表，不要改成 `Asia/Shanghai`，否则 Flyway 会报 `Unknown or incorrect time zone` |
 
-示例：
+示例（可复制仓库根目录的 `.env.example` 为 `.env`，该文件已被 Git 忽略；也可直接导出下面的变量）：
 
 ```bash
 SPRING_PROFILES_ACTIVE=mysql \
