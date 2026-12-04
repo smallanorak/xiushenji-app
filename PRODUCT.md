@@ -124,7 +124,7 @@ state = { currentTab, currentPage, recordType, selectedCategory, theme, darkMode
 
 原型是纯前端单文件 demo，已实现完整交互闭环，但以下能力尚未落地，属于后续开发基线：
 
-- [x] **记录持久化**：records 已落 IndexedDB（DB `xiushenji_db` / store `records`，keyPath `id`，索引 time、resourceType），刷新不丢；已解锁成就 id 与 totalPoints 存 localStorage `xiushenji_progress`（只增不退）。空库首次灌入 12 条 demo（仅演示模式）。
+- [x] **记录持久化**：records 已落 IndexedDB（DB `xiushenji_db` / store `records`，keyPath `id`，索引 time、resourceType），刷新不丢；已解锁成就 id 与 totalPoints 存 localStorage `xiushenji_progress`（只增不退）。空库首次灌入 8 条 demo（仅演示模式）。
 - [x] **记录管理（基础）**：已支持单条编辑、删除（删除后额度/统计/成就 current 回算，已解锁积分不回退）；已补按月筛选（YYYY-MM 下拉）与 CSV 导出；跨资源合并时间线未做。
 - [x] **安全与输入加固（2026-12-03）**：统一 `escapeHtml` 转义用户文本防 XSS；限额改 `parseFloat` 空值保留/非法提示；分析空态去除 AI 自称；报告弹窗事件一次性挂载；金额定点累加（qAdd）消除浮点漂移。
 - [x] **工程化（2026-12-03）**：纯逻辑抽为零 DOM 模块（根目录平铺 `constants-* / core-* / store-db / dom-safe` + `index.js` 聚合，原生 ES Module、零构建）；9 个 Node 内置 assert 测试文件经 `node run-tests.mjs` 实跑全绿，含内联脚本一致性守卫；单文件 HTML 仍是运行主体，view 层未迁。

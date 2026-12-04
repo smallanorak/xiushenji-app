@@ -17,16 +17,16 @@
   --text-secondary: #5D6D5E;
   --divider: #E8E3DD;
   --shadow: rgba(91, 140, 133, 0.08);
-  --danger: #E74C3C;
-  --success: #27AE60;
-  --warning: #F39C12;
-  --info: #3498DB;
-  --purple: #9B59B6;
-  --money-color: #E74C3C;
-  --time-color: #3498DB;
-  --emotion-color: #9B59B6;
-  --energy-color: #27AE60;
-  --nav-height: 100px;
+  --danger: #B0524A;
+  --success: #4E7A5C;
+  --warning: #A97836;
+  --info: #496D8C;
+  --purple: #786681;
+  --money-color: #B45F4D;
+  --time-color: #4B6F8F;
+  --emotion-color: #7B6884;
+  --energy-color: #5C7A5B;
+  --nav-height: 64px;
 }
 
 [data-theme="dark"] {
@@ -37,10 +37,14 @@
   --bg: #1A1D1A;
   --card-bg: #252825;
   --text: #E0E8E0;
-  --text-light: #8A9A8A;
-  --text-secondary: #9AAA9A;
+  --text-light: #9AAA9A;
+  --text-secondary: #A8B6A8;
   --divider: #333833;
   --shadow: rgba(0,0,0,0.2);
+  --danger: #E08A7E;
+  --success: #8CC39B;
+  --warning: #D9B06E;
+  --info: #8FB4D6;
 }
 
 [data-theme="warm"] {
@@ -87,10 +91,31 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.14em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: var(--bg);
   color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -103,19 +128,30 @@ body {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  padding-bottom: calc(var(--nav-height) + 20px);
+  padding-bottom: calc(var(--nav-height) + 20px + env(safe-area-inset-bottom));
 }
 
 /* Header */
 .app-header {
   background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 100%);
-  padding: 40px 20px 30px;
-  color: var(--on-primary);
-  border-radius: 0 0 30px 30px;
+  padding: calc(16px + env(safe-area-inset-top)) 20px 18px;
+  color: #F7FBF7;
+  border-radius: 0 0 24px 24px;
   position: relative;
   overflow: hidden;
   transition: background 0.3s;
 }
+
+[data-theme="dark"] .app-header {
+  background: linear-gradient(135deg, #1E2B28 0%, #263A35 100%);
+}
+
+.app-header.is-subpage { padding-bottom: 14px; }
+.app-header.is-subpage .app-tagline,
+.app-header.is-subpage .app-hook,
+.app-header.is-subpage .app-diff,
+.app-header.is-subpage .summary-cards,
+.app-header.is-subpage .level-bar { display: none; }
 
 .app-header::after {
   content: '';
@@ -124,20 +160,22 @@ body {
   right: -30px;
   width: 120px;
   height: 120px;
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.06);
   border-radius: 50%;
 }
 
 .header-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .header-title-group {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .app-title {
@@ -147,23 +185,23 @@ body {
 }
 
 .app-tagline {
-  font-size: 11px;
-  opacity: 0.65;
-  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.72;
+  margin-top: 2px;
   letter-spacing: 1px;
 }
 .app-hook {
-  font-size: 11px;
-  opacity: 0.55;
+  font-size: 12px;
+  opacity: 0.62;
   margin-top: 6px;
-  max-width: 260px;
+  max-width: 280px;
   line-height: 1.5;
 }
 .app-diff {
-  font-size: 10px;
-  opacity: 0.4;
+  font-size: 11px;
+  opacity: 0.48;
   margin-top: 4px;
-  max-width: 260px;
+  max-width: 280px;
   line-height: 1.5;
   font-style: italic;
 }
@@ -176,19 +214,19 @@ body {
 .header-btn {
   width: 36px;
   height: 36px;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.16);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 18px;
   border: none;
   color: #fff;
   transition: background 0.2s;
 }
 
-.header-btn:hover { background: rgba(255,255,255,0.3); }
+.header-btn:hover { background: rgba(255,255,255,0.26); }
 
 /* Summary Cards */
 .summary-cards {
@@ -214,8 +252,11 @@ body {
 
 .summary-card-label {
   font-size: 12px;
-  opacity: 0.85;
+  opacity: 0.88;
   margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .summary-card-value {
@@ -249,7 +290,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--seal-color, var(--primary));
+  background: color-mix(in srgb, var(--seal-color, var(--primary)) 12%, var(--card-bg));
   flex-shrink: 0;
 }
 .monthly-name { flex-shrink: 0; font-weight: 600; width: 40px; }
@@ -261,24 +303,25 @@ body {
 
 /* Level Bar */
 .level-bar {
-  background: rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.13);
   border-radius: 10px;
-  padding: 12px 16px;
-  margin-top: 12px;
+  padding: 8px 12px;
+  margin-top: 10px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
+.level-bar[hidden] { display: none; }
 
 .level-badge {
-  width: 44px;
-  height: 44px;
-  background: rgba(255,255,255,0.25);
+  width: 34px;
+  height: 34px;
+  background: rgba(255,255,255,0.2);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 13px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -289,52 +332,56 @@ body {
 }
 
 .level-title {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .level-progress-outer {
-  height: 6px;
+  height: 5px;
   background: rgba(255,255,255,0.2);
   border-radius: 3px;
-  margin-top: 6px;
+  margin-top: 5px;
   overflow: hidden;
 }
 
 .level-progress-inner {
   height: 100%;
-  background: rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.72);
   border-radius: 3px;
   transition: width 0.5s;
 }
 
 .level-points {
   font-size: 11px;
-  opacity: 0.8;
-  margin-top: 4px;
+  opacity: 0.78;
+  margin-top: 3px;
 }
 
 /* Resource Tabs */
 .resource-tabs {
   display: flex;
   gap: 8px;
-  padding: 16px 20px;
+  padding: 12px 20px 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .resource-tabs::-webkit-scrollbar { display: none; }
+.resource-tabs[hidden] { display: none; }
 
 .resource-tab {
-  padding: 8px 18px;
-  border-radius: 20px;
+  padding: 8px 14px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  border: 2px solid var(--divider);
+  border: 1px solid var(--divider);
   background: var(--card-bg);
   color: var(--text-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: all 0.2s;
 }
 
@@ -369,9 +416,9 @@ body {
   font-size: 12px;
   padding: 4px 8px;
   border-radius: 8px;
-  border: 1px solid var(--border, #ddd);
+  border: 1px solid var(--divider);
   background: transparent;
-  color: var(--text, #333);
+  color: var(--text);
   outline: none;
 }
 
@@ -406,10 +453,11 @@ body {
 }
 
 .section-title .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
   background: var(--primary);
+  flex-shrink: 0;
 }
 
 /* Quick Record */
@@ -539,19 +587,22 @@ body {
 }
 
 .category-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 600;
   margin-bottom: 4px;
-  color: #fff;
+  color: var(--seal-color, var(--primary));
+  background: color-mix(in srgb, var(--seal-color, var(--primary)) 13%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--seal-color, var(--primary)) 22%, transparent);
 }
 
 .category-name {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   text-align: center;
 }
@@ -639,8 +690,13 @@ body {
 }
 
 .submit-btn:hover {
-  transform: scale(1.03);
-  opacity: 0.9;
+  opacity: 0.92;
+}
+
+.submit-btn:disabled {
+  cursor: wait;
+  opacity: 0.62;
+  transform: none;
 }
 
 .voice-btn {
@@ -691,16 +747,27 @@ body {
 
 .record-item:last-child { border-bottom: none; }
 
+.record-day {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  padding: 12px 0 4px;
+}
+.record-day:first-child { padding-top: 0; }
+
 .record-icon {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   margin-right: 12px;
-  color: #fff;
+  color: var(--seal-color, var(--primary));
+  background: color-mix(in srgb, var(--seal-color, var(--primary)) 13%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--seal-color, var(--primary)) 20%, transparent);
   flex-shrink: 0;
 }
 
@@ -713,7 +780,7 @@ body {
 }
 
 .record-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-light);
 }
 
@@ -731,11 +798,11 @@ body {
 .record-item.demo-item .record-actions { display: none; }
 .demo-tag {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-light);
   background: var(--divider);
   border-radius: 4px;
-  padding: 0 4px;
+  padding: 0 5px;
   margin-left: 4px;
 }
 
@@ -779,6 +846,30 @@ body {
   padding: 30px 0;
   color: var(--text-light);
   font-size: 14px;
+}
+.empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 14px;
+}
+.empty-panel .icon { color: var(--primary); }
+.empty-panel p { margin: 0; }
+.empty-cta {
+  margin-top: 2px;
+  border: 1px solid var(--divider);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card-bg));
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 /* 记录条目操作（编辑/删除） */
@@ -871,28 +962,111 @@ body {
 .achievement-badge:hover { transform: scale(1.08); }
 
 .achievement-badge-icon {
+  position: relative;
   width: 50px;
   height: 50px;
-  border-radius: 50%;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
-  color: #fff;
+  color: var(--seal-color, var(--primary));
+  background: color-mix(in srgb, var(--seal-color, var(--primary)) 14%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--seal-color, var(--primary)) 24%, transparent);
   margin-bottom: 6px;
   transition: all 0.3s;
 }
 
 .achievement-badge-icon.locked {
-  background: #ccc !important;
-  color: #999 !important;
+  color: var(--text-light) !important;
+  background: var(--bg) !important;
+  border-color: var(--divider) !important;
 }
+.achievement-lock {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg);
+  border: 1px solid var(--divider);
+  color: var(--text-light);
+}
+.achievement-lock .icon { stroke-width: 2; }
 
 .achievement-badge-name {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   text-align: center;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.achievement-card {
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: 168px;
+}
+.achievement-card.unlocked {
+  background: color-mix(in srgb, var(--primary) 5%, var(--bg));
+  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.achievement-card .achievement-badge-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+}
+.achievement-card-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+.achievement-card-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+.achievement-card-status {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--text-light);
+  width: 100%;
+}
+.achievement-card-status.unlocked {
+  color: var(--success);
+  font-weight: 600;
+}
+.achievement-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--divider);
+  overflow: hidden;
+  margin: 0 4px 4px;
+}
+.achievement-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+@media (max-width: 379px) {
+  .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Budget Cards */
@@ -910,19 +1084,25 @@ body {
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid var(--divider);
-  transition: border-color 0.3s;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.2s;
 }
+.budget-item:hover { background: color-mix(in srgb, var(--primary) 4%, transparent); }
+.budget-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .budget-item:last-child { border-bottom: none; }
 
 .budget-resource-icon {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--seal-color, var(--primary));
+  background: color-mix(in srgb, var(--seal-color, var(--primary)) 13%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--seal-color, var(--primary)) 20%, transparent);
   margin-right: 12px;
   font-size: 16px;
   flex-shrink: 0;
@@ -937,15 +1117,15 @@ body {
 }
 
 .budget-bar-outer {
-  height: 8px;
+  height: 10px;
   background: var(--bg);
-  border-radius: 4px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .budget-bar-inner {
   height: 100%;
-  border-radius: 4px;
+  border-radius: 999px;
   transition: width 0.5s;
 }
 
@@ -957,28 +1137,35 @@ body {
   font-size: 12px;
   color: var(--text-light);
   margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
+.budget-pct { color: var(--text-secondary); font-weight: 600; }
 
-/* Toast */
+/* Toast：贴在底部导航上方，不遮住页面中部内容 */
 .toast {
   position: fixed;
-  top: 50%;
+  bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom));
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.8);
-  background: rgba(0,0,0,0.8);
+  transform: translate(-50%, 12px) scale(0.96);
+  background: rgba(28, 38, 32, 0.92);
   color: #fff;
-  padding: 12px 24px;
-  border-radius: 24px;
+  padding: 11px 20px;
+  border-radius: 999px;
   font-size: 14px;
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
-  transition: all 0.3s;
+  max-width: min(88vw, 380px);
+  text-align: center;
+  transition: opacity 0.22s, transform 0.22s;
 }
 
 .toast.show {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(-50%, 0) scale(1);
 }
 
 /* 带撤销动作的 Toast：需要接收点击 */
@@ -1019,6 +1206,9 @@ body {
   transition: opacity 0.3s;
 }
 
+body.modal-open { overflow: hidden; }
+body.modal-open .bottom-nav { visibility: hidden; }
+
 .modal-overlay.show {
   opacity: 1;
   pointer-events: auto;
@@ -1041,33 +1231,99 @@ body {
   text-align: center;
 }
 
+/* 报告弹窗：标题与关闭固定在顶部，只让正文滚动 */
+.report-modal-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.report-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 12px;
+  border-bottom: 1px solid var(--divider);
+  flex-shrink: 0;
+}
+.report-modal-head .modal-title {
+  margin: 0;
+  text-align: left;
+  font-size: 19px;
+}
+.report-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 20px 20px;
+  overscroll-behavior: contain;
+}
+.modal-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.modal-close:hover { background: var(--divider); color: var(--text); }
+.report-modal-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--divider);
+  background: var(--card-bg);
+  flex-shrink: 0;
+}
+.report-modal-actions button { flex: 1; height: 44px; border: none; border-radius: 12px; font-size: 14px; cursor: pointer; }
+
 .theme-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .theme-option {
-  padding: 16px;
-  border-radius: 14px;
+  position: relative;
+  padding: 10px 4px;
+  border-radius: 12px;
   cursor: pointer;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   text-align: center;
   transition: all 0.2s;
 }
 
-.theme-option:hover { transform: scale(1.03); }
-.theme-option.selected { border-color: var(--primary); }
+.theme-option:hover { transform: translateY(-1px); }
+.theme-option.selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+.theme-option.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
 
 .theme-option-preview {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  margin: 0 auto 8px;
+  margin: 0 auto 6px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
 }
 
 .theme-option-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1093,9 +1349,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   cursor: pointer;
-  padding: 4px 0;
+  padding: 2px 0;
   color: var(--text-light);
   transition: color 0.2s;
   border: none;
@@ -1108,11 +1364,17 @@ body {
 }
 
 .nav-item-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 22px;
 }
 
 .nav-item-label {
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 /* Stats Page */
@@ -1241,7 +1503,8 @@ body {
   align-items: center;
   justify-content: center;
   margin: 0 auto 12px;
-  font-size: 32px;
+  font-size: 26px;
+  font-weight: 600;
   color: var(--on-primary);
 }
 
@@ -1276,7 +1539,7 @@ body {
 }
 
 .profile-stat-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-light);
   margin-top: 2px;
 }
@@ -1289,6 +1552,56 @@ body {
   box-shadow: 0 4px 20px var(--shadow);
   transition: background 0.3s, box-shadow 0.3s;
 }
+
+.settings-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 14px var(--shadow);
+  overflow: hidden;
+}
+.settings-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.settings-summary::-webkit-details-marker { display: none; }
+.settings-summary .section-title {
+  margin: 0;
+  font-size: 15px;
+  flex: 1;
+}
+.settings-hint {
+  font-size: 11px;
+  color: var(--text-light);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.settings-summary .settings-chevron {
+  color: var(--text-light);
+  transition: transform 0.2s;
+}
+.settings-card[open] .settings-chevron { transform: rotate(180deg); }
+.settings-body {
+  padding: 0 18px 18px;
+}
+.settings-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-light);
+  margin: 0 0 10px;
+}
+.settings-action {
+  padding: 16px 18px;
+}
+.settings-action .section-title { margin-bottom: 10px; }
 
 .budget-edit-info {
   flex: 1 1 120px;
@@ -1499,15 +1812,30 @@ body {
 .sync-actions button {
   flex: 1;
   height: 40px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s;
 }
+.sync-actions button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.sync-actions button.secondary {
+  background: color-mix(in srgb, var(--primary) 8%, var(--card-bg));
+  color: var(--text);
+  border-color: var(--divider);
+}
+.sync-actions button.quiet {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--divider);
+}
 
 .sync-actions button:hover { opacity: 0.9; }
+.sync-actions button[disabled] { opacity: 0.6; cursor: wait; }
 
 .sync-status {
   margin-top: 10px;
@@ -1521,17 +1849,42 @@ body {
   width: 100%;
   height: 44px;
   margin-top: 16px;
-  background: linear-gradient(135deg, var(--purple), var(--info));
-  color: #fff;
-  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid transparent;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity 0.2s, background 0.2s;
 }
 
 .report-btn:hover { opacity: 0.9; }
+
+.report-btn.secondary {
+  margin-top: 0;
+  background: color-mix(in srgb, var(--primary) 8%, var(--card-bg));
+  color: var(--text);
+  border-color: var(--divider);
+}
+
+.report-btn.quiet {
+  margin-top: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--divider);
+}
+
+.report-btn.danger {
+  margin-top: 0;
+  background: color-mix(in srgb, var(--danger) 10%, var(--card-bg));
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+}
 
 .report-content {
   font-size: 14px;
@@ -1684,18 +2037,18 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
 /* 小屏首屏压缩：让「记一笔」在 430×932 / 375×667 的首屏内可见。
    只压品牌区与间距，不删功能；大屏仍保留完整介绍文案。 */
 @media (max-width: 480px) {
-  .app-header { padding: 22px 16px 18px; border-radius: 0 0 22px 22px; }
+  .app-header { padding: calc(14px + env(safe-area-inset-top)) 16px 16px; border-radius: 0 0 22px 22px; }
   .app-hook, .app-diff { display: none; }
-  /* 四张总览卡与下方资源 Tab 是同一组切换入口，小屏只留一套，把首屏让给「记一笔」 */
-  .summary-cards { display: none; }
-  .app-title { font-size: 24px; }
-  .app-tagline { font-size: 12px; margin-top: 2px; }
-  .summary-cards { margin-top: 10px; gap: 8px; }
-  .summary-card { padding: 8px; }
-  .summary-card-value { font-size: 18px; }
-  .level-bar { margin-top: 10px; }
-  .resource-tabs { padding: 8px 12px; gap: 6px; }
-  .resource-tab { padding: 6px 14px; font-size: 12px; }
+  /* 小屏把四资源总览压成一行，保留信息但不占掉首屏 */
+  .summary-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; gap: 6px; }
+  .summary-card { padding: 8px 6px; border-radius: 12px; }
+  .summary-card-label { font-size: 11px; gap: 3px; margin-bottom: 3px; }
+  .summary-card-label .icon { width: 13px; height: 13px; }
+  .summary-card-value { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .summary-card .unit { font-size: 10px; margin-left: 2px; }
+  .level-bar { margin-top: 8px; }
+  .resource-tabs { padding: 8px 12px 2px; gap: 6px; }
+  .resource-tab { padding: 6px 12px; font-size: 12px; }
   .quick-record { padding: 14px; margin: 8px 12px; border-radius: 16px; }
   .category-grid { gap: 6px; margin-top: 8px; }
   .category-item { padding: 8px 4px; }
@@ -1705,6 +2058,17 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
 
   /* 额度设置：窄屏输入区换到第二行，避免「时间额度」被挤成两行 */
   .budget-edit-input { width: 80px; }
+  .theme-options { gap: 2px; }
+  .theme-option { padding: 8px 2px; }
+  .theme-option-preview { width: 30px; height: 30px; }
+  .theme-option-name { font-size: 11px; }
+}
+
+/* 320/375 窄屏：金额位数多时允许换行，避免四列总览把数字裁掉 */
+@media (max-width: 379px) {
+  .summary-card { padding: 8px 5px; }
+  .summary-card-value { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; overflow-wrap: anywhere; }
+  .summary-card .unit { display: block; margin-left: 0; font-size: 9px; }
 }
 
 /* 更矮的机型（375×667）：再压一轮，保证「记一笔」在首屏且不被底部导航遮住 */
@@ -1719,7 +2083,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   .category-grid { margin-top: 6px; }
   .category-item { padding: 6px 2px; }
   .category-icon { width: 32px; height: 32px; font-size: 15px; }
-  .category-name { font-size: 10px; }
+  .category-name { font-size: 11px; }
   .record-extra-row { margin: 6px 0 2px; }
   .record-extra-input { height: 32px; font-size: 12px; }
   .amount-input-row { margin-top: 6px; }
@@ -1742,40 +2106,72 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
 </head>
 <body>
 
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-emotion" viewBox="0 0 24 24"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.6 4.6 0 0 1 12 5.7a4.6 4.6 0 0 1 8.5 3.1Z"/></symbol>
+  <symbol id="i-energy" viewBox="0 0 24 24"><path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/></symbol>
+  <symbol id="i-ledger" viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v20H7.5A2.5 2.5 0 0 1 5 19.5v-15Z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19"/><path d="M9 6h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 8 4.5-2 4.5 2-1-8"/><path d="m10 9 1.4 1.4L14.5 7"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h5a4 4 0 0 0 4-4c0-3.3-4-6-9-6Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="9.5" cy="6.8" r=".8"/><circle cx="14" cy="6.5" r=".8"/><circle cx="17" cy="9.5" r=".8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/><path d="M9 21h6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-broom" viewBox="0 0 24 24"><path d="m14 4 6 6"/><path d="m11 7 6 6"/><path d="M12 13 5 20"/><path d="M5 20c-1-4 1-7 5-8"/><path d="M4 14h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.8.7-1.5 1.7-1.5 3H10c0-1.3-.7-2.3-1.5-3Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4-2 5-2 8a2 2 0 0 0 4 0c0-1 0-1.5-.3-2.2C16 10 18 12.8 18 16a6 6 0 0 1-12 0c0-3 1.5-5 3.5-7C11 7.5 12 5 12 2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m13.5 6.5 3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 14h10l1-14"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+</svg>
+
 <div class="app-container" id="app">
 
   <!-- Header -->
   <header class="app-header" id="appHeader">
     <div class="header-top">
       <div class="header-title-group">
-        <div class="app-title">修身记</div>
-        <div class="app-tagline">记的是数字，修的是自身</div>
+        <div class="app-title" id="appTitle">修身记</div>
+        <div class="app-tagline" id="appTagline">记的是数字，修的是自身</div>
         <div class="app-hook">金钱 · 时间 · 情感 · 精力，四种资源一本账，看见自己的收支与修行</div>
         <div class="app-diff">不只是记账：钱有结余，时间有高效，情绪有欢喜，精力有充沛——同一本账，记消耗也记积蓄。</div>
       </div>
       <div class="header-actions">
-        <button class="header-btn" onclick="openThemeModal()" title="切换主题">🎨</button>
+        <button class="header-btn" onclick="openThemeModal()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-palette"></use></svg>
+        </button>
       </div>
     </div>
     <div class="summary-cards">
       <div class="summary-card" role="button" tabindex="0" aria-label="查看金钱明细" onclick="switchTab('money')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('money')}">
-        <div class="summary-card-label">💰 金钱</div>
+        <div class="summary-card-label"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-money"></use></svg>金钱</div>
         <div class="summary-card-value" id="moneyTotal">0<span class="unit">元</span></div>
       </div>
       <div class="summary-card" role="button" tabindex="0" aria-label="查看时间明细" onclick="switchTab('time')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('time')}">
-        <div class="summary-card-label">⏰ 时间</div>
+        <div class="summary-card-label"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-time"></use></svg>时间</div>
         <div class="summary-card-value" id="timeTotal">0<span class="unit">小时</span></div>
       </div>
       <div class="summary-card" role="button" tabindex="0" aria-label="查看情感明细" onclick="switchTab('emotion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('emotion')}">
-        <div class="summary-card-label">💜 情感</div>
+        <div class="summary-card-label"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-emotion"></use></svg>情感</div>
         <div class="summary-card-value" id="emotionTotal">0<span class="unit">次</span></div>
       </div>
       <div class="summary-card" role="button" tabindex="0" aria-label="查看精力明细" onclick="switchTab('energy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('energy')}">
-        <div class="summary-card-label">⚡ 精力</div>
+        <div class="summary-card-label"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-energy"></use></svg>精力</div>
         <div class="summary-card-value" id="energyTotal">0<span class="unit">点</span></div>
       </div>
     </div>
-    <div class="level-bar">
+    <div class="level-bar" id="levelBar">
       <div class="level-badge" id="levelBadge">Lv.1</div>
       <div class="level-info">
         <div class="level-title" id="levelTitle">修身初学</div>
@@ -1789,10 +2185,10 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
 
   <!-- Resource Tabs -->
   <div class="resource-tabs" id="resourceTabs" role="tablist" aria-label="资源类型" onkeydown="handleTabKey(event)">
-    <div class="resource-tab money active" role="tab" tabindex="0" aria-selected="true" onclick="switchTab('money')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('money')}">💰 金钱</div>
-    <div class="resource-tab time" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('time')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('time')}">⏰ 时间</div>
-    <div class="resource-tab emotion" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('emotion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('emotion')}">💜 情感</div>
-    <div class="resource-tab energy" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('energy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('energy')}">⚡ 精力</div>
+    <div class="resource-tab money active" role="tab" tabindex="0" aria-selected="true" onclick="switchTab('money')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('money')}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-money"></use></svg>金钱</div>
+    <div class="resource-tab time" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('time')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('time')}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-time"></use></svg>时间</div>
+    <div class="resource-tab emotion" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('emotion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('emotion')}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-emotion"></use></svg>情感</div>
+    <div class="resource-tab energy" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('energy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('energy')}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-energy"></use></svg>精力</div>
   </div>
 
   <!-- Page: Home -->
@@ -1811,10 +2207,10 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
         <input type="text" class="record-extra-input" id="recordLocation" placeholder="地点（选填）" aria-label="记录地点" maxlength="30">
       </div>
       <div class="amount-input-row">
-        <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()" title="语音录入">🎤</button>
+        <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()" title="语音录入" aria-label="语音录入"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-mic"></use></svg></button>
         <input type="number" class="amount-input" id="amountInput" placeholder="输入数量" aria-label="数量" step="0.01" min="0">
         <span class="amount-unit" id="amountUnit">元</span>
-        <button class="submit-btn" onclick="submitRecord()">记一笔</button>
+        <button class="submit-btn" id="submitBtn" onclick="submitRecord()">记一笔</button>
       </div>
     </div>
 
@@ -1868,14 +2264,18 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
           <div class="stats-item-label">已解锁成就</div>
         </div>
       </div>
-      <div class="section-title" style="margin-top:12px"><span class="dot"></span>本周趋势</div>
-      <div class="chart-placeholder" id="weeklyChart"></div>
-      <div class="section-title" style="margin-top:12px"><span class="dot"></span>本月四资源净额</div>
-      <div id="monthlySummary"></div>
     </div>
     <div class="stats-card animate-slide" id="analysisCard">
       <div class="section-title"><span class="dot"></span>智能分析</div>
       <div id="analysisContent"></div>
+    </div>
+    <div class="stats-card animate-slide">
+      <div class="section-title"><span class="dot"></span>本周趋势</div>
+      <div class="chart-placeholder" id="weeklyChart"></div>
+    </div>
+    <div class="stats-card animate-slide">
+      <div class="section-title"><span class="dot"></span>本月四资源净额</div>
+      <div id="monthlySummary"></div>
     </div>
   </div>
 
@@ -1887,7 +2287,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   <!-- Page: Profile -->
   <div class="main-content page" id="pageProfile">
     <div class="profile-card animate-slide">
-      <div class="profile-avatar">🧘</div>
+      <div class="profile-avatar">修</div>
       <div class="profile-name" id="profileName">修身者</div>
       <div class="profile-level" id="profileLevel">修身初学</div>
       <div class="profile-stats">
@@ -1906,112 +2306,136 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
       </div>
     </div>
 
-    <div class="budget-edit-section animate-slide">
-      <div class="section-title"><span class="dot"></span>额度设置</div>
-      <div id="budgetEditList"></div>
-      <button class="budget-save-btn" onclick="saveBudgets()">保存额度</button>
-    </div>
+    <details class="settings-card animate-slide" open>
+      <summary class="settings-summary">
+        <span class="section-title"><span class="dot"></span>额度设置</span>
+        <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </summary>
+      <div class="settings-body">
+        <p class="settings-note">修改额度或周期后自动保存；输入留空会恢复原值。</p>
+        <div id="budgetEditList"></div>
+      </div>
+    </details>
 
-    <div class="budget-edit-section animate-slide report-push-section">
-      <div class="section-title"><span class="dot"></span>记账报告推送</div>
-      <div style="font-size:11px;color:var(--text-light);line-height:1.5;margin:4px 0 8px">⚠️ 当前版本仅在本地保存推送设置，暂不实际发送提醒，真实推送将在后续版本提供。</div>
-      <div class="push-item">
-        <span class="push-label">推送开关</span>
-        <label class="budget-toggle">
-          <input type="checkbox" id="pushEnabled" onchange="togglePush(this.checked)">
-          <span class="budget-toggle-slider"></span>
-        </label>
-      </div>
-      <div class="push-item">
-        <span class="push-label">推送频率</span>
-        <select class="push-select" id="pushFrequency" onchange="updatePushFrequency(this.value)">
-          <option value="daily">每日</option>
-          <option value="weekly">每周</option>
-          <option value="monthly">每月</option>
-        </select>
-      </div>
-      <div class="push-item">
-        <span class="push-label">推送时间</span>
-        <input type="time" class="push-time-input" id="pushTime" value="20:00" onchange="savePushSettings()">
-      </div>
-      <div class="push-item" id="pushDayRow" style="display:none">
-        <span class="push-label">推送日期</span>
-        <select class="push-select" id="pushDay" onchange="savePushSettings()">
-          <option value="1">1日</option><option value="15">15日</option><option value="28">28日</option>
-        </select>
-      </div>
-      <div id="pushDayOfWeekRow" style="display:none">
+    <details class="settings-card animate-slide report-push-section">
+      <summary class="settings-summary">
+        <span class="section-title"><span class="dot"></span>记账报告推送</span>
+        <span class="settings-hint">本地设置</span>
+        <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </summary>
+      <div class="settings-body">
+        <p class="settings-note">当前版本仅在本机保存推送偏好，修改后自动保存；暂不实际发送提醒，真实推送将在后续版本提供。</p>
         <div class="push-item">
-          <span class="push-label">推送星期</span>
-          <select class="push-select" id="pushDayOfWeek" onchange="savePushSettings()">
-            <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
-            <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="0">周日</option>
+          <span class="push-label">推送开关</span>
+          <label class="budget-toggle">
+            <input type="checkbox" id="pushEnabled" onchange="togglePush(this.checked)">
+            <span class="budget-toggle-slider"></span>
+          </label>
+        </div>
+        <div class="push-item">
+          <span class="push-label">推送频率</span>
+          <select class="push-select" id="pushFrequency" onchange="updatePushFrequency(this.value)">
+            <option value="daily">每日</option>
+            <option value="weekly">每周</option>
+            <option value="monthly">每月</option>
           </select>
         </div>
+        <div class="push-item">
+          <span class="push-label">推送时间</span>
+          <input type="time" class="push-time-input" id="pushTime" value="20:00" onchange="savePushSettings()">
+        </div>
+        <div class="push-item" id="pushDayRow" style="display:none">
+          <span class="push-label">推送日期</span>
+          <select class="push-select" id="pushDay" onchange="savePushSettings()">
+            <option value="1">1日</option><option value="15">15日</option><option value="28">28日</option>
+          </select>
+        </div>
+        <div id="pushDayOfWeekRow" style="display:none">
+          <div class="push-item">
+            <span class="push-label">推送星期</span>
+            <select class="push-select" id="pushDayOfWeek" onchange="savePushSettings()">
+              <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
+              <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="0">周日</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <button class="budget-save-btn" onclick="savePushSettings()" style="margin-top:8px">保存推送设置</button>
-    </div>
+    </details>
 
-    <div class="budget-edit-section animate-slide">
+    <div class="settings-card settings-action animate-slide">
       <div class="section-title"><span class="dot"></span>生成报告</div>
-      <button class="report-btn" onclick="generateReport()">📜 生成修身报告</button>
+      <button class="report-btn" onclick="generateReport()"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-file"></use></svg> 生成修身报告</button>
     </div>
 
-    <div class="budget-edit-section animate-slide">
-      <div class="section-title"><span class="dot"></span>云同步（可选）</div>
-      <div style="font-size:11px;color:var(--text-light);line-height:1.5;margin:4px 0 8px">本地记账不依赖账号。登录后才会把记录备份到自建的 xiushenji-server，断网或退出登录都照常记账。</div>
-      <div id="syncLoggedOut">
-        <div class="push-item">
-          <span class="push-label">服务器</span>
-          <input class="sync-input" id="syncServer" placeholder="http://localhost:8080" autocomplete="off">
+    <details class="settings-card animate-slide">
+      <summary class="settings-summary">
+        <span class="section-title"><span class="dot"></span>云同步（可选）</span>
+        <span class="settings-hint">自建服务</span>
+        <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </summary>
+      <div class="settings-body">
+        <p class="settings-note">本地记账不依赖账号。登录后才会把记录备份到自建的 xiushenji-server，断网或退出登录都照常记账。</p>
+        <div id="syncLoggedOut">
+          <div class="push-item">
+            <span class="push-label">服务器</span>
+            <input class="sync-input" id="syncServer" placeholder="http://localhost:8080" autocomplete="off">
+          </div>
+          <div class="push-item">
+            <span class="push-label">账号</span>
+            <input class="sync-input" id="syncUser" maxlength="32" autocomplete="username">
+          </div>
+          <div class="push-item">
+            <span class="push-label">密码</span>
+            <input class="sync-input" id="syncPass" type="password" maxlength="64" autocomplete="current-password">
+          </div>
+          <div class="sync-actions">
+            <button class="primary" id="syncLoginBtn" onclick="syncLogin(false)">登录</button>
+            <button class="secondary" id="syncRegisterBtn" onclick="syncLogin(true)">注册</button>
+          </div>
         </div>
-        <div class="push-item">
-          <span class="push-label">账号</span>
-          <input class="sync-input" id="syncUser" maxlength="32" autocomplete="username">
+        <div id="syncLoggedIn" style="display:none">
+          <div class="push-item">
+            <span class="push-label">已连接</span>
+            <span id="syncWho" style="font-size:12px;color:var(--text-secondary);text-align:right"></span>
+          </div>
+          <div class="sync-actions">
+            <button class="primary" id="syncNowBtn" onclick="syncNow(false)">立即同步</button>
+            <button class="quiet" onclick="syncLogout()">退出</button>
+          </div>
         </div>
-        <div class="push-item">
-          <span class="push-label">密码</span>
-          <input class="sync-input" id="syncPass" type="password" maxlength="64" autocomplete="current-password">
-        </div>
-        <div class="sync-actions">
-          <button style="background:var(--primary);color:var(--on-primary)" onclick="syncLogin(false)">登录</button>
-          <button style="background:var(--primary-light);color:var(--text)" onclick="syncLogin(true)">注册</button>
+        <div class="sync-status" id="syncStatus">未登录，记录仅存本机</div>
+        <div id="syncPauseActions" style="display:none;margin-top:8px">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">检测到远端记录骤减。要保留本地这批记录，还是按远端删除？</div>
+          <div class="sync-actions">
+            <button class="primary" onclick="syncResolvePause('upload')">保留本地并重新上传</button>
+            <button class="quiet" onclick="syncResolvePause('delete')">按远端删除</button>
+          </div>
         </div>
       </div>
-      <div id="syncLoggedIn" style="display:none">
-        <div class="push-item">
-          <span class="push-label">已连接</span>
-          <span id="syncWho" style="font-size:12px;color:var(--text-secondary);text-align:right"></span>
-        </div>
-        <div class="sync-actions">
-          <button style="background:var(--primary);color:var(--on-primary)" onclick="syncNow(false)">立即同步</button>
-          <button style="background:var(--divider);color:var(--text)" onclick="syncLogout()">退出</button>
-        </div>
-      </div>
-      <div class="sync-status" id="syncStatus">未登录，记录仅存本机</div>
-      <div id="syncPauseActions" style="display:none;margin-top:8px">
-        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">检测到远端记录骤减。要保留本地这批记录，还是按远端删除？</div>
-        <div class="sync-actions">
-          <button style="background:var(--primary);color:var(--on-primary)" onclick="syncResolvePause('upload')">保留本地并重新上传</button>
-          <button style="background:var(--divider);color:var(--text)" onclick="syncResolvePause('delete')">按远端删除</button>
-        </div>
-      </div>
-    </div>
+    </details>
 
-    <div class="budget-edit-section animate-slide" id="trashSection" style="display:none">
-      <div class="section-title"><span class="dot"></span>回收站（7 天内可恢复）</div>
-      <div id="trashList"></div>
-    </div>
+    <details class="settings-card animate-slide" id="trashSection" style="display:none">
+      <summary class="settings-summary">
+        <span class="section-title"><span class="dot"></span>回收站（7 天内可恢复）</span>
+        <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </summary>
+      <div class="settings-body" id="trashList"></div>
+    </details>
 
-    <div class="budget-edit-section animate-slide">
-      <div class="section-title"><span class="dot"></span>数据导出</div>
-      <button class="report-btn" onclick="exportRecordsCSV('all')">⬇️ 导出全部记录 CSV</button>
-      <button class="report-btn" onclick="exportRecordsCSV('month')" style="margin-top:8px">📅 仅导出本月 CSV</button>
-      <button class="report-btn" onclick="document.getElementById('csvImportFile').click()" style="margin-top:8px">📥 从 CSV 导入记录</button>
-      <input type="file" id="csvImportFile" accept=".csv,text/csv" style="display:none" onchange="importRecordsCSV(this)">
-      <div class="sync-status" id="importHint" style="display:none"></div>
-      <button class="report-btn" onclick="clearDemoRecords()" style="margin-top:8px;background:var(--divider);color:var(--text)">🧹 清空内置示例数据</button>
-    </div>
+    <details class="settings-card animate-slide">
+      <summary class="settings-summary">
+        <span class="section-title"><span class="dot"></span>数据导出</span>
+        <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </summary>
+      <div class="settings-body">
+        <button class="report-btn secondary" onclick="exportRecordsCSV('all')"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-download"></use></svg> 导出全部记录 CSV</button>
+        <button class="report-btn secondary" onclick="exportRecordsCSV('month')" style="margin-top:8px"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-calendar"></use></svg> 仅导出本月 CSV</button>
+        <button class="report-btn secondary" onclick="document.getElementById('csvImportFile').click()" style="margin-top:8px"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-upload"></use></svg> 从 CSV 导入记录</button>
+        <input type="file" id="csvImportFile" accept=".csv,text/csv" style="display:none" onchange="importRecordsCSV(this)">
+        <div class="sync-status" id="importHint" style="display:none"></div>
+        <button class="report-btn danger" onclick="clearDemoRecords()" style="margin-top:8px"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-broom"></use></svg> 清空内置示例数据</button>
+      </div>
+    </details>
   </div>
 
   <!-- Theme Modal -->
@@ -2046,13 +2470,20 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
 
   <!-- Report Modal -->
   <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-label="修身报告">
-    <div class="modal-content" style="max-width:400px;max-height:85vh">
-      <div class="modal-title">📜 修身报告</div>
-      <div class="report-content" id="reportContent"></div>
-      <div class="report-card" id="reportCard" style="display:none"></div>
-      <div style="display:flex;gap:8px;margin-top:16px">
-        <button style="flex:1;height:44px;background:var(--primary-light);color:var(--text);border:none;border-radius:12px;font-size:14px;cursor:pointer" onclick="toggleReportCard()">🖼 自省卡片</button>
-        <button style="flex:1;height:44px;background:var(--primary);color:var(--on-primary);border:none;border-radius:12px;font-size:15px;cursor:pointer" onclick="closeReportModal()">关闭</button>
+    <div class="modal-content report-modal-content" style="max-width:400px;max-height:85vh">
+      <div class="report-modal-head">
+        <div class="modal-title">修身报告</div>
+        <button class="modal-close" onclick="closeReportModal()" aria-label="关闭报告">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="report-modal-body">
+        <div class="report-content" id="reportContent"></div>
+        <div class="report-card" id="reportCard" style="display:none"></div>
+      </div>
+      <div class="report-modal-actions">
+        <button class="modal-btn ghost" onclick="toggleReportCard()">自省卡片</button>
+        <button class="modal-btn primary" onclick="closeReportModal()">关闭</button>
       </div>
     </div>
   </div>
@@ -2060,7 +2491,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   <!-- Edit Record Modal -->
   <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-label="编辑记录">
     <div class="modal-content" style="max-width:380px;max-height:85vh">
-      <div class="modal-title">✏️ 编辑记录</div>
+      <div class="modal-title">编辑记录</div>
       <div class="modal-field">
         <label>类型</label>
         <select id="editRecordType" onchange="onEditTypeChange()">
@@ -2094,7 +2525,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   <!-- Confirm Delete Modal -->
   <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-label="删除记录确认">
     <div class="modal-content" style="max-width:340px">
-      <div class="modal-title">🗑️ 删除记录</div>
+      <div class="modal-title">删除记录</div>
       <div style="font-size:14px;color:var(--text-secondary);text-align:center">确定删除这条记录吗？删除后额度与统计将重新计算，已解锁成就积分不会退回。</div>
       <div class="modal-btns">
         <button class="modal-btn ghost" onclick="closeConfirmModal()">取消</button>
@@ -2109,19 +2540,19 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   <!-- Bottom Nav -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="navHome" onclick="switchPage('home')">
-      <span class="nav-item-icon">📋</span>
+      <span class="nav-item-icon"><svg class="icon" width="23" height="23" aria-hidden="true"><use href="#i-ledger"></use></svg></span>
       <span class="nav-item-label">记账</span>
     </button>
     <button class="nav-item" id="navStats" onclick="switchPage('stats')">
-      <span class="nav-item-icon">📊</span>
+      <span class="nav-item-icon"><svg class="icon" width="23" height="23" aria-hidden="true"><use href="#i-chart"></use></svg></span>
       <span class="nav-item-label">统计</span>
     </button>
     <button class="nav-item" id="navAchievements" onclick="switchPage('achievements')">
-      <span class="nav-item-icon">🏆</span>
+      <span class="nav-item-icon"><svg class="icon" width="23" height="23" aria-hidden="true"><use href="#i-award"></use></svg></span>
       <span class="nav-item-label">成就</span>
     </button>
     <button class="nav-item" id="navProfile" onclick="switchPage('profile')">
-      <span class="nav-item-icon">👤</span>
+      <span class="nav-item-icon"><svg class="icon" width="23" height="23" aria-hidden="true"><use href="#i-user"></use></svg></span>
       <span class="nav-item-label">我的</span>
     </button>
   </nav>
@@ -2130,12 +2561,17 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
 <script>
 // ============ 数据定义 ============
 const RESOURCE_META = {
-  money:  { name:'金钱', icon:'💰', unit:'元',   color:'#E74C3C', symbol:'￥' },
-  time:   { name:'时间', icon:'⏰', unit:'小时', color:'#3498DB', symbol:'⏱' },
-  emotion:{ name:'情感', icon:'💜', unit:'次',   color:'#9B59B6', symbol:'♥' },
-  energy: { name:'精力', icon:'⚡', unit:'点',   color:'#27AE60', symbol:'⚡' }
+  money:  { name:'金钱', icon:'money',  unit:'元',   color:'#B45F4D' },
+  time:   { name:'时间', icon:'time',   unit:'小时', color:'#4B6F8F' },
+  emotion:{ name:'情感', icon:'emotion', unit:'次',  color:'#7B6884' },
+  energy: { name:'精力', icon:'energy', unit:'点',   color:'#5C7A5B' }
 };
 const RESOURCE_KEYS = Object.keys(RESOURCE_META);
+
+// 内联 SVG 图标：随文字变色、跨平台一致，替代会渲染成彩色 emoji 的字符
+function iconSvg(name, size = 18, className = '') {
+  return `<svg class="icon ${className}" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
 
 const CATEGORIES = {
   money: {
@@ -2237,10 +2673,10 @@ const ACHIEVEMENTS = [
 ];
 
 const BUDGETS = [
-  { resourceType:'money',  limit:5000,  used:1200, unit:'元',   color:'#E74C3C', enabled:true,  period:'month' },
-  { resourceType:'time',   limit:40,    used:28,  unit:'小时', color:'#3498DB', enabled:true,  period:'week'  },
-  { resourceType:'emotion',limit:30,    used:12,  unit:'次',   color:'#9B59B6', enabled:true,  period:'month' },
-  { resourceType:'energy', limit:100,   used:45,  unit:'点',   color:'#27AE60', enabled:true,  period:'week'  },
+  { resourceType:'money',  limit:5000,  used:1200, unit:'元',   color:'#B45F4D', enabled:true,  period:'month' },
+  { resourceType:'time',   limit:40,    used:28,  unit:'小时', color:'#4B6F8F', enabled:true,  period:'week'  },
+  { resourceType:'emotion',limit:30,    used:12,  unit:'次',   color:'#7B6884', enabled:true,  period:'month' },
+  { resourceType:'energy', limit:100,   used:45,  unit:'点',   color:'#5C7A5B', enabled:true,  period:'week'  },
 ];
 
 // ============ 状态管理 ============
@@ -2259,6 +2695,9 @@ let state = {
   recordKeyword: '',
   budgets: BUDGETS.map(b => ({...b}))
 };
+
+// 每个一级页面各自记住滚动位置；切页不把上一页的中段位置带过去
+const pageScrollPositions = { home: 0, stats: 0, achievements: 0, profile: 0 };
 
 // ============ IndexedDB 持久化层（records） ============
 const DB_NAME = 'xiushenji_db';
@@ -2556,18 +2995,14 @@ function recomputeAndRender() {
 function buildDemoRecords() {
   const now = new Date();
   return [
-    { id:1, resourceType:'money',  type:'expense', category:'餐饮', icon:'餐', color:'#E74C3C', amount:35,  unit:'元', location:'公司楼下食堂', time: new Date(now - 3600000*2) },
-    { id:2, resourceType:'money',  type:'expense', category:'交通', icon:'行', color:'#3498DB', amount:12,  unit:'元', location:'地铁站', time: new Date(now - 3600000*5) },
-    { id:3, resourceType:'money',  type:'income',  category:'工资', icon:'薪', color:'#27AE60', amount:500, unit:'元', location:'', time: new Date(now - 86400000) },
-    { id:4, resourceType:'time',   type:'expense', category:'工作', icon:'工', color:'#3498DB', amount:8,   unit:'小时', location:'办公室', time: new Date(now - 3600000*3) },
-    { id:5, resourceType:'time',   type:'expense', category:'学习', icon:'学', color:'#9B59B6', amount:2,   unit:'小时', location:'图书馆', time: new Date(now - 3600000*8) },
-    { id:6, resourceType:'emotion',type:'income',  category:'开心', icon:'喜', color:'#F1C40F', amount:1,   unit:'次', location:'', time: new Date(now - 86400000*2) },
-    { id:7, resourceType:'emotion',type:'expense', category:'焦虑', icon:'焦', color:'#E67E22', amount:1,   unit:'次', location:'', time: new Date(now - 86400000) },
-    { id:8, resourceType:'energy', type:'expense', category:'疲劳', icon:'疲', color:'#E74C3C', amount:30,  unit:'点', location:'健身房', time: new Date(now - 3600000*4) },
-    { id:9, resourceType:'energy', type:'income',  category:'充沛', icon:'满', color:'#27AE60', amount:80,  unit:'点', location:'', time: new Date(now - 86400000) },
-    { id:10,resourceType:'money',  type:'expense', category:'购物', icon:'购', color:'#9B59B6', amount:128, unit:'元', location:'超市', time: new Date(now - 86400000*2) },
-    { id:11,resourceType:'time',   type:'expense', category:'运动', icon:'动', color:'#27AE60', amount:1.5, unit:'小时', location:'公园', time: new Date(now - 86400000*3) },
-    { id:12,resourceType:'emotion',type:'income',  category:'感恩', icon:'恩', color:'#27AE60', amount:1,   unit:'次', location:'', time: new Date(now - 86400000*3) },
+    { id:1, resourceType:'money',  type:'expense', category:'餐饮', icon:'餐', color:'#B45F4D', amount:35,  unit:'元', location:'公司楼下食堂', time: new Date(now - 3600000*2) },
+    { id:2, resourceType:'money',  type:'income',  category:'工资', icon:'薪', color:'#4E7A5C', amount:500, unit:'元', location:'', time: new Date(now - 86400000) },
+    { id:3, resourceType:'time',   type:'expense', category:'工作', icon:'工', color:'#4B6F8F', amount:8,   unit:'小时', location:'办公室', time: new Date(now - 3600000*3) },
+    { id:4, resourceType:'time',   type:'expense', category:'学习', icon:'学', color:'#7B6884', amount:2,   unit:'小时', location:'图书馆', time: new Date(now - 3600000*8) },
+    { id:5, resourceType:'emotion',type:'income',  category:'开心', icon:'喜', color:'#A97836', amount:1,   unit:'次', location:'', time: new Date(now - 86400000*2) },
+    { id:6, resourceType:'emotion',type:'expense', category:'焦虑', icon:'焦', color:'#B0524A', amount:1,   unit:'次', location:'', time: new Date(now - 86400000) },
+    { id:7, resourceType:'energy', type:'expense', category:'疲劳', icon:'疲', color:'#B0524A', amount:30,  unit:'点', location:'健身房', time: new Date(now - 3600000*4) },
+    { id:8, resourceType:'energy', type:'income',  category:'充沛', icon:'满', color:'#4E7A5C', amount:80,  unit:'点', location:'', time: new Date(now - 86400000) },
   ];
 }
 
@@ -2575,7 +3010,7 @@ function buildDemoRecords() {
 async function seedDemoData() {
   const demoRecords = buildDemoRecords().map(r => ({ ...r, demo: true }));
   state.records = demoRecords;
-  state.nextId = 13;
+  state.nextId = 9;
   state.totalPoints = 0;
   await dbPutAllRecords(demoRecords);
   recomputeAndRender();
@@ -2646,7 +3081,7 @@ function checkAchievements() {
       state.totalPoints += a.points;
       newUnlock = true;
       saveProgress();
-      setTimeout(() => showToast(`🏆 解锁成就：${a.name}！+${a.points}积分`), 400);
+      setTimeout(() => showToast(`解锁成就：${a.name}！+${a.points}积分`), 400);
     }
   });
   return newUnlock;
@@ -2760,7 +3195,7 @@ function updateRecordList() {
   if (records.length === 0) {
     container.innerHTML = state.recordKeyword
       ? '<div class="empty-state">没有匹配「' + escapeHtml(state.recordKeyword) + '」的记录</div>'
-      : '<div class="empty-state">暂无真实记账数据，快来记一笔吧 ✍️</div>';
+      : '<div class="empty-state">暂无真实记账数据，先在上面记一笔吧。</div>';
     return;
   }
 
@@ -2769,9 +3204,14 @@ function updateRecordList() {
     ? '<div class="demo-notice">以下是内置示例数据，记下第一笔后自动隐藏</div>'
     : '';
 
-  container.innerHTML = notice + records.map(r => `
+  let lastDay = '';
+  container.innerHTML = notice + records.map(r => {
+    const day = dayKeyOf(r.time);
+    const dayHead = day !== lastDay ? `<div class="record-day">${formatDayLabel(r.time)}</div>` : '';
+    lastDay = day;
+    return `${dayHead}
     <div class="record-item${r.demo ? ' demo-item' : ''}">
-      <div class="record-icon" style="background:${r.color}">${r.icon}</div>
+      <div class="record-icon" style="--seal-color:${r.color}">${r.icon}</div>
       <div class="record-info">
         <div class="record-name">${escapeHtml(r.category)}${r.location ? ' · ' + escapeHtml(r.location) : ''}${r.demo ? ' <span class="demo-tag">示例</span>' : ''}</div>
         <div class="record-meta">${formatTime(r.time)}</div>
@@ -2780,11 +3220,11 @@ function updateRecordList() {
         ${r.type === 'income' ? '+' : '-'}${escapeHtml(r.amount)} ${escapeHtml(r.unit)}
       </div>
       ${r.demo ? '' : `<div class="record-actions">
-        <button class="record-action-btn" title="编辑" onclick="openEditModal(${r.id})">✏️</button>
-        <button class="record-action-btn danger" title="删除" onclick="askDeleteRecord(${r.id})">🗑️</button>
+        <button class="record-action-btn" title="编辑" aria-label="编辑记录" onclick="openEditModal(${r.id})">${iconSvg('edit', 15)}</button>
+        <button class="record-action-btn danger" title="删除" aria-label="删除记录" onclick="askDeleteRecord(${r.id})">${iconSvg('trash', 15)}</button>
       </div>`}
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 function updateAchievementList() {
@@ -2795,8 +3235,9 @@ function updateAchievementList() {
   
   container.innerHTML = display.map(a => `
     <div class="achievement-badge">
-      <div class="achievement-badge-icon ${a.unlocked ? '' : 'locked'}" style="background:${a.unlocked ? a.color : '#ccc'}">
+      <div class="achievement-badge-icon ${a.unlocked ? '' : 'locked'}" style="--seal-color:${a.color}">
         ${a.icon}
+        ${a.unlocked ? '' : `<span class="achievement-lock">${iconSvg('lock', 10)}</span>`}
       </div>
       <div class="achievement-badge-name">${a.name}</div>
     </div>
@@ -2817,14 +3258,14 @@ function updateBudgetList() {
     if (pct > 80) barClass = 'danger';
     else if (pct > 60) barClass = 'warning';
     return `
-      <div class="budget-item">
-        <div class="budget-resource-icon" style="background:${b.color}">${RESOURCE_META[b.resourceType].icon}</div>
+      <div class="budget-item" role="button" tabindex="0" aria-label="编辑${RESOURCE_META[b.resourceType].name}额度" onclick="editBudget('${b.resourceType}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();editBudget('${b.resourceType}')}">
+        <div class="budget-resource-icon" style="--seal-color:${b.color}">${iconSvg(RESOURCE_META[b.resourceType].icon, 18)}</div>
         <div class="budget-info">
-          <div class="budget-name">${RESOURCE_META[b.resourceType].name}额度 <span style="font-size:10px;color:var(--text-light);font-weight:400">${periodLabels[b.period] || ''}</span></div>
+          <div class="budget-name">${RESOURCE_META[b.resourceType].name}额度 <span style="font-size:11px;color:var(--text-light);font-weight:400">${periodLabels[b.period] || ''}</span></div>
           <div class="budget-bar-outer">
             <div class="budget-bar-inner ${barClass}" style="width:${pct}%"></div>
           </div>
-          <div class="budget-amount">${b.used.toFixed(1)} / ${b.limit} ${b.unit} (${pct}%)</div>
+          <div class="budget-amount">${b.used.toFixed(1)} / ${b.limit} ${b.unit}<span class="budget-pct">${pct}%</span></div>
         </div>
       </div>
     `;
@@ -2836,7 +3277,7 @@ function updateCategoryGrid() {
   const cats = CATEGORIES[state.currentTab]?.[state.recordType] || [];
   container.innerHTML = cats.map((c, i) => `
     <div class="category-item ${state.selectedCategory === i ? 'selected' : ''}" role="button" tabindex="0" aria-pressed="${state.selectedCategory === i ? 'true' : 'false'}" onclick="selectCategory(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory(${i})}">
-      <div class="category-icon" style="background:${c.color}">${c.icon}</div>
+      <div class="category-icon" style="--seal-color:${c.color}">${c.icon}</div>
       <div class="category-name">${c.name}</div>
     </div>
   `).join('');
@@ -2946,7 +3387,7 @@ function updateStatsPage() {
   // 周趋势图
   const chart = document.getElementById('weeklyChart');
   if (recs.length === 0) {
-    chart.innerHTML = '<div class="empty-state">暂无记账数据，记录后这里将展示本周趋势 📊</div>';
+    chart.innerHTML = `<div class="empty-panel">${iconSvg('chart', 30)}<p>还没有本周记录，记一笔后这里会出现趋势。</p><button class="empty-cta" onclick="goRecord()">去记一笔</button></div>`;
     updateAnalysis();
     return;
   }
@@ -2999,7 +3440,7 @@ function renderMonthlySummary(recs) {
     const abs = Math.abs(net).toFixed(1);
     return `
       <div class="monthly-row">
-        <span class="monthly-icon" style="background:${m.color}">${m.icon}</span>
+        <span class="monthly-icon" style="--seal-color:${m.color}">${iconSvg(m.icon, 16)}</span>
         <span class="monthly-name">${escapeHtml(m.name)}</span>
         <span class="monthly-detail">收 ${agg[k].income.toFixed(1)}${m.unit} / 支 ${agg[k].expense.toFixed(1)}${m.unit}</span>
         <span class="monthly-net ${cls}">${sign}${abs}${m.unit}</span>
@@ -3008,14 +3449,14 @@ function renderMonthlySummary(recs) {
 
   box.innerHTML = rows
     ? rows
-    : '<div class="empty-state">本月暂无记录，记一笔后这里会汇总四资源收支 📖</div>';
+    : `<div class="empty-panel">${iconSvg('ledger', 28)}<p>本月还没有记录，记一笔后这里会汇总四资源收支。</p><button class="empty-cta" onclick="goRecord()">去记一笔</button></div>`;
 }
 
 function updateAnalysis() {
   const container = document.getElementById('analysisContent');
   const records = realRecords();
   if (records.length === 0) {
-    container.innerHTML = '<div class="analysis-item"><div class="analysis-icon info">📝</div><div class="analysis-text">暂无记录，开始记账后这里将显示智能分析。</div></div>';
+    container.innerHTML = `<div class="empty-panel">${iconSvg('file', 22)}<p>暂无记录，开始记账后这里会显示支出分布与坚持情况。</p><button class="empty-cta" onclick="goRecord()">去记一笔</button></div>`;
     return;
   }
   
@@ -3035,7 +3476,7 @@ function updateAnalysis() {
     const maxCat = Object.entries(expenseByType[maxType].categories).sort((a,b) => b[1] - a[1])[0];
     const maxTypeName = RESOURCE_META[maxType].name;
     analysis.push({
-      icon: '💡', cls: 'tip',
+      icon: 'bulb', cls: 'tip',
       text: `<strong>${escapeHtml(maxTypeName)}</strong>支出最多，主要在「<strong>${escapeHtml(maxCat[0])}</strong>」上消费了 <strong>${maxCat[1].toFixed(1)}</strong> ${escapeHtml(RESOURCE_META[maxType].unit)}。`
     });
   }
@@ -3046,12 +3487,12 @@ function updateAnalysis() {
   if (incomeTotal > 0 || expenseTotal > 0) {
     if (expenseTotal > incomeTotal * 1.5) {
       analysis.push({
-        icon: '⚠️', cls: 'warn',
+        icon: 'alert', cls: 'warn',
         text: `支出 <strong>${expenseTotal.toFixed(1)}</strong> 远大于收入 <strong>${incomeTotal.toFixed(1)}</strong>，建议适当控制消费节奏。`
       });
     } else if (incomeTotal > expenseTotal * 1.5) {
       analysis.push({
-        icon: '👍', cls: 'good',
+        icon: 'check', cls: 'good',
         text: `收入 <strong>${incomeTotal.toFixed(1)}</strong> 明显大于支出，理财状态良好，继续保持！`
       });
     }
@@ -3061,12 +3502,12 @@ function updateAnalysis() {
   const continuousDays = getContinuousDays();
   if (continuousDays >= 7) {
     analysis.push({
-      icon: '🔥', cls: 'good',
+      icon: 'flame', cls: 'good',
       text: `已连续记账 <strong>${continuousDays}</strong> 天，自律习惯正在养成，坚持就是胜利！`
     });
   } else if (continuousDays >= 3) {
     analysis.push({
-      icon: '🌟', cls: 'tip',
+      icon: 'star', cls: 'tip',
       text: `已连续记账 <strong>${continuousDays}</strong> 天，再接再厉，争取突破7天！`
     });
   }
@@ -3076,7 +3517,7 @@ function updateAnalysis() {
     const ratio = b.limit > 0 ? b.used / b.limit : 0;
     if (ratio >= 0.8) {
       analysis.push({
-        icon: '📊', cls: 'warn',
+        icon: 'chart', cls: 'warn',
         text: `<strong>${RESOURCE_META[b.resourceType].name}</strong>额度已使用 ${Math.round(ratio*100)}%，剩余 <strong>${(b.limit - b.used).toFixed(1)}</strong> ${b.unit}，请合理规划。`
       });
     }
@@ -3089,21 +3530,21 @@ function updateAnalysis() {
   })).size;
   if (totalDays >= 30) {
     analysis.push({
-      icon: '🏆', cls: 'info',
+      icon: 'award', cls: 'info',
       text: `已累计 <strong>${totalDays}</strong> 天有记账记录，坚持这么久非常了不起！`
     });
   }
   
   if (analysis.length === 0) {
     analysis.push({
-      icon: '📝', cls: 'info',
+      icon: 'file', cls: 'info',
       text: '继续记录更多数据，这里会逐步为你回顾支出分布与坚持情况。'
     });
   }
   
   container.innerHTML = analysis.map(a => `
     <div class="analysis-item">
-      <div class="analysis-icon ${a.cls}">${a.icon}</div>
+      <div class="analysis-icon ${a.cls}">${iconSvg(a.icon, 16)}</div>
       <div class="analysis-text">${a.text}</div>
     </div>
   `).join('');
@@ -3111,20 +3552,24 @@ function updateAnalysis() {
 
 function updateAllAchievementsPage() {
   const container = document.getElementById('allAchievements');
+  const unlockedCount = state.achievements.filter(a=>a.unlocked).length;
   container.innerHTML = `
-    <div class="section-title"><span class="dot"></span>全部成就 (${state.achievements.filter(a=>a.unlocked).length}/${state.achievements.length})</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="section-title"><span class="dot"></span>全部成就 (${unlockedCount}/${state.achievements.length})</div>
+    <div class="achievement-grid">
       ${state.achievements.map(a => {
-        const pct = a.target > 0 ? Math.round(a.current / a.target * 100) : 0;
+        const pct = a.target > 0 ? Math.min(100, Math.round(a.current / a.target * 100)) : 0;
         const progressText = a.target > 0 ? `${a.current}/${a.target}` : a.current;
         return `
-          <div style="background:var(--bg);border-radius:16px;padding:16px;text-align:center;${a.unlocked ? 'border:2px solid '+a.color : ''}">
-            <div class="achievement-badge-icon ${a.unlocked ? '' : 'locked'}" style="background:${a.unlocked ? a.color : '#ccc'};width:56px;height:56px;font-size:24px;margin:0 auto 8px">${a.icon}</div>
-            <div style="font-weight:700;font-size:14px;margin-bottom:4px">${a.name}</div>
-            <div style="font-size:11px;color:var(--text-light);margin-bottom:6px">${a.desc}</div>
-            ${a.unlocked 
-              ? '<div style="font-size:12px;color:var(--success);font-weight:600">✅ 已解锁 +'+a.points+'积分</div>'
-              : `<div style="height:6px;background:var(--divider);border-radius:3px;overflow:hidden;margin:0 8px"><div style="height:100%;width:${pct}%;background:${a.color};border-radius:3px"></div></div><div style="font-size:10px;color:var(--text-light);margin-top:4px">${progressText}</div>`
+          <div class="achievement-card ${a.unlocked ? 'unlocked' : ''}">
+            <div class="achievement-badge-icon ${a.unlocked ? '' : 'locked'}" style="--seal-color:${a.color}">
+              ${a.icon}
+              ${a.unlocked ? '' : `<span class="achievement-lock">${iconSvg('lock', 10)}</span>`}
+            </div>
+            <div class="achievement-card-name">${a.name}</div>
+            <div class="achievement-card-desc">${a.desc}</div>
+            ${a.unlocked
+              ? `<div class="achievement-card-status unlocked">${iconSvg('check', 12)} 已解锁 +${a.points}</div>`
+              : `<div class="achievement-progress"><span style="width:${pct}%"></span></div><div class="achievement-card-status">${progressText} · ${pct}%</div>`
             }
           </div>
         `;
@@ -3166,6 +3611,8 @@ function handleTabKey(event) {
 }
 
 function switchPage(page) {
+  const previous = state.currentPage;
+  if (previous !== page) pageScrollPositions[previous] = window.scrollY;
   state.currentPage = page;
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
   document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
@@ -3175,9 +3622,44 @@ function switchPage(page) {
     if (active) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
+  const resourceTabs = document.getElementById('resourceTabs');
+  if (resourceTabs) resourceTabs.hidden = page !== 'home';
+  const pageLabels = { home: '修身记', stats: '统计', achievements: '成就', profile: '我的' };
+  const appHeader = document.getElementById('appHeader');
+  const appTitle = document.getElementById('appTitle');
+  const levelBar = document.getElementById('levelBar');
+  if (appTitle) appTitle.textContent = pageLabels[page] || '修身记';
+  if (appHeader) appHeader.classList.toggle('is-subpage', page !== 'home');
+  if (levelBar) levelBar.hidden = page !== 'home';
   if (page === 'stats') updateStatsPage();
   if (page === 'achievements') updateAllAchievementsPage();
   if (page === 'profile') { updateProfilePage(); updateBudgetEditList(); purgeTrash(false); renderTrash(); }
+  requestAnimationFrame(() => {
+    window.scrollTo(0, pageScrollPositions[page] || 0);
+  });
+}
+
+function goRecord() {
+  switchPage('home');
+  requestAnimationFrame(() => {
+    const input = document.getElementById('amountInput');
+    if (!input) return;
+    input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(() => input.focus({ preventScroll: true }), 180);
+  });
+}
+
+function editBudget(resourceType) {
+  switchPage('profile');
+  const list = document.getElementById('budgetEditList');
+  const card = list ? list.closest('details') : null;
+  if (card) card.open = true;
+  requestAnimationFrame(() => {
+    const input = document.getElementById('budget_' + resourceType);
+    if (!input) return;
+    input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(() => input.focus({ preventScroll: true }), 180);
+  });
 }
 
 function setRecordType(type) {
@@ -3200,6 +3682,8 @@ function updateAmountUnit() {
 }
 
 function submitRecord() {
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn && submitBtn.disabled) return;
   const amount = parseAmount(document.getElementById('amountInput').value);
   if (amount == null) {
     showToast('请输入有效的数量');
@@ -3247,13 +3731,22 @@ function submitRecord() {
   dbPutRecord(record);
   syncAfterWrite(record);
 
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = '记账中…';
+    requestAnimationFrame(() => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '记一笔';
+    });
+  }
+
   document.getElementById('amountInput').value = '';
   document.getElementById('recordLocation').value = '';
   setDefaultRecordTime();
   state.selectedCategory = null;
   updateCategoryGrid();
 
-  showToast('✅ 记账成功！');
+  showToast('记账成功');
   animateNewRecord();
 }
 
@@ -3278,6 +3771,7 @@ function openModal(id) {
   if (!el) return;
   modalReturnFocus = document.activeElement;
   el.classList.add('show');
+  document.body.classList.add('modal-open');
   // 只让弹窗之外的直接子节点 inert；弹窗本身也在 #app 内，不能整体 inert
   document.querySelectorAll('#app > *').forEach(node => {
     if (node !== el) {
@@ -3286,14 +3780,16 @@ function openModal(id) {
     }
   });
   setTimeout(() => {
+    el.querySelectorAll('.report-modal-body, .modal-content').forEach(box => { box.scrollTop = 0; });
     const first = el.querySelector(MODAL_FOCUSABLE);
-    if (first && first.focus) first.focus();
+    if (first && first.focus) first.focus({ preventScroll: true });
   }, 30);
 }
 
 function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove('show');
+  document.body.classList.remove('modal-open');
   document.querySelectorAll('#app > *').forEach(node => {
     node.inert = false;
     node.removeAttribute('aria-hidden');
@@ -3424,7 +3920,7 @@ function saveEditRecord() {
   dbPutRecord(rec);
   syncAfterWrite(rec);
   closeEditModal();
-  showToast('✅ 已保存修改');
+  showToast('已保存修改');
 }
 
 // 删除：先弹确认
@@ -3456,7 +3952,7 @@ function confirmDeleteRecord() {
     if (rec.remoteId) syncDeleteRemote(rec.remoteId);
   }
   closeConfirmModal();
-  showToast('🗑️ 已移入回收站，7 天内可在「我的」恢复');
+  showToast('已移入回收站，7 天内可在「我的」恢复');
 }
 
 // —— 回收站 ——
@@ -3483,7 +3979,7 @@ function restoreRecord(id) {
   recomputeAndRender();
   dbPutRecord(rec);
   renderTrash();
-  showToast('✅ 已恢复');
+  showToast('已恢复');
   syncAfterWrite(rec);
 }
 
@@ -3534,14 +4030,14 @@ function toggleVoiceInput() {
   if (isRecording) {
     isRecording = false;
     btn.classList.remove('recording');
-    btn.textContent = '🎤';
+    btn.innerHTML = iconSvg('mic', 19);
     showToast('语音识别已停止');
     return;
   }
   
   isRecording = true;
   btn.classList.add('recording');
-  btn.textContent = '🔴';
+  btn.innerHTML = iconSvg('stop', 18);
   showToast('请说出金额数字...');
   
   const recognition = new SpeechRecognition();
@@ -3576,27 +4072,27 @@ function toggleVoiceInput() {
     const amount = parseAmount(numStr);
     if (amount != null) {
       document.getElementById('amountInput').value = amount;
-      showToast('✅ 识别到金额: ' + amount);
+      showToast('识别到金额: ' + amount);
     } else {
       showToast('未识别到数字，请重试');
     }
 
     isRecording = false;
     btn.classList.remove('recording');
-    btn.textContent = '🎤';
+    btn.innerHTML = iconSvg('mic', 19);
   };
   
   recognition.onerror = function() {
     showToast('语音识别失败，请重试');
     isRecording = false;
     btn.classList.remove('recording');
-    btn.textContent = '🎤';
+    btn.innerHTML = iconSvg('mic', 19);
   };
   
   recognition.onend = function() {
     isRecording = false;
     btn.classList.remove('recording');
-    btn.textContent = '🎤';
+    btn.innerHTML = iconSvg('mic', 19);
   };
   
   recognition.start();
@@ -3623,7 +4119,7 @@ function savePushSettings() {
     dayOfWeek: document.getElementById('pushDayOfWeek').value
   };
   localStorage.setItem('xiushenji_pushSettings', JSON.stringify(settings));
-  showToast('✅ 推送设置已保存');
+  showToast('推送设置已保存');
 }
 
 function loadPushSettings() {
@@ -3891,7 +4387,7 @@ function exportRecordsCSV(scope) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('✅ 已导出 ' + rows.length + ' 条记录');
+  showToast('已导出 ' + rows.length + ' 条记录');
 }
 
 // —— CSV 导入（与 core-import.js 同一份逻辑）——
@@ -4062,8 +4558,8 @@ async function importRecordsCSV(input) {
   if (parsed.truncated) parts.push('超出 ' + MAX_IMPORT_ROWS + ' 行上限，只导入前 ' + MAX_IMPORT_ROWS + ' 行');
   const summary = parts.join('，');
   const firstErrors = parsed.errors.slice(0, 3).map(e => '第 ' + e.line + ' 行：' + e.message).join('；');
-  setImportHint('📥 ' + summary + (firstErrors ? '。例如 ' + firstErrors : ''));
-  showToast(fresh.length ? '✅ ' + summary : '没有可导入的新记录');
+  setImportHint(summary + (firstErrors ? '。例如 ' + firstErrors : ''));
+  showToast(fresh.length ? summary : '没有可导入的新记录');
   if (parsed.truncated) console.warn('CSV 导入被截断到 ' + MAX_IMPORT_ROWS + ' 行');
 
   // 登录状态下推一轮；失败会留在待补队列，不阻塞导入
@@ -4159,6 +4655,20 @@ function formatTime(date) {
   return (d.getMonth()+1)+'月'+d.getDate()+'日';
 }
 
+function dayKeyOf(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function formatDayLabel(date) {
+  const d = new Date(date);
+  const now = new Date();
+  if (dayKeyOf(d) === dayKeyOf(now)) return '今天';
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (dayKeyOf(d) === dayKeyOf(yesterday)) return '昨天';
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
 // ============ 个人中心 ============
 function updateProfilePage() {
   const level = Math.min(8, Math.floor(state.totalPoints / 100) + 1);
@@ -4177,13 +4687,13 @@ function updateBudgetEditList() {
         <input type="checkbox" ${b.enabled ? 'checked' : ''} onchange="toggleBudget('${b.resourceType}', this.checked)">
         <span class="budget-toggle-slider"></span>
       </label>
-      <div class="budget-resource-icon" style="background:${b.color}">${RESOURCE_META[b.resourceType].icon}</div>
+      <div class="budget-resource-icon" style="--seal-color:${b.color}">${iconSvg(RESOURCE_META[b.resourceType].icon, 18)}</div>
       <div class="budget-edit-info">
         <div class="budget-edit-name">${RESOURCE_META[b.resourceType].name}额度</div>
         <div class="budget-edit-hint">已用 ${b.used.toFixed(1)} ${b.unit}</div>
       </div>
       <div class="budget-edit-fields" style="${b.enabled ? '' : 'opacity:0.4;pointer-events:none'}">
-        <input type="number" class="budget-edit-input" id="budget_${b.resourceType}" value="${b.limit}" step="1" min="0">
+        <input type="number" class="budget-edit-input" id="budget_${b.resourceType}" value="${b.limit}" step="1" min="0" onchange="saveBudgetField('${b.resourceType}')">
         <span class="budget-edit-unit">${b.unit}</span>
         <select class="budget-period-select" id="period_${b.resourceType}" onchange="updateBudgetPeriod('${b.resourceType}', this.value)">
           <option value="week" ${b.period === 'week' ? 'selected' : ''}>每周</option>
@@ -4197,6 +4707,7 @@ function updateBudgetEditList() {
 function toggleBudget(resourceType, enabled) {
   const b = state.budgets.find(b => b.resourceType === resourceType);
   if (b) b.enabled = enabled;
+  persistBudgets();
   updateBudgetEditList();
   updateBudgetList();
 }
@@ -4204,9 +4715,30 @@ function toggleBudget(resourceType, enabled) {
 function updateBudgetPeriod(resourceType, period) {
   const b = state.budgets.find(b => b.resourceType === resourceType);
   if (b) b.period = period;
+  persistBudgets();
   updateBudgetUsed();
   updateBudgetList();
   updateBudgetEditList();
+}
+
+// 单项额度失焦即保存；不重绘编辑区，避免打断用户继续输入
+function saveBudgetField(resourceType) {
+  const b = state.budgets.find(b => b.resourceType === resourceType);
+  const input = document.getElementById('budget_' + resourceType);
+  if (!b || !input) return;
+  const raw = input.value.trim();
+  if (raw === '') { input.value = b.limit; return; }
+  const val = parseFloat(raw);
+  if (isNaN(val) || val <= 0) {
+    showToast(`${RESOURCE_META[resourceType].name}额度无效，已保留原值`);
+    input.value = b.limit;
+    return;
+  }
+  b.limit = Math.round(val * 100) / 100;
+  input.value = b.limit;
+  persistBudgets();
+  updateBudgetUsed();
+  updateBudgetList();
 }
 
 // 只写存档，不读 DOM、不弹提示；供保存额度与服务端对账共用
@@ -4227,7 +4759,7 @@ function saveBudgets() {
     if (raw === '') return; // 留空保留原值，不强制改写
     const val = parseFloat(raw);
     if (isNaN(val) || val <= 0) {
-      showToast(`⚠️ ${RESOURCE_META[b.resourceType].name}额度无效，已保留原值`);
+      showToast(`${RESOURCE_META[b.resourceType].name}额度无效，已保留原值`);
       return;
     }
     b.limit = Math.round(val * 100) / 100; // 保留两位小数，避免浮点漂移
@@ -4237,7 +4769,7 @@ function saveBudgets() {
   updateBudgetList();
   updateBudgetEditList();
   persistBudgets();
-  showToast(changed ? '✅ 额度设置已保存' : '额度设置未变更');
+  showToast(changed ? '额度设置已保存' : '额度设置未变更');
 }
 
 // 按当前账号读取额度；没有存档就用默认值，避免继承别的账号的设置
@@ -4628,12 +5160,22 @@ function reloadScopedData() {
   renderTrash();
 }
 
+let syncLoginRunning = false;
+
 async function syncLogin(isRegister) {
   const serverUrl = document.getElementById('syncServer').value.trim();
   const username = document.getElementById('syncUser').value.trim();
   const password = document.getElementById('syncPass').value;
   if (!serverUrl) { showToast('请填写服务器地址'); return; }
   if (!username || !password) { showToast('请填写账号和密码'); return; }
+  if (syncLoginRunning) return;
+  syncLoginRunning = true;
+  const loginBtn = document.getElementById('syncLoginBtn');
+  const registerBtn = document.getElementById('syncRegisterBtn');
+  const busyBtn = isRegister ? registerBtn : loginBtn;
+  const busyLabel = isRegister ? '注册中…' : '登录中…';
+  [loginBtn, registerBtn].forEach(btn => { if (btn) btn.disabled = true; });
+  if (busyBtn) busyBtn.textContent = busyLabel;
 
   const previous = {
     serverUrl: syncState.serverUrl,
@@ -4669,7 +5211,7 @@ async function syncLogin(isRegister) {
     reloadScopedData();
     document.getElementById('syncPass').value = '';
     renderSyncCard();
-    showToast('✅ 已' + (isRegister ? '注册并登录' : '登录') + '：' + syncState.nickname);
+    showToast('已' + (isRegister ? '注册并登录' : '登录') + '：' + syncState.nickname);
     await syncNow(true);
   } catch (err) {
     console.warn('登录失败：', err);
@@ -4683,6 +5225,10 @@ async function syncLogin(isRegister) {
       renderSyncCard();
     }
     showToast('连接失败：' + (err.message || '请检查服务器地址'));
+  } finally {
+    syncLoginRunning = false;
+    [loginBtn, registerBtn].forEach(btn => { if (btn) btn.disabled = false; });
+    if (busyBtn) busyBtn.textContent = isRegister ? '注册' : '登录';
   }
 }
 
@@ -5009,6 +5555,8 @@ async function syncNow(quiet) {
     return;
   }
   syncRunning = true;
+  const syncBtn = document.getElementById('syncNowBtn');
+  if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '同步中…'; }
   const status = document.getElementById('syncStatus');
   if (status) status.textContent = '同步中…';
   try {
@@ -5027,7 +5575,7 @@ async function syncNow(quiet) {
       if (syncState.deletePaused) parts.push('远端数据骤减，已暂停删除同步');
       if (pushed.rejected) parts.push('校验失败 ' + pushed.rejected + ' 条（已暂停重试）');
       if (pushed.failed) parts.push('失败 ' + pushed.failed + ' 条（已标记待补）');
-      showToast('✅ 同步完成：' + parts.join('，'));
+      showToast('同步完成：' + parts.join('，'));
     }
   } catch (err) {
     console.warn('同步失败：', err);
@@ -5039,6 +5587,7 @@ async function syncNow(quiet) {
     showToast('同步失败：' + (err.message || '请检查服务器是否启动'));
   } finally {
     syncRunning = false;
+    if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = '立即同步'; }
   }
 }
 
