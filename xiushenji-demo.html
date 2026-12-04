@@ -1291,13 +1291,15 @@ body {
 }
 
 .budget-edit-info {
-  flex: 1;
+  flex: 1 1 120px;
+  min-width: 0;
 }
 
 .budget-edit-name {
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 2px;
+  white-space: nowrap;
 }
 
 .budget-edit-hint {
@@ -1388,7 +1390,9 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  margin-left: 0;
   transition: opacity 0.3s;
 }
 
@@ -1407,7 +1411,9 @@ body {
 .budget-edit-item {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+  row-gap: 8px;
   padding: 12px 0;
   border-bottom: 1px solid var(--divider);
   transition: border-color 0.3s;
@@ -1696,6 +1702,9 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   .record-extra-row { margin: 8px 0 4px; gap: 6px; }
   .amount-input-row { margin-top: 8px; gap: 8px; }
   .submit-btn { height: 44px; }
+
+  /* 额度设置：窄屏输入区换到第二行，避免「时间额度」被挤成两行 */
+  .budget-edit-input { width: 80px; }
 }
 
 /* 更矮的机型（375×667）：再压一轮，保证「记一笔」在首屏且不被底部导航遮住 */
