@@ -106,7 +106,7 @@ export function buildImportRecords(text, options = {}) {
     if (amount >= 1e10) { result.errors.push({ line, message: '数量超出上限（最多 10 位整数）' }); return; }
 
     const location = pick('地点');
-    if (location.length > 64) { result.errors.push({ line, message: '地点最多 64 字' }); return; }
+    if (location.length > 30) { result.errors.push({ line, message: '地点最多 30 字' }); return; }
 
     // 单位只校验、不采用：服务端会按资源快照覆盖，导入时就统一，避免“导入后单位变了”
     const expectedUnit = RESOURCE_META[resourceType].unit;
@@ -115,6 +115,8 @@ export function buildImportRecords(text, options = {}) {
       result.errors.push({ line, message: '单位应为「' + expectedUnit + '」，不能填「' + csvUnit + '」' });
       return;
     }
+    const clientId = pick('clientId');
+    if (clientId.length > 64) { result.errors.push({ line, message: 'clientId 最多 64 字' }); return; }
 
     result.records.push({
       resourceType,
@@ -126,7 +128,7 @@ export function buildImportRecords(text, options = {}) {
       unit: expectedUnit,
       location,
       time,
-      clientId: pick('clientId') || undefined,
+      clientId: clientId || undefined,
       userAdded: true
     });
   });

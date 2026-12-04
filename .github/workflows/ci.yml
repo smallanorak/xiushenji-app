@@ -62,7 +62,7 @@ jobs:
           exit 1
       - name: MySQL 8 Flyway 迁移 + /ready 探活
         env:
-          DB_URL: jdbc:mysql://127.0.0.1:3306/xiushenji?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true
+          DB_URL: jdbc:mysql://127.0.0.1:3306/xiushenji?useUnicode=true&characterEncoding=utf8&connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true
           DB_USER: root
           DB_PASSWORD: root
           XIUSHENJI_JWT_SECRET: ci-only-xiushenji-secret-key-32-chars

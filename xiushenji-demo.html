@@ -2408,8 +2408,8 @@ async function dbPutAllRecords(records) {
   }
 }
 
-// 本机数据作用域：登录后按「服务器|账号」隔离；退出后仍停留在最后账号，
-// 未登录且从未登录过则是 guest。记录、成就积分、额度都按这个作用域读写。
+// 本机数据作用域：登录后按「服务器|账号」隔离；退出后回到 guest，
+// 上一位账号的记录不再展示（共享电脑隐私），数据仍按 owner 留在本机，重新登录可恢复。
 function dataScopeOwner() {
   return syncCurrentOwner() || syncState.lastOwner || 'guest';
 }
@@ -3205,6 +3205,10 @@ function submitRecord() {
     showToast('请输入有效的数量');
     return;
   }
+  if (amount >= 1e10) {
+    showToast('数量最多 10 位整数');
+    return;
+  }
   if (state.selectedCategory === null) {
     showToast('请选择一个分类');
     return;
@@ -3391,6 +3395,7 @@ function saveEditRecord() {
 
   const amount = parseAmount(document.getElementById('editAmount').value);
   if (amount == null) { showToast('请输入有效的数量'); return; }
+  if (amount >= 1e10) { showToast('数量最多 10 位整数'); return; }
 
   const type = document.getElementById('editRecordType').value;
   const catIdx = parseInt(document.getElementById('editCategory').value, 10);
@@ -3638,7 +3643,7 @@ function loadPushSettings() {
 
 // ============ 生成报告 ============
 // 报告口径（与 core-report.js 同实现）：四资源单位不同，禁止跨资源相加/比大小；
-// “最常”看笔数，“消耗最多”看同资源内金额。
+// “最常”看笔数，“消耗最多”看同资源内金额；平票按分类名 UTF-16 码元升序。
 function buildReportSummary(records) {
   const byType = {};
   RESOURCE_KEYS.forEach(type => {
@@ -3678,8 +3683,10 @@ function buildReportSummary(records) {
 
   RESOURCE_KEYS.forEach(type => {
     const map = cats[type].expense;
-    const byCount = Object.values(map).sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))[0];
-    const byAmount = Object.values(map).sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category))[0];
+    const byCount = Object.values(map).sort((a, b) => b.count - a.count
+      || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0))[0];
+    const byAmount = Object.values(map).sort((a, b) => b.amount - a.amount
+      || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0))[0];
     byType[type].topExpenseCategoryByCount = byCount ? byCount.category : '';
     byType[type].topExpenseCategoryByAmount = byAmount ? byAmount.category : '';
   });
@@ -3973,7 +3980,7 @@ function buildImportRecords(text) {
     if (amount >= 1e10) { result.errors.push({ line, message: '数量超出上限（最多 10 位整数）' }); return; }
 
     const location = pick('地点');
-    if (location.length > 64) { result.errors.push({ line, message: '地点最多 64 字' }); return; }
+    if (location.length > 30) { result.errors.push({ line, message: '地点最多 30 字' }); return; }
 
     // 单位只校验、不采用：服务端会按资源快照覆盖，导入时就统一，避免“导入后单位变了”
     const expectedUnit = RESOURCE_META[resourceType].unit;
@@ -3982,6 +3989,8 @@ function buildImportRecords(text) {
       result.errors.push({ line, message: '单位应为「' + expectedUnit + '」，不能填「' + csvUnit + '」' });
       return;
     }
+    const clientId = pick('clientId');
+    if (clientId.length > 64) { result.errors.push({ line, message: 'clientId 最多 64 字' }); return; }
 
     result.records.push({
       resourceType: resourceType,
@@ -3993,7 +4002,7 @@ function buildImportRecords(text) {
       unit: expectedUnit,
       location: location,
       time: time,
-      clientId: pick('clientId') || undefined,
+      clientId: clientId || undefined,
       userAdded: true
     });
   });
@@ -4328,7 +4337,7 @@ let syncRunning = false;
 function defaultSyncState() {
   return {
     serverUrl: 'http://localhost:8080', token: '', nickname: '', username: '',
-    lastOwner: '',       // 退出后仍停留在最后账号的作用域，避免本机数据“消失”
+    lastOwner: '',       // 退出后清空，回到 guest；账号数据仍按 owner 存本机，重新登录恢复
     pendingDeletes: [], lastSyncAt: 0,
     pendingOwner: '',      // 待重试删除所属的账号，防止把 A 的删除请求发到 B
     lastRemoteTotal: 0,   // 上次完整拉取时的远端总量，用于识别总量骤降
@@ -4392,6 +4401,14 @@ async function apiRequest(path, options) {
     try { body = text ? JSON.parse(text) : null; }
     catch { throw new Error(resp.ok ? '服务端返回格式异常' : 'HTTP ' + resp.status); }
     if (!resp.ok || !body || body.code !== 'OK') {
+      if (resp.status === 401 && syncState.token && !String(path).startsWith('/api/v1/auth/')) {
+        // 令牌过期/被吊销：保留 lastOwner 的本机数据，但退出登录态，避免每轮同步继续撞 401。
+        syncState.token = '';
+        syncState.nickname = '';
+        syncState.username = '';
+        saveSyncState();
+        renderSyncCard();
+      }
       const err = new Error((body && body.message) || 'HTTP ' + resp.status);
       err.code = body && body.code;
       err.status = resp.status;
@@ -4498,10 +4515,16 @@ function syncFingerprint(record) {
 // 已绑定 remoteId 的跳过；同内容未绑定的只做绑定；其余插入本地。demo / 回收站 / 别的账号不参与。
 function syncPlan(localRecords, remoteViews, startId, ownerKey) {
   const bound = new Set();
-  const unbound = new Map();
+  const unboundByClientId = new Map();
+  const unboundByFp = new Map();
   (localRecords || []).forEach(r => {
     if (r.remoteId) bound.add(Number(r.remoteId));
-    else if (!r.demo && !r.deletedAt && !syncIsForeign(r, ownerKey) && r.id != null) unbound.set(syncFingerprint(r), r);
+    else if (!r.demo && !r.deletedAt && !syncIsForeign(r, ownerKey) && r.id != null) {
+      const clientId = r.clientId ? String(r.clientId) : '';
+      // clientId 是幂等主键；只有两边都没有 clientId 的旧数据才退回内容指纹。
+      if (clientId) unboundByClientId.set(clientId, r);
+      else unboundByFp.set(syncFingerprint(r), r);
+    }
   });
 
   const added = [];
@@ -4519,11 +4542,19 @@ function syncPlan(localRecords, remoteViews, startId, ownerKey) {
     seenRemoteIds.add(remoteId);
     viewByRemoteId.set(remoteId, view);
     if (bound.has(remoteId)) { skipped++; return; }
-    const key = syncFingerprint(view);
-    const match = unbound.get(key);
+
+    const remoteClientId = view.clientId ? String(view.clientId) : '';
+    let match = remoteClientId ? unboundByClientId.get(remoteClientId) : null;
+    if (match) {
+      unboundByClientId.delete(remoteClientId);
+    } else if (!remoteClientId) {
+      // 兼容旧服务端：远端和本地都没有 clientId 时才做内容指纹绑定。
+      const key = syncFingerprint(view);
+      match = unboundByFp.get(key);
+      if (match) unboundByFp.delete(key);
+    }
     if (match) {
       bindings.push({ localId: match.id, remoteId: remoteId, remoteUpdatedAt: String(view.updatedAt || '') });
-      unbound.delete(key);
       skipped++;
       return;
     }
@@ -4604,14 +4635,22 @@ async function syncLogin(isRegister) {
   if (!serverUrl) { showToast('请填写服务器地址'); return; }
   if (!username || !password) { showToast('请填写账号和密码'); return; }
 
+  const previous = {
+    serverUrl: syncState.serverUrl,
+    token: syncState.token,
+    username: syncState.username,
+    nickname: syncState.nickname
+  };
   syncState.serverUrl = serverUrl.replace(/\/+$/, '');
   saveSyncState();
+  let authenticated = false;
   showToast(isRegister ? '正在注册…' : '正在登录…');
   try {
     const body = { username: username, password: password };
     if (isRegister) body.nickname = username;
     const data = await apiRequest(isRegister ? '/api/v1/auth/register' : '/api/v1/auth/login',
       { method: 'POST', body: JSON.stringify(body) });
+    authenticated = true;
     syncState.token = data.token;
     syncState.username = username;
     syncState.nickname = (data.user && data.user.nickname) || username;
@@ -4634,6 +4673,15 @@ async function syncLogin(isRegister) {
     await syncNow(true);
   } catch (err) {
     console.warn('登录失败：', err);
+    if (!authenticated) {
+      // 认证没成功：恢复登录前的服务器/令牌，避免旧令牌被发到新地址。
+      syncState.serverUrl = previous.serverUrl;
+      syncState.token = previous.token;
+      syncState.username = previous.username;
+      syncState.nickname = previous.nickname;
+      saveSyncState();
+      renderSyncCard();
+    }
     showToast('连接失败：' + (err.message || '请检查服务器地址'));
   }
 }
@@ -4642,12 +4690,13 @@ function syncLogout() {
   syncState.token = '';
   syncState.nickname = '';
   syncState.username = '';
+  syncState.lastOwner = '';
   syncState.lastSyncAt = 0;
-  // 保留 lastOwner：退出后继续显示自己本机的数据，且不会被下一个登录账号看到
+  // 退出即隐藏：回到 guest 作用域，共享电脑上不会继续显示上一位账号的数据。
   saveSyncState();
   reloadScopedData();
   renderSyncCard();
-  showToast('已退出云同步，记录仍在本地');
+  showToast('已退出，本机数据已隐藏；重新登录同账号可恢复');
 }
 
 function renderSyncCard() {

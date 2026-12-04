@@ -42,7 +42,7 @@
 - 远端删除会传播到其他设备，但本地只是移入回收站，不物理删除。
 
 ### 生产环境必须覆盖的配置
-默认值只服务于本地 `dev` 档；非 `dev`/`test` 档启动时，若仍是默认值会**直接拒绝启动**：
+默认值只服务于本地 `dev` 档；`dev` 档跳过守卫，`test` 档仍校验默认密钥/通配 CORS/H2 控制台（只放宽 H2 数据源），其余档若仍是默认值会**直接拒绝启动**：
 
 | 环境变量 | 说明 |
 | --- | --- |
@@ -64,11 +64,11 @@ java -jar target/xiushenji-server-0.1.0.jar
 
 ### 健康检查、限流与版本号
 - `GET /health`（别名 `/live`）只探进程，返回 `{"status":"UP","version":"0.1.0","time":"..."}`；`GET /ready` 会执行 `SELECT 1`，数据库不通时返回 503。负载均衡用 `/ready`，容器存活探针用 `/live`。版本号可用 `XIUSHENJI_VERSION` 覆盖。
-- 登录失败限流：同一「IP + 用户名」5 次失败 / 10 分钟锁 5 分钟，IP 维度另有 50 次/10 分钟宽松上限；注册按 IP 3 次/分钟、20 次/小时。触发后返回 HTTP 429（`AUTH005`）。放在反向代理后时，需由代理透传 `X-Forwarded-For`，且只信任自有代理；服务已开 `server.forward-headers-strategy=framework`，公网直连时不要伪造该头。
+- 登录失败限流：同一「IP + 用户名」5 次失败 / 10 分钟锁 5 分钟，IP 维度另有 50 次/10 分钟宽松上限；注册按 IP 3 次/分钟、20 次/小时。触发后返回 HTTP 429（`AUTH005`）。默认 `server.forward-headers-strategy=none`，**不信任任何 `X-Forwarded-For`**；只有入口代理地址落在 `XIUSHENJI_TRUSTED_PROXIES`（逗号分隔 CIDR，例如 `10.0.0.0/8,172.16.0.0/12`）内，服务才会从右向左取第一个非可信地址作为限流键。代理必须覆盖而不是追加客户端传入的该头。
 - 数据库结构由 Flyway 管理；`V1__init.sql` 建表、`V2__idempotency.sql` 给 `record` 补 `client_id` 与唯一索引、`V3__datetime.sql` 把时间列改为 `DATETIME(3)`，老库升级前先备份。
 
 ### 服务端备份（MySQL）
-- 每日执行 `DB_PASSWORD=... ./scripts/backup-mysql.sh /var/backups/xiushenji`，脚本用 `mysqldump --single-transaction --no-tablespaces`，保留 7 天；备份账号不需要 `PROCESS` 权限。
+- 每日执行 `DB_PASSWORD=... ./scripts/backup-mysql.sh /var/backups/xiushenji`，脚本用 `mysqldump --single-transaction --no-tablespaces`，保留 7 天；备份账号不需要 `PROCESS` 权限。先写 `.sql.gz.tmp`，`gzip -t` 校验通过后才原子改名为正式文件，失败不会留下半截备份。
 - 至少做一次恢复演练：`gunzip -c <file>.sql.gz | mysql -h <host> -u <user> -p <db>`，核对记录数与最新一条时间。
 - `docker-compose.yml` 提供 app + MySQL 8 的最小本地编排；启动前必须设置 `MYSQL_ROOT_PASSWORD` 与 `XIUSHENJI_JWT_SECRET`，例如 `MYSQL_ROOT_PASSWORD='...' XIUSHENJI_JWT_SECRET='...' docker compose up -d`。未设置时 compose 或启动守卫会直接拒绝，不会用示例密钥起服务。生产请限制端口、在反向代理后上 HTTPS。
 
@@ -84,7 +84,7 @@ java -jar target/xiushenji-server-0.1.0.jar
 - [ ] 导出 CSV 中文不乱码
 - [ ] 报告弹窗可切换自省卡片并截图
 - [ ] 链接为 https（部分浏览器能力要求）
-- [ ] 服务端以非 dev 档启动时已设置 `XIUSHENJI_JWT_SECRET` 与 `XIUSHENJI_CORS_ORIGINS`
+- [ ] 服务端以生产档启动时已设置 `XIUSHENJI_JWT_SECRET` 与 `XIUSHENJI_CORS_ORIGINS`
 - [ ] `curl http://<host>:18080/health` 返回 `status=UP`，`/ready` 返回 200
 - [ ] 停一次 MySQL，确认 `/ready` 变 503、`/live` 仍 200
 - [ ] 导出 CSV 再导入，记录数与内容一致

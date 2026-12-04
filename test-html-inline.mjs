@@ -124,6 +124,17 @@ assert.equal(reportInline.byType.time.expenseAmount, 10);
 assert.equal(reportInline.byType.energy.incomeAmount, 30);
 assert.equal(reportInline.byType.money.topExpenseCategoryByCount, '餐饮', 'top 分类必须属于对应资源');
 
+// 7.2 平票：按分类名（UTF-16 码元）稳定取第一个，前后端同一规则
+const reportTieFixture = [
+  { resourceType: 'money', type: 'expense', category: '餐饮', amount: 100, time: new Date(2026, 11, 1) },
+  { resourceType: 'money', type: 'expense', category: '交通', amount: 10, time: new Date(2026, 11, 1) }
+];
+const tieInline = inline.buildReportSummary(reportTieFixture);
+const tieModule = moduleReportSummary(reportTieFixture);
+assert.equal(tieInline.byType.money.topExpenseCategoryByCount, '交通');
+assert.equal(tieInline.byType.money.topExpenseCategoryByAmount, '餐饮');
+assert.deepEqual(JSON.parse(JSON.stringify(tieInline)), JSON.parse(JSON.stringify(tieModule)), '平票口径两份实现不一致');
+
 // 8. 快捷区渲染：情感支出出 4 个标签，切到金钱整块隐藏
 inline.state.currentTab = 'emotion';
 inline.state.recordType = 'expense';

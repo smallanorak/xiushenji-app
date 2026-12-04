@@ -74,6 +74,16 @@ assert.equal(plan.skipped, 2);
 assert.deepEqual(plan.updates, [], '基线一致时不应产生远端覆盖');
 assert.equal(SYNC_PAGE_SIZE, 100, '单页大小要与服务端 size 上限一致');
 
+// clientId 优先：同内容但 clientId 不同，不能被内容指纹吞掉
+const sameContentRemote = { ...remoteViews[1], id: 503, amount: 35.5, location: '公司食堂', clientId: 'c-1' };
+const clientIdPlan = planMerge([{ ...a, id: 5, clientId: 'c-1' }], [sameContentRemote], 10);
+assert.deepEqual(clientIdPlan.bindings, [{ localId: 5, remoteId: 503, remoteUpdatedAt: '2026-12-04T09:05:09' }]);
+assert.equal(clientIdPlan.added.length, 0);
+
+const noClientIdPlan = planMerge([{ ...a, id: 6 }], [{ ...sameContentRemote, id: 504 }], 10);
+assert.deepEqual(noClientIdPlan.bindings, [], '本地没有 clientId 时不能猜绑远端有 clientId 的记录');
+assert.equal(noClientIdPlan.added.length, 1, '宁可新增，也不要把两条合法记录合成一条');
+
 // 远端编辑传播：远端 updatedAt 变了且本地没有未推送改动 → 生成覆盖补丁
 const edited = { ...remoteViews[0], amount: 120, updatedAt: '2026-12-04T10:00:00' };
 const editPlan = planMerge([{ ...a, id: 1, remoteId: 500, remoteUpdatedAt: '2026-12-04T09:05:08' }], [edited], 10);

@@ -43,6 +43,17 @@ const invalid = buildImportRecords('时间,资源类型,收支,分类,数量,单
 assert.equal(invalid.records.length, 0);
 assert.deepEqual(invalid.errors.map(e => e.line), [2, 3, 4]);
 
+// 地点 30/31 与服务端同边界；clientId 最多 64
+const boundary = buildImportRecords('时间,资源类型,收支,分类,数量,地点,clientId\n'
+  + '2026-12-04 09:30,金钱,支出,餐饮,10,' + '长'.repeat(30) + ',c-ok\n'
+  + '2026-12-04 09:30,金钱,支出,餐饮,10,' + '长'.repeat(31) + ',c-long-location\n'
+  + '2026-12-04 09:30,金钱,支出,餐饮,10,食堂,' + 'c'.repeat(65) + '\n');
+assert.equal(boundary.records.length, 1, '只有 30 字地点 + 合法 clientId 应导入');
+assert.equal(boundary.errors.length, 2);
+assert.deepEqual(boundary.errors.map(e => e.line), [3, 4]);
+assert.match(boundary.errors[0].message, /地点最多 30 字/);
+assert.match(boundary.errors[1].message, /clientId 最多 64 字/);
+
 // 单位列只做校验：合法单位被规范成资源标准单位，clientId 可透传
 const normalized = buildImportRecords('时间,资源类型,收支,分类,数量,单位,地点,clientId\n'
   + '2026-12-04 09:30,时间,支出,工作,2,小时,办公室,c-1\n');

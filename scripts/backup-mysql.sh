@@ -14,11 +14,20 @@ KEEP_DAYS="${KEEP_DAYS:-7}"
 mkdir -p "$OUT_DIR"
 stamp="$(date +%Y%m%d-%H%M%S)"
 file="$OUT_DIR/${DB_NAME}-${stamp}.sql.gz"
+tmp="${file}.tmp"
+
+# 先写临时文件，校验 gzip 完整后再原子改名；失败不会留下半截 .sql.gz。
+cleanup() { rm -f "$tmp"; }
+trap cleanup EXIT
 
 MYSQL_PWD="$DB_PASSWORD" mysqldump \
   --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" \
   --single-transaction --quick --routines --triggers --no-tablespaces \
-  "$DB_NAME" | gzip -9 > "$file"
+  "$DB_NAME" | gzip -9 > "$tmp"
+
+gzip -t "$tmp"
+mv "$tmp" "$file"
+trap - EXIT
 
 # 保留最近 7 天；更早的自动清理
 find "$OUT_DIR" -name "${DB_NAME}-*.sql.gz" -type f -mtime +"$KEEP_DAYS" -delete

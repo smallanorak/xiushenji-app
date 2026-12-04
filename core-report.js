@@ -19,7 +19,8 @@ function emptyBucket(type) {
 }
 
 function pickTop(map, key) {
-  return Object.values(map).sort((a, b) => b[key] - a[key] || a.category.localeCompare(b.category))[0] || null;
+  return Object.values(map).sort((a, b) => b[key] - a[key]
+    || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0))[0] || null;
 }
 
 /**

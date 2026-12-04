@@ -113,10 +113,16 @@ export function remotePatch(view) {
  */
 export function planMerge(localRecords, remoteViews, startId, ownerKey) {
   const bound = new Set();
+  const unboundByClientId = new Map();
   const unboundByFp = new Map();
   for (const r of localRecords || []) {
     if (r.remoteId) bound.add(Number(r.remoteId));
-    else if (!r.demo && !r.deletedAt && !isForeignRecord(r, ownerKey) && r.id != null) unboundByFp.set(fingerprint(r), r);
+    else if (!r.demo && !r.deletedAt && !isForeignRecord(r, ownerKey) && r.id != null) {
+      const clientId = r.clientId ? String(r.clientId) : '';
+      // clientId 是幂等主键；只有两边都没有 clientId 的旧数据才退回内容指纹。
+      if (clientId) unboundByClientId.set(clientId, r);
+      else unboundByFp.set(fingerprint(r), r);
+    }
   }
 
   const added = [];
@@ -134,11 +140,19 @@ export function planMerge(localRecords, remoteViews, startId, ownerKey) {
     seenRemoteIds.add(remoteId);
     viewByRemoteId.set(remoteId, view);
     if (bound.has(remoteId)) { skipped++; continue; }
-    const key = fingerprint(view);
-    const match = unboundByFp.get(key);
+
+    const remoteClientId = view.clientId ? String(view.clientId) : '';
+    let match = remoteClientId ? unboundByClientId.get(remoteClientId) : null;
+    if (match) {
+      unboundByClientId.delete(remoteClientId);
+    } else if (!remoteClientId) {
+      // 兼容旧服务端：远端和本地都没有 clientId 时才做内容指纹绑定。
+      const key = fingerprint(view);
+      match = unboundByFp.get(key);
+      if (match) unboundByFp.delete(key);
+    }
     if (match) {
       bindings.push({ localId: match.id, remoteId, remoteUpdatedAt: String(view.updatedAt || '') });
-      unboundByFp.delete(key);
       skipped++;
       continue;
     }

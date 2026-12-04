@@ -29,6 +29,8 @@ services:
       # 不提供默认密钥：未设置时启动守卫会拒绝启动，避免把示例密钥带上线
       XIUSHENJI_JWT_SECRET: ${XIUSHENJI_JWT_SECRET:-}
       XIUSHENJI_CORS_ORIGINS: ${XIUSHENJI_CORS_ORIGINS:-http://localhost:8080}
+      # 只有入口代理地址落在这个 CIDR 列表内，才读取 X-Forwarded-For；直连时留空。
+      XIUSHENJI_TRUSTED_PROXIES: ${XIUSHENJI_TRUSTED_PROXIES:-}
     ports:
       - "8080:8080"
 
