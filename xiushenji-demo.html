@@ -1392,6 +1392,50 @@ body {
   width: 80px;
 }
 
+/* 云同步：可选增强，样式沿用额度/推送区的表单语言 */
+.sync-input {
+  height: 36px;
+  border: 2px solid var(--divider);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  width: 190px;
+  box-sizing: border-box;
+  transition: border-color 0.3s;
+}
+
+.sync-input:focus { border-color: var(--primary); }
+
+.sync-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sync-actions button {
+  flex: 1;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.sync-actions button:hover { opacity: 0.9; }
+
+.sync-status {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-light);
+  word-break: break-all;
+}
+
 .report-btn {
   width: 100%;
   height: 44px;
@@ -1749,6 +1793,40 @@ body {
     <div class="budget-edit-section animate-slide">
       <div class="section-title"><span class="dot"></span>生成报告</div>
       <button class="report-btn" onclick="generateReport()">📜 生成修身报告</button>
+    </div>
+
+    <div class="budget-edit-section animate-slide">
+      <div class="section-title"><span class="dot"></span>云同步（可选）</div>
+      <div style="font-size:11px;color:var(--text-light);line-height:1.5;margin:4px 0 8px">本地记账不依赖账号。登录后才会把记录备份到自建的 xiushenji-server，断网或退出登录都照常记账。</div>
+      <div id="syncLoggedOut">
+        <div class="push-item">
+          <span class="push-label">服务器</span>
+          <input class="sync-input" id="syncServer" placeholder="http://localhost:8080" autocomplete="off">
+        </div>
+        <div class="push-item">
+          <span class="push-label">账号</span>
+          <input class="sync-input" id="syncUser" maxlength="32" autocomplete="username">
+        </div>
+        <div class="push-item">
+          <span class="push-label">密码</span>
+          <input class="sync-input" id="syncPass" type="password" maxlength="64" autocomplete="current-password">
+        </div>
+        <div class="sync-actions">
+          <button style="background:var(--primary);color:#fff" onclick="syncLogin(false)">登录</button>
+          <button style="background:var(--primary-light);color:var(--text)" onclick="syncLogin(true)">注册</button>
+        </div>
+      </div>
+      <div id="syncLoggedIn" style="display:none">
+        <div class="push-item">
+          <span class="push-label">已连接</span>
+          <span id="syncWho" style="font-size:12px;color:var(--text-secondary);text-align:right"></span>
+        </div>
+        <div class="sync-actions">
+          <button style="background:var(--primary);color:#fff" onclick="syncNow(false)">立即同步</button>
+          <button style="background:var(--divider);color:var(--text)" onclick="syncLogout()">退出</button>
+        </div>
+      </div>
+      <div class="sync-status" id="syncStatus">未登录，记录仅存本机</div>
     </div>
 
     <div class="budget-edit-section animate-slide">
@@ -2551,6 +2629,7 @@ function quickRecord(index) {
   state.records.unshift(record);
   recomputeAndRender();
   dbPutRecord(record);
+  syncAfterWrite(record);
   animateNewRecord();
   showToast(`已记 ${record.amount}${record.unit} ${record.category}`, {
     label: '撤销',
@@ -2562,9 +2641,19 @@ function quickRecord(index) {
 async function undoQuickRecord(id) {
   const i = state.records.findIndex(r => r.id === id);
   if (i < 0) { showToast('该记录已不存在'); return; }
+  const removed = state.records[i];
   state.records.splice(i, 1);
   recomputeAndRender();
   await dbDeleteRecord(id);
+  // 若这条的 POST 还在途，先等它落地拿到 remoteId，否则远端会留下没人认领的记录
+  const inFlight = syncInFlight.get(id);
+  if (inFlight) {
+    try { await inFlight; } catch (err) { console.warn('等待单条同步结束时出错：', err); }
+    // 在途任务成功后会把这条 dbPutRecord 回库，这里再删一次防止本地复活
+    await dbDeleteRecord(id);
+  }
+  // 已同步出去的记录，撤销时顺带删远端；未同步的没有 remoteId，无需处理
+  if (removed && removed.remoteId) syncDeleteRemote(removed.remoteId);
   showToast('已撤销这笔记录');
 }
 
@@ -2849,6 +2938,7 @@ function submitRecord() {
   state.records.unshift(record);
   recomputeAndRender();
   dbPutRecord(record);
+  syncAfterWrite(record);
 
   document.getElementById('amountInput').value = '';
   document.getElementById('recordLocation').value = '';
@@ -2943,9 +3033,11 @@ function saveEditRecord() {
   rec.unit = RESOURCE_META[rec.resourceType].unit;
   rec.location = location;
   rec.time = recordTime;
+  rec.dirty = true; // 已绑定远端的记录，下轮同步用 PUT 覆盖
 
   recomputeAndRender();
   dbPutRecord(rec);
+  syncAfterWrite(rec);
   closeEditModal();
   showToast('✅ 已保存修改');
 }
@@ -2968,9 +3060,11 @@ function confirmDeleteRecord() {
   const id = deletingRecordId;
   const idx = state.records.findIndex(r => r.id === id);
   if (idx >= 0) {
+    const removed = state.records[idx];
     state.records.splice(idx, 1);
     recomputeAndRender();
     dbDeleteRecord(id);
+    if (removed && removed.remoteId) syncDeleteRemote(removed.remoteId);
   }
   closeConfirmModal();
   showToast('🗑️ 已删除');
@@ -3458,6 +3552,406 @@ function hideToast() {
   toast.classList.remove('with-action');
 }
 
+// ============ 云同步（可选，连自建 xiushenji-server） ============
+// 本地优先：记账 / 编辑 / 删除永远先落 IndexedDB，同步只是后台补一刀。
+// 未登录、断网、服务器没起时，同步函数只提示或静默跳过，不阻断任何本地流程。
+const SYNC_KEY = 'xiushenji_sync';
+const SYNC_PAGE_SIZE = 100;
+// 本地 id → 单条上传中的 Promise。既防同一条重复 POST，也让撤销能等它落地后删远端。
+const syncInFlight = new Map();
+let syncRunning = false;
+
+function defaultSyncState() {
+  return { serverUrl: 'http://localhost:8080', token: '', nickname: '', username: '', pendingDeletes: [], lastSyncAt: 0 };
+}
+
+function loadSyncState() {
+  const base = defaultSyncState();
+  try {
+    const raw = localStorage.getItem(SYNC_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw) || {};
+    return {
+      serverUrl: typeof parsed.serverUrl === 'string' && parsed.serverUrl ? parsed.serverUrl : base.serverUrl,
+      token: typeof parsed.token === 'string' ? parsed.token : '',
+      nickname: parsed.nickname || '',
+      username: parsed.username || '',
+      // 远端删除失败时排队，下次同步重试；只接受有限数字
+      pendingDeletes: Array.isArray(parsed.pendingDeletes) ? parsed.pendingDeletes.map(Number).filter(Number.isFinite) : [],
+      lastSyncAt: Number(parsed.lastSyncAt) || 0
+    };
+  } catch (err) {
+    console.warn('同步配置解析失败：', err);
+    return base;
+  }
+}
+
+let syncState = loadSyncState();
+
+function saveSyncState() {
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncState)); }
+  catch (err) { console.warn('同步配置保存失败：', err); }
+}
+
+function apiUrl(path) {
+  return String(syncState.serverUrl || '').replace(/\/+$/, '') + path;
+}
+
+async function apiRequest(path, options) {
+  const opts = options || {};
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (syncState.token) headers.Authorization = 'Bearer ' + syncState.token;
+    const resp = await fetch(apiUrl(path), {
+      method: opts.method || 'GET',
+      headers: Object.assign(headers, opts.headers || {}),
+      body: opts.body,
+      signal: controller ? controller.signal : undefined
+    });
+    const text = await resp.text();
+    let body = null;
+    try { body = text ? JSON.parse(text) : null; }
+    catch { throw new Error(resp.ok ? '服务端返回格式异常' : 'HTTP ' + resp.status); }
+    if (!resp.ok || !body || body.code !== 'OK') {
+      const err = new Error((body && body.message) || 'HTTP ' + resp.status);
+      err.code = body && body.code;
+      err.status = resp.status;
+      throw err;
+    }
+    return body.data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('连接超时');
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// —— 与服务端对齐的数据变换（模块层 core-sync.js 有同一份，test-html-inline 校验）——
+
+function syncRecordTime(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+    + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+function syncPayload(record) {
+  const amount = Number(record.amount);
+  return {
+    resourceType: record.resourceType,
+    type: record.type,
+    category: record.category,
+    amount: isFinite(amount) ? Math.round(amount * 100) / 100 : 0,
+    location: String(record.location || '').trim(),
+    recordTime: syncRecordTime(record.time)
+  };
+}
+
+function syncFromRemote(view, localId) {
+  const amount = Number(view.amount);
+  const raw = String(view.recordTime || '').trim().replace(' ', 'T');
+  const parsed = new Date(raw);
+  return {
+    id: localId,
+    remoteId: Number(view.id),
+    resourceType: view.resourceType,
+    type: view.type,
+    category: view.category,
+    icon: view.icon,
+    color: view.color,
+    amount: isFinite(amount) ? Math.round(amount * 100) / 100 : 0,
+    unit: view.unit,
+    location: view.location || '',
+    time: isNaN(parsed.getTime()) ? new Date() : parsed,
+    userAdded: true,
+    synced: true
+  };
+}
+
+function syncFingerprint(record) {
+  const time = record.time !== undefined ? record.time : record.recordTime;
+  const amount = Number(record.amount);
+  return [
+    record.resourceType,
+    record.type,
+    record.category,
+    (isFinite(amount) ? Math.round(amount * 100) / 100 : 0).toFixed(2),
+    Math.floor(new Date(time).getTime() / 1000),
+    String(record.location || '').trim()
+  ].join('|');
+}
+
+// 已绑定 remoteId 的跳过；同内容未绑定的只做绑定；其余插入本地。demo 不参与。
+function syncPlan(localRecords, remoteViews, startId) {
+  const bound = new Set();
+  const unbound = new Map();
+  (localRecords || []).forEach(r => {
+    if (r.remoteId) bound.add(Number(r.remoteId));
+    else if (!r.demo && r.id != null) unbound.set(syncFingerprint(r), r);
+  });
+
+  const added = [];
+  const bindings = [];
+  const seenRemoteIds = new Set();
+  let skipped = 0;
+  let nextId = startId;
+
+  (remoteViews || []).forEach(view => {
+    const remoteId = Number(view.id);
+    // 翻页漂移或同批重复时，同一个远端 id 只处理一次
+    if (seenRemoteIds.has(remoteId)) { skipped++; return; }
+    seenRemoteIds.add(remoteId);
+    if (bound.has(remoteId)) { skipped++; return; }
+    const key = syncFingerprint(view);
+    const match = unbound.get(key);
+    if (match) {
+      bindings.push({ localId: match.id, remoteId: remoteId });
+      unbound.delete(key);
+      skipped++;
+      return;
+    }
+    added.push(syncFromRemote(view, nextId++));
+  });
+
+  return { added: added, bindings: bindings, skipped: skipped, nextId: nextId };
+}
+
+// —— 登录 / 退出 / 状态 ——
+
+async function syncLogin(isRegister) {
+  const serverUrl = document.getElementById('syncServer').value.trim();
+  const username = document.getElementById('syncUser').value.trim();
+  const password = document.getElementById('syncPass').value;
+  if (!serverUrl) { showToast('请填写服务器地址'); return; }
+  if (!username || !password) { showToast('请填写账号和密码'); return; }
+
+  syncState.serverUrl = serverUrl.replace(/\/+$/, '');
+  saveSyncState();
+  showToast(isRegister ? '正在注册…' : '正在登录…');
+  try {
+    const body = { username: username, password: password };
+    if (isRegister) body.nickname = username;
+    const data = await apiRequest(isRegister ? '/api/v1/auth/register' : '/api/v1/auth/login',
+      { method: 'POST', body: JSON.stringify(body) });
+    syncState.token = data.token;
+    syncState.username = username;
+    syncState.nickname = (data.user && data.user.nickname) || username;
+    saveSyncState();
+    document.getElementById('syncPass').value = '';
+    renderSyncCard();
+    showToast('✅ 已' + (isRegister ? '注册并登录' : '登录') + '：' + syncState.nickname);
+    await syncNow(true);
+  } catch (err) {
+    console.warn('登录失败：', err);
+    showToast('连接失败：' + (err.message || '请检查服务器地址'));
+  }
+}
+
+function syncLogout() {
+  syncState.token = '';
+  syncState.nickname = '';
+  syncState.username = '';
+  syncState.lastSyncAt = 0;
+  saveSyncState();
+  renderSyncCard();
+  showToast('已退出云同步，记录仍在本地');
+}
+
+function renderSyncCard() {
+  const out = document.getElementById('syncLoggedOut');
+  const inn = document.getElementById('syncLoggedIn');
+  const status = document.getElementById('syncStatus');
+  if (!out || !inn || !status) return;
+  const logged = !!syncState.token;
+  out.style.display = logged ? 'none' : 'block';
+  inn.style.display = logged ? 'block' : 'none';
+  document.getElementById('syncServer').value = syncState.serverUrl;
+  document.getElementById('syncWho').textContent = logged
+    ? (syncState.nickname || syncState.username) + ' · ' + syncState.serverUrl
+    : '';
+  status.textContent = logged
+    ? (syncState.lastSyncAt
+      ? '上次同步：' + new Date(syncState.lastSyncAt).toLocaleString()
+      : '已登录，尚未同步')
+    : '未登录，记录仅存本机';
+}
+
+// —— 上行：本地 → 服务端 ——
+
+async function syncPushAll() {
+  let uploaded = 0;
+  let updated = 0;
+  let failed = 0;
+  const list = state.records.filter(r => !r.demo);
+  for (const record of list) {
+    // 已有单条上传在途，跳过，避免同一条被 POST 两次
+    if (syncInFlight.has(record.id)) continue;
+    try {
+      const payload = JSON.stringify(syncPayload(record));
+      let data;
+      if (!record.remoteId) {
+        data = await apiRequest('/api/v1/records', { method: 'POST', body: payload });
+        record.remoteId = Number(data.record.id);
+        uploaded++;
+      } else if (record.dirty) {
+        data = await apiRequest('/api/v1/records/' + record.remoteId, { method: 'PUT', body: payload });
+        updated++;
+      } else {
+        continue;
+      }
+      // 服务端快照覆盖本地样式，保证两端显示一致
+      record.icon = data.record.icon;
+      record.color = data.record.color;
+      record.unit = data.record.unit;
+      record.synced = true;
+      delete record.dirty;
+      await dbPutRecord(record);
+    } catch (err) {
+      failed++;
+      record.dirty = true;
+      await dbPutRecord(record);
+      console.warn('记录同步失败（保留待补标记）：', err);
+    }
+  }
+  return { uploaded: uploaded, updated: updated, failed: failed };
+}
+
+async function syncFlushDeletes() {
+  if (!syncState.pendingDeletes.length) return 0;
+  const keep = [];
+  let done = 0;
+  for (const remoteId of syncState.pendingDeletes) {
+    try {
+      await apiRequest('/api/v1/records/' + remoteId, { method: 'DELETE' });
+      done++;
+    } catch (err) {
+      if (err.status === 404) { done++; continue; }
+      keep.push(remoteId);
+    }
+  }
+  syncState.pendingDeletes = keep;
+  saveSyncState();
+  return done;
+}
+
+// —— 下行：服务端 → 本地（补齐本地没有的记录）——
+
+async function syncPullAll() {
+  const views = [];
+  let page = 1;
+  let total = 0;
+  while (page <= 50) {
+    const data = await apiRequest('/api/v1/records?page=' + page + '&size=' + SYNC_PAGE_SIZE);
+    total = Number(data.total) || 0;
+    const rows = data.records || [];
+    views.push(...rows);
+    if (!rows.length || views.length >= total) break;
+    page++;
+  }
+
+  const plan = syncPlan(state.records, views, state.nextId);
+
+  for (const b of plan.bindings) {
+    const local = state.records.find(r => r.id === b.localId);
+    if (!local) continue;
+    local.remoteId = b.remoteId;
+    local.synced = true;
+    await dbPutRecord(local);
+  }
+
+  if (plan.added.length) {
+    state.records = state.records.concat(plan.added);
+    // 批量落库，避免一次拉 100 条时开 100 个事务却无人等待
+    await dbPutAllRecords(plan.added);
+    state.records.sort((a, b) => new Date(b.time) - new Date(a.time));
+    state.nextId = plan.nextId;
+    recomputeAndRender();
+  }
+  return { added: plan.added.length, bound: plan.bindings.length, skipped: plan.skipped, total: total };
+}
+
+async function syncNow(quiet) {
+  if (!syncState.token) {
+    if (!quiet) showToast('请先登录账号');
+    return;
+  }
+  if (syncRunning) {
+    if (!quiet) showToast('正在同步，请稍候');
+    return;
+  }
+  syncRunning = true;
+  const status = document.getElementById('syncStatus');
+  if (status) status.textContent = '同步中…';
+  try {
+    const deleted = await syncFlushDeletes();
+    const pushed = await syncPushAll();
+    const pulled = await syncPullAll();
+    syncState.lastSyncAt = Date.now();
+    saveSyncState();
+    renderSyncCard();
+    if (!quiet) {
+      const parts = ['上传 ' + pushed.uploaded + ' 条', '更新 ' + pushed.updated + ' 条', '拉取 ' + pulled.added + ' 条'];
+      if (deleted) parts.push('清理 ' + deleted + ' 条');
+      if (pushed.failed) parts.push('失败 ' + pushed.failed + ' 条（已标记待补）');
+      showToast('✅ 同步完成：' + parts.join('，'));
+    }
+  } catch (err) {
+    console.warn('同步失败：', err);
+    renderSyncCard();
+    if (err.status === 401) {
+      showToast('登录已过期，请重新登录后再同步');
+      return;
+    }
+    showToast('同步失败：' + (err.message || '请检查服务器是否启动'));
+  } finally {
+    syncRunning = false;
+  }
+}
+
+// 单条写入后的后台同步：失败只打 dirty 标记，下一轮 syncNow 补。
+// 返回的 Promise 存进 syncInFlight，撤销时可以等它拿到 remoteId 再删远端。
+function syncAfterWrite(record) {
+  if (!syncState.token || !record || record.demo) return;
+  if (syncInFlight.has(record.id)) return;
+  const task = (async () => {
+    try {
+      const payload = JSON.stringify(syncPayload(record));
+      const data = record.remoteId
+        ? await apiRequest('/api/v1/records/' + record.remoteId, { method: 'PUT', body: payload })
+        : await apiRequest('/api/v1/records', { method: 'POST', body: payload });
+      if (!record.remoteId) record.remoteId = Number(data.record.id);
+      record.icon = data.record.icon;
+      record.color = data.record.color;
+      record.unit = data.record.unit;
+      record.synced = true;
+      delete record.dirty;
+      await dbPutRecord(record);
+    } catch (err) {
+      record.dirty = true;
+      await dbPutRecord(record);
+      console.warn('单条同步失败，已标记待补：', err);
+    }
+  })();
+  syncInFlight.set(record.id, task);
+  task.finally(() => {
+    if (syncInFlight.get(record.id) === task) syncInFlight.delete(record.id);
+  });
+}
+
+function syncDeleteRemote(remoteId) {
+  if (!syncState.token || !remoteId) return;
+  apiRequest('/api/v1/records/' + remoteId, { method: 'DELETE' })
+    .catch(err => {
+      if (err.status === 404) return;
+      syncState.pendingDeletes.push(remoteId);
+      saveSyncState();
+      console.warn('远端删除失败，已排队重试：', err);
+    });
+}
+
 // ============ 初始化 ============
 async function init() {
   // 先迁移 localStorage 设置类数据（额度/进度），再读取
@@ -3510,6 +4004,7 @@ async function init() {
   updateAmountUnit();
   setDefaultRecordTime();
   loadPushSettings();
+  renderSyncCard();
 
   // 关闭弹窗点击遮罩
   document.getElementById('themeModal').addEventListener('click', function(e) {

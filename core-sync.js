@@ -1,0 +1,120 @@
+// core-sync.js —— 云同步的纯逻辑：本地记录 ↔ 服务端记录互转、拉取合并计划。
+//
+// 设计约束：
+// 1. 只做数据变换，不碰网络、不碰 IndexedDB，浏览器与 Node 测试共用同一套规则；
+// 2. 服务端只认原始事实（资源/收支/分类/数量/地点/时间），icon/color/unit 由服务端快照，
+//    所以上行载荷不带这三项，避免两端口径不一致；
+// 3. 时间一律按「本地墙钟」传，不做 UTC 换算：服务端以 Asia/Shanghai 落库，前端也按本地解析。
+
+export const SYNC_PAGE_SIZE = 100;
+
+/** Date | 毫秒 | 字符串 → yyyy-MM-ddTHH:mm:ss（本地时间，不转 UTC）。 */
+export function toRecordTime(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) throw new Error('时间不合法');
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    + `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+/** 服务端时间串 → Date（无时区后缀，按本地时间解析）。 */
+export function parseRecordTime(text) {
+  if (!text) return new Date();
+  const normalized = String(text).trim().replace(' ', 'T');
+  const d = new Date(normalized);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
+function round2(n) {
+  const v = Number(n);
+  return isFinite(v) ? Math.round(v * 100) / 100 : 0;
+}
+
+/** 本地记录 → 新增/编辑接口载荷。 */
+export function toApiPayload(record) {
+  return {
+    resourceType: record.resourceType,
+    type: record.type,
+    category: record.category,
+    amount: round2(record.amount),
+    location: String(record.location || '').trim(),
+    recordTime: toRecordTime(record.time)
+  };
+}
+
+/** 服务端记录 → 本地记录（localId 由调用方分配，保持本地自增主键不与远端混用）。 */
+export function fromApiRecord(view, localId) {
+  return {
+    id: localId,
+    remoteId: Number(view.id),
+    resourceType: view.resourceType,
+    type: view.type,
+    category: view.category,
+    icon: view.icon,
+    color: view.color,
+    amount: round2(view.amount),
+    unit: view.unit,
+    location: view.location || '',
+    time: parseRecordTime(view.recordTime),
+    userAdded: true,
+    synced: true
+  };
+}
+
+/**
+ * 内容指纹：资源|收支|分类|金额|秒级时间|地点。
+ * 用来识别「同一笔记录」——服务端时间只到秒，所以本地毫秒部分截断后再比。
+ */
+export function fingerprint(record) {
+  const time = record.time !== undefined ? record.time : record.recordTime;
+  const seconds = Math.floor(new Date(time).getTime() / 1000);
+  return [
+    record.resourceType,
+    record.type,
+    record.category,
+    round2(record.amount).toFixed(2),
+    seconds,
+    String(record.location || '').trim()
+  ].join('|');
+}
+
+/**
+ * 拉取合并计划：
+ * - 本地已绑定 remoteId 的记录跳过（它们已在推送阶段同步过，以本地为准）；
+ * - 内容指纹相同的本地未绑定记录只做「绑定」，不重复插入；
+ * - 其余远端记录插入本地，id 从 startId 起顺延。
+ * demo 记录是内置示例，不参与绑定也不入库。
+ */
+export function planMerge(localRecords, remoteViews, startId) {
+  const bound = new Set();
+  const unboundByFp = new Map();
+  for (const r of localRecords || []) {
+    if (r.remoteId) bound.add(Number(r.remoteId));
+    else if (!r.demo && r.id != null) unboundByFp.set(fingerprint(r), r);
+  }
+
+  const added = [];
+  const bindings = [];
+  const seenRemoteIds = new Set();
+  let skipped = 0;
+  let nextId = startId;
+
+  for (const view of remoteViews || []) {
+    const remoteId = Number(view.id);
+    // 翻页漂移或同批重复时，同一个远端 id 只处理一次
+    if (seenRemoteIds.has(remoteId)) { skipped++; continue; }
+    seenRemoteIds.add(remoteId);
+    if (bound.has(remoteId)) { skipped++; continue; }
+    const key = fingerprint(view);
+    const match = unboundByFp.get(key);
+    if (match) {
+      bindings.push({ localId: match.id, remoteId });
+      unboundByFp.delete(key);
+      skipped++;
+      continue;
+    }
+    added.push(fromApiRecord(view, nextId++));
+  }
+
+  return { added, bindings, skipped, nextId };
+}

@@ -7,6 +7,10 @@ import vm from 'node:vm';
 import { QUICK_TAGS as MODULE_QUICK_TAGS } from './core-quick.js';
 import { DB_VERSION_CURRENT, LOCAL_SCHEMA_CURRENT } from './core-migrate.js';
 import { parseAmount as moduleParseAmount } from './core-math.js';
+import {
+  toRecordTime as moduleRecordTime, toApiPayload as modulePayload,
+  fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote
+} from './core-sync.js';
 
 const html = fs.readFileSync(new URL('./xiushenji-demo.html', import.meta.url), 'utf8');
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -41,7 +45,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid };',
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard };',
   sandbox
 );
 const inline = sandbox.__inline;
@@ -113,5 +117,52 @@ inline.state.recordType = 'income';
 inline.updateCategoryGrid();
 assert.ok(quickBox.innerHTML.includes('充沛'), '精力收入应渲染「充沛」标签');
 assert.ok(quickBox.innerHTML.includes('80点'), '标签应带出预设数量与单位');
+
+// 9. 云同步：页面内实现必须与 core-sync.js 完全同口径
+const sample = {
+  id: 1, resourceType: 'money', type: 'expense', category: '餐饮', amount: 35.555,
+  icon: '餐', color: '#123456', unit: '元', location: ' 食堂 ', time: new Date(2026, 11, 4, 9, 5, 7, 321)
+};
+assert.equal(inline.syncRecordTime(sample.time), moduleRecordTime(sample.time), '时间串两份实现不一致');
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inline.syncPayload(sample))),
+  JSON.parse(JSON.stringify(modulePayload(sample))),
+  '上行载荷两份实现不一致'
+);
+assert.equal(inline.syncFingerprint(sample), moduleFingerprint(sample), '指纹两份实现不一致');
+assert.equal(inline.SYNC_PAGE_SIZE, 100, '页面同步分页大小必须是 100');
+
+const remoteView = {
+  id: 88, resourceType: 'emotion', type: 'expense', category: '焦虑', amount: 1,
+  icon: '焦', color: '#654321', unit: '次', location: '', recordTime: '2026-12-04T09:05:07'
+};
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inline.syncFromRemote(remoteView, 9))),
+  JSON.parse(JSON.stringify(moduleFromRemote(remoteView, 9))),
+  '远端记录转换两份实现不一致'
+);
+
+const planInline = inline.syncPlan(
+  [{ ...sample, id: 1, amount: 88 }, { ...sample, id: 2, remoteId: 500 }],
+  [remoteView, { ...remoteView, id: 501, amount: 88, resourceType: 'money', category: '餐饮', icon: '餐', unit: '元', location: '食堂' }],
+  10
+);
+const planModule = modulePlanMerge(
+  [{ ...sample, id: 1, amount: 88 }, { ...sample, id: 2, remoteId: 500 }],
+  [remoteView, { ...remoteView, id: 501, amount: 88, resourceType: 'money', category: '餐饮', icon: '餐', unit: '元', location: '食堂' }],
+  10
+);
+assert.deepEqual(JSON.parse(JSON.stringify(planInline)), JSON.parse(JSON.stringify(planModule)), '合并计划两份实现不一致');
+
+// 10. 同步 UI 的挂载点必须在页面里，否则 renderSyncCard 会静默失效
+for (const id of ['syncServer', 'syncUser', 'syncPass', 'syncLoggedOut', 'syncLoggedIn', 'syncStatus']) {
+  assert.ok(html.includes(`id="${id}"`), `页面缺少云同步挂载点 ${id}`);
+}
+
+// 11. 未登录时渲染同步卡片：不抛错、登录区可见、状态文案说清「仅存本机」
+inline.renderSyncCard();
+assert.equal(getEl('syncLoggedOut').style.display, 'block');
+assert.equal(getEl('syncLoggedIn').style.display, 'none');
+assert.ok(getEl('syncStatus').textContent.includes('仅存本机'), '未登录必须明确告知记录只在本地');
 
 console.log('✅ html-inline 一致性测试通过');

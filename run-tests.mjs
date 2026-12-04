@@ -5,5 +5,6 @@ import './test-core-achievements.mjs';
 import './test-core-export.mjs';
 import './test-core-quick.mjs';
 import './test-core-migrate.mjs';
+import './test-core-sync.mjs';
 import './test-html-inline.mjs';
 console.log('\n🎉 全部测试通过');
