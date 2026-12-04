@@ -60,8 +60,13 @@ java -jar target/xiushenji-server-0.1.0.jar
 
 > H2 控制台只在 `dev` 档开启；生产档请确认 `spring.h2.console.enabled=false`。
 
+### 健康检查、限流与版本号
+- `GET /health` 返回 `{"status":"UP","version":"0.1.0","time":"..."}`，只用于探活与版本核对，不暴露数据库连接串或运行 profile；版本号可用 `XIUSHENJI_VERSION` 覆盖。CI 起 jar 后就是轮询这个接口。
+- 登录失败限流：同一 IP 与同一用户名各 5 次失败 / 10 分钟，触发后锁 5 分钟并返回 HTTP 429（`AUTH005`）。放在反向代理后时，需确保服务能拿到真实客户端 IP（如 `X-Forwarded-For` 透传），否则所有用户会共享代理 IP 的计数。
+- 数据库结构由 Flyway 管理；新增的 `V2__idempotency.sql` 会给 `record` 补 `client_id` 与唯一索引，老库升级前建议先备份。
+
 ## 六、数据归属与备份
-- 记录存在本机浏览器 IndexedDB，清除浏览器数据会丢失；导出 CSV 是目前唯一的离线备份方式。
+- 记录存在本机浏览器 IndexedDB，清除浏览器数据会丢失；导出 CSV 是目前唯一的离线备份方式，「我的 → 数据导出 → 从 CSV 导入记录」可把备份导回（单次上限 500 行，分类必须属于对应资源与收支）。
 - 登录后服务端保存一份副本；服务端重建/清库时，客户端会因「远端总量骤降」暂停删除传播，不会反向清空本地。
 - 删除先进回收站，7 天后自动清理。
 
@@ -73,3 +78,5 @@ java -jar target/xiushenji-server-0.1.0.jar
 - [ ] 报告弹窗可切换自省卡片并截图
 - [ ] 链接为 https（部分浏览器能力要求）
 - [ ] 服务端以非 dev 档启动时已设置 `XIUSHENJI_JWT_SECRET` 与 `XIUSHENJI_CORS_ORIGINS`
+- [ ] `curl http://<host>:18080/health` 返回 `status=UP`
+- [ ] 导出 CSV 再导入，记录数与内容一致

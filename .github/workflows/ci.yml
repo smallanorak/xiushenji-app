@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  frontend:
+    name: 前端红线测试（Node）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # 原型是零依赖单文件，测试脚本也只用了 node:内置模块，不需要 npm install
+      - name: run tests
+        run: node run-tests.mjs
+
+  backend:
+    name: 后端测试（Maven / JDK 17）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: xiushenji-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+      - name: mvn test
+        run: mvn -B test
+      - name: 冒烟打包并探活 /health
+        run: |
+          mvn -B -q -DskipTests package
+          java -jar target/xiushenji-server-0.1.0.jar --server.port=18080 > app.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:18080/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "服务未在 60 秒内就绪"
+          cat app.log
+          exit 1

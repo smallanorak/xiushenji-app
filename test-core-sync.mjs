@@ -27,6 +27,10 @@ assert.equal(payload.location, '公司食堂');
 assert.equal(payload.recordTime, '2026-12-04T09:05:07');
 assert.equal(payload.icon, undefined, 'icon 由服务端快照，不上行');
 
+// 幂等键：有 clientId 才上行，没有就不出现在载荷里
+assert.equal(payload.clientId, undefined, '老记录没 clientId 时不发空字段');
+assert.equal(toApiPayload({ ...local, clientId: 'c-abc' }).clientId, 'c-abc');
+
 // 下行：保留服务端快照的样式与单位，id 用本地分配的，remoteId 单独记
 const remote = {
   id: 9001, resourceType: 'energy', type: 'expense', category: '疲劳', icon: '倦', color: '#123456',

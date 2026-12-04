@@ -2,16 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>修身记 - 个人资源管理</title>
 <style>
 :root {
-  --primary: #5B8C85;
+  --primary: #4F7B75;
+  --primary-deep: #446B66;
+  --on-primary: #fff;
   --primary-light: #8DB5B0;
   --bg: #F5F0EB;
   --card-bg: #FFFFFF;
   --text: #2C3E2D;
-  --text-light: #7A8B7A;
+  --text-light: #5F7160;
   --text-secondary: #5D6D5E;
   --divider: #E8E3DD;
   --shadow: rgba(91, 140, 133, 0.08);
@@ -29,6 +31,8 @@
 
 [data-theme="dark"] {
   --primary: #8DB5B0;
+  --primary-deep: #6E9A95;
+  --on-primary: #16211B;
   --primary-light: #5B8C85;
   --bg: #1A1D1A;
   --card-bg: #252825;
@@ -41,11 +45,13 @@
 
 [data-theme="warm"] {
   --primary: #D4A574;
+  --primary-deep: #B98A5C;
+  --on-primary: #2E2113;
   --primary-light: #E8C9A0;
   --bg: #FAF3E8;
   --card-bg: #FFFDF8;
   --text: #4A3728;
-  --text-light: #8B7355;
+  --text-light: #74593F;
   --text-secondary: #6B5340;
   --divider: #E8D5C0;
   --shadow: rgba(180, 140, 100, 0.1);
@@ -53,24 +59,28 @@
 
 [data-theme="bamboo"] {
   --primary: #4A7C59;
+  --primary-deep: #3E6A4B;
+  --on-primary: #fff;
   --primary-light: #7CB08A;
   --bg: #F0F5F0;
   --card-bg: #F8FBF8;
   --text: #2C3E2D;
-  --text-light: #6B8A6B;
-  --text-secondary: #5A7A5A;
+  --text-light: #4F6B4F;
+  --text-secondary: #527052;
   --divider: #D8E8D8;
   --shadow: rgba(74, 124, 89, 0.08);
 }
 
 [data-theme="ocean"] {
-  --primary: #4A90B8;
+  --primary: #3C7A9E;
+  --primary-deep: #326785;
+  --on-primary: #fff;
   --primary-light: #7BB5D8;
   --bg: #F0F5FA;
   --card-bg: #F8FBFD;
   --text: #2C3E50;
-  --text-light: #6B8A9E;
-  --text-secondary: #5A7A8E;
+  --text-light: #46687C;
+  --text-secondary: #527084;
   --divider: #D8E4ED;
   --shadow: rgba(74, 144, 184, 0.08);
 }
@@ -98,9 +108,9 @@ body {
 
 /* Header */
 .app-header {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 100%);
   padding: 40px 20px 30px;
-  color: #fff;
+  color: var(--on-primary);
   border-radius: 0 0 30px 30px;
   position: relative;
   overflow: hidden;
@@ -365,6 +375,36 @@ body {
   outline: none;
 }
 
+.record-search-row {
+  position: relative;
+  margin: 8px 0;
+}
+.record-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.record-search-input:focus { border-color: var(--primary); }
+.record-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+}
+
 .section-title .dot {
   width: 8px;
   height: 8px;
@@ -587,7 +627,7 @@ body {
   height: 48px;
   padding: 0 18px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border: none;
   border-radius: 12px;
   font-size: 14px;
@@ -727,7 +767,7 @@ body {
 .trash-restore {
   border: none;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 12px;
   border-radius: 6px;
   padding: 4px 10px;
@@ -764,7 +804,7 @@ body {
   transition: background 0.2s;
 }
 
-.record-action-btn:hover { background: var(--primary-light); color: #fff; }
+.record-action-btn:hover { background: var(--primary-light); color: var(--on-primary); }
 .record-action-btn.danger:hover { background: var(--danger); }
 
 /* 编辑弹窗表单 */
@@ -791,7 +831,7 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
-.modal-btn.primary { background: var(--primary); color: #fff; }
+.modal-btn.primary { background: var(--primary); color: var(--on-primary); }
 .modal-btn.ghost { background: var(--divider); color: var(--text); }
 .modal-btn.danger { background: var(--danger); color: #fff; }
 
@@ -1196,13 +1236,13 @@ body {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  background: linear-gradient(135deg, var(--primary-deep), var(--primary));
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 12px;
   font-size: 32px;
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .profile-name {
@@ -1293,7 +1333,7 @@ body {
   width: 100%;
   height: 44px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border: none;
   border-radius: 12px;
   font-size: 15px;
@@ -1615,6 +1655,75 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.3; }
 }
+
+/* 可访问性：键盘焦点可见 */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { outline: none; }
+
+/* 屏幕阅读器专用文本 */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 尊重系统「减少动态效果」 */
+/* 小屏首屏压缩：让「记一笔」在 430×932 / 375×667 的首屏内可见。
+   只压品牌区与间距，不删功能；大屏仍保留完整介绍文案。 */
+@media (max-width: 480px) {
+  .app-header { padding: 22px 16px 18px; border-radius: 0 0 22px 22px; }
+  .app-hook, .app-diff { display: none; }
+  /* 四张总览卡与下方资源 Tab 是同一组切换入口，小屏只留一套，把首屏让给「记一笔」 */
+  .summary-cards { display: none; }
+  .app-title { font-size: 24px; }
+  .app-tagline { font-size: 12px; margin-top: 2px; }
+  .summary-cards { margin-top: 10px; gap: 8px; }
+  .summary-card { padding: 8px; }
+  .summary-card-value { font-size: 18px; }
+  .level-bar { margin-top: 10px; }
+  .resource-tabs { padding: 8px 12px; gap: 6px; }
+  .resource-tab { padding: 6px 14px; font-size: 12px; }
+  .quick-record { padding: 14px; margin: 8px 12px; border-radius: 16px; }
+  .category-grid { gap: 6px; margin-top: 8px; }
+  .category-item { padding: 8px 4px; }
+  .record-extra-row { margin: 8px 0 4px; gap: 6px; }
+  .amount-input-row { margin-top: 8px; gap: 8px; }
+  .submit-btn { height: 44px; }
+}
+
+/* 更矮的机型（375×667）：再压一轮，保证「记一笔」在首屏且不被底部导航遮住 */
+@media (max-width: 480px) and (max-height: 720px) {
+  .app-header { padding: 14px 16px 12px; }
+  .app-title { font-size: 22px; }
+  .app-tagline { display: none; }
+  .level-bar { padding: 8px 12px; margin-top: 8px; }
+  .level-badge { width: 36px; height: 36px; font-size: 14px; }
+  .quick-record { padding: 12px; }
+  .record-type-toggle { margin-bottom: 8px; }
+  .category-grid { margin-top: 6px; }
+  .category-item { padding: 6px 2px; }
+  .category-icon { width: 32px; height: 32px; font-size: 15px; }
+  .category-name { font-size: 10px; }
+  .record-extra-row { margin: 6px 0 2px; }
+  .record-extra-input { height: 32px; font-size: 12px; }
+  .amount-input-row { margin-top: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -1635,19 +1744,19 @@ body {
       </div>
     </div>
     <div class="summary-cards">
-      <div class="summary-card" onclick="switchTab('money')">
+      <div class="summary-card" role="button" tabindex="0" aria-label="查看金钱明细" onclick="switchTab('money')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('money')}">
         <div class="summary-card-label">💰 金钱</div>
         <div class="summary-card-value" id="moneyTotal">0<span class="unit">元</span></div>
       </div>
-      <div class="summary-card" onclick="switchTab('time')">
+      <div class="summary-card" role="button" tabindex="0" aria-label="查看时间明细" onclick="switchTab('time')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('time')}">
         <div class="summary-card-label">⏰ 时间</div>
         <div class="summary-card-value" id="timeTotal">0<span class="unit">小时</span></div>
       </div>
-      <div class="summary-card" onclick="switchTab('emotion')">
+      <div class="summary-card" role="button" tabindex="0" aria-label="查看情感明细" onclick="switchTab('emotion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('emotion')}">
         <div class="summary-card-label">💜 情感</div>
         <div class="summary-card-value" id="emotionTotal">0<span class="unit">次</span></div>
       </div>
-      <div class="summary-card" onclick="switchTab('energy')">
+      <div class="summary-card" role="button" tabindex="0" aria-label="查看精力明细" onclick="switchTab('energy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('energy')}">
         <div class="summary-card-label">⚡ 精力</div>
         <div class="summary-card-value" id="energyTotal">0<span class="unit">点</span></div>
       </div>
@@ -1665,11 +1774,11 @@ body {
   </header>
 
   <!-- Resource Tabs -->
-  <div class="resource-tabs" id="resourceTabs">
-    <div class="resource-tab money active" onclick="switchTab('money')">💰 金钱</div>
-    <div class="resource-tab time" onclick="switchTab('time')">⏰ 时间</div>
-    <div class="resource-tab emotion" onclick="switchTab('emotion')">💜 情感</div>
-    <div class="resource-tab energy" onclick="switchTab('energy')">⚡ 精力</div>
+  <div class="resource-tabs" id="resourceTabs" role="tablist" aria-label="资源类型">
+    <div class="resource-tab money active" role="tab" tabindex="0" aria-selected="true" onclick="switchTab('money')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('money')}">💰 金钱</div>
+    <div class="resource-tab time" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('time')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('time')}">⏰ 时间</div>
+    <div class="resource-tab emotion" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('emotion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('emotion')}">💜 情感</div>
+    <div class="resource-tab energy" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('energy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('energy')}">⚡ 精力</div>
   </div>
 
   <!-- Page: Home -->
@@ -1678,18 +1787,18 @@ body {
     <div class="quick-record animate-slide">
       <div class="section-title"><span class="dot"></span>快速记账</div>
       <div class="record-type-toggle">
-        <div class="record-type-btn active expense" id="btnExpense" onclick="setRecordType('expense')">支出</div>
-        <div class="record-type-btn income" id="btnIncome" onclick="setRecordType('income')">收入</div>
+        <div class="record-type-btn active expense" id="btnExpense" role="button" tabindex="0" aria-pressed="true" onclick="setRecordType('expense')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setRecordType('expense')}">支出</div>
+        <div class="record-type-btn income" id="btnIncome" role="button" tabindex="0" aria-pressed="false" onclick="setRecordType('income')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setRecordType('income')}">收入</div>
       </div>
       <div class="category-grid" id="categoryGrid"></div>
       <div class="quick-tags" id="quickTags" style="display:none"></div>
       <div class="record-extra-row">
-        <input type="datetime-local" class="record-extra-input" id="recordTime" title="选择时间">
-        <input type="text" class="record-extra-input" id="recordLocation" placeholder="地点（选填）" maxlength="30">
+        <input type="datetime-local" class="record-extra-input" id="recordTime" title="选择时间" aria-label="记录时间">
+        <input type="text" class="record-extra-input" id="recordLocation" placeholder="地点（选填）" aria-label="记录地点" maxlength="30">
       </div>
       <div class="amount-input-row">
         <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()" title="语音录入">🎤</button>
-        <input type="number" class="amount-input" id="amountInput" placeholder="输入数量" step="0.01" min="0">
+        <input type="number" class="amount-input" id="amountInput" placeholder="输入数量" aria-label="数量" step="0.01" min="0">
         <span class="amount-unit" id="amountUnit">元</span>
         <button class="submit-btn" onclick="submitRecord()">记一笔</button>
       </div>
@@ -1708,6 +1817,10 @@ body {
         <select class="month-filter" id="monthFilter" onchange="filterRecordsByMonth(this.value)">
           <option value="">全部月份</option>
         </select>
+      </div>
+      <div class="record-search-row">
+        <input type="search" id="recordSearch" class="record-search-input" placeholder="搜分类、地点或金额" aria-label="搜索记录" oninput="filterRecordsByKeyword(this.value)">
+        <button class="record-search-clear" id="recordSearchClear" onclick="clearRecordSearch()" style="display:none" aria-label="清除搜索">✕</button>
       </div>
       <div id="recordList"></div>
     </div>
@@ -1847,7 +1960,7 @@ body {
           <input class="sync-input" id="syncPass" type="password" maxlength="64" autocomplete="current-password">
         </div>
         <div class="sync-actions">
-          <button style="background:var(--primary);color:#fff" onclick="syncLogin(false)">登录</button>
+          <button style="background:var(--primary);color:var(--on-primary)" onclick="syncLogin(false)">登录</button>
           <button style="background:var(--primary-light);color:var(--text)" onclick="syncLogin(true)">注册</button>
         </div>
       </div>
@@ -1857,7 +1970,7 @@ body {
           <span id="syncWho" style="font-size:12px;color:var(--text-secondary);text-align:right"></span>
         </div>
         <div class="sync-actions">
-          <button style="background:var(--primary);color:#fff" onclick="syncNow(false)">立即同步</button>
+          <button style="background:var(--primary);color:var(--on-primary)" onclick="syncNow(false)">立即同步</button>
           <button style="background:var(--divider);color:var(--text)" onclick="syncLogout()">退出</button>
         </div>
       </div>
@@ -1865,7 +1978,7 @@ body {
       <div id="syncPauseActions" style="display:none;margin-top:8px">
         <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">检测到远端记录骤减。要保留本地这批记录，还是按远端删除？</div>
         <div class="sync-actions">
-          <button style="background:var(--primary);color:#fff" onclick="syncResolvePause('upload')">保留本地并重新上传</button>
+          <button style="background:var(--primary);color:var(--on-primary)" onclick="syncResolvePause('upload')">保留本地并重新上传</button>
           <button style="background:var(--divider);color:var(--text)" onclick="syncResolvePause('delete')">按远端删除</button>
         </div>
       </div>
@@ -1880,55 +1993,58 @@ body {
       <div class="section-title"><span class="dot"></span>数据导出</div>
       <button class="report-btn" onclick="exportRecordsCSV('all')">⬇️ 导出全部记录 CSV</button>
       <button class="report-btn" onclick="exportRecordsCSV('month')" style="margin-top:8px">📅 仅导出本月 CSV</button>
+      <button class="report-btn" onclick="document.getElementById('csvImportFile').click()" style="margin-top:8px">📥 从 CSV 导入记录</button>
+      <input type="file" id="csvImportFile" accept=".csv,text/csv" style="display:none" onchange="importRecordsCSV(this)">
+      <div class="sync-status" id="importHint" style="display:none"></div>
       <button class="report-btn" onclick="clearDemoRecords()" style="margin-top:8px;background:var(--divider);color:var(--text)">🧹 清空内置示例数据</button>
     </div>
   </div>
 
   <!-- Theme Modal -->
-  <div class="modal-overlay" id="themeModal">
+  <div class="modal-overlay" id="themeModal" role="dialog" aria-modal="true" aria-label="选择主题">
     <div class="modal-content">
       <div class="modal-title">选择主题</div>
       <div class="theme-options">
-        <div class="theme-option selected" onclick="setTheme('default')">
+        <div class="theme-option selected" role="button" tabindex="0" onclick="setTheme('default')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('default')}">
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#5B8C85,#8DB5B0)"></div>
           <div class="theme-option-name">默认</div>
         </div>
-        <div class="theme-option" onclick="setTheme('warm')">
+        <div class="theme-option" role="button" tabindex="0" onclick="setTheme('warm')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('warm')}">
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#D4A574,#E8C9A0)"></div>
           <div class="theme-option-name">暖秋</div>
         </div>
-        <div class="theme-option" onclick="setTheme('bamboo')">
+        <div class="theme-option" role="button" tabindex="0" onclick="setTheme('bamboo')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('bamboo')}">
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#4A7C59,#7CB08A)"></div>
           <div class="theme-option-name">翠竹</div>
         </div>
-        <div class="theme-option" onclick="setTheme('dark')">
+        <div class="theme-option" role="button" tabindex="0" onclick="setTheme('dark')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('dark')}">
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#2C3E2D,#1A1D1A)"></div>
           <div class="theme-option-name">暗夜</div>
         </div>
-        <div class="theme-option" onclick="setTheme('ocean')">
+        <div class="theme-option" role="button" tabindex="0" onclick="setTheme('ocean')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('ocean')}">
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#4A90B8,#7BB5D8)"></div>
           <div class="theme-option-name">水蓝</div>
         </div>
       </div>
-      <button style="margin-top:16px;width:100%;height:44px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-size:15px;cursor:pointer" onclick="closeThemeModal()">关闭</button>
+      <button style="margin-top:16px;width:100%;height:44px;background:var(--primary);color:var(--on-primary);border:none;border-radius:12px;font-size:15px;cursor:pointer" onclick="closeThemeModal()">关闭</button>
     </div>
   </div>
 
   <!-- Report Modal -->
-  <div class="modal-overlay" id="reportModal">
+  <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-label="修身报告">
     <div class="modal-content" style="max-width:400px;max-height:85vh">
       <div class="modal-title">📜 修身报告</div>
       <div class="report-content" id="reportContent"></div>
       <div class="report-card" id="reportCard" style="display:none"></div>
       <div style="display:flex;gap:8px;margin-top:16px">
         <button style="flex:1;height:44px;background:var(--primary-light);color:var(--text);border:none;border-radius:12px;font-size:14px;cursor:pointer" onclick="toggleReportCard()">🖼 自省卡片</button>
-        <button style="flex:1;height:44px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-size:15px;cursor:pointer" onclick="closeReportModal()">关闭</button>
+        <button style="flex:1;height:44px;background:var(--primary);color:var(--on-primary);border:none;border-radius:12px;font-size:15px;cursor:pointer" onclick="closeReportModal()">关闭</button>
       </div>
     </div>
   </div>
 
   <!-- Edit Record Modal -->
-  <div class="modal-overlay" id="editModal">
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-label="编辑记录">
     <div class="modal-content" style="max-width:380px;max-height:85vh">
       <div class="modal-title">✏️ 编辑记录</div>
       <div class="modal-field">
@@ -1962,7 +2078,7 @@ body {
   </div>
 
   <!-- Confirm Delete Modal -->
-  <div class="modal-overlay" id="confirmModal">
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-label="删除记录确认">
     <div class="modal-content" style="max-width:340px">
       <div class="modal-title">🗑️ 删除记录</div>
       <div style="font-size:14px;color:var(--text-secondary);text-align:center">确定删除这条记录吗？删除后额度与统计将重新计算，已解锁成就积分不会退回。</div>
@@ -1974,7 +2090,7 @@ body {
   </div>
 
   <!-- Toast -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Bottom Nav -->
   <nav class="bottom-nav">
@@ -2125,6 +2241,7 @@ let state = {
   achievements: ACHIEVEMENTS.map(a => ({ ...a, unlocked: false, current: 0 })),
   nextId: 1,
   monthFilter: '',
+  recordKeyword: '',
   budgets: BUDGETS.map(b => ({...b}))
 };
 
@@ -2528,6 +2645,32 @@ function filterRecordsByMonth(value) {
   updateRecordList();
 }
 
+function filterRecordsByKeyword(value) {
+  state.recordKeyword = String(value || '').trim();
+  const clear = document.getElementById('recordSearchClear');
+  if (clear) clear.style.display = state.recordKeyword ? 'block' : 'none';
+  updateRecordList();
+}
+
+function clearRecordSearch() {
+  const input = document.getElementById('recordSearch');
+  if (input) input.value = '';
+  filterRecordsByKeyword('');
+}
+
+// 记录检索：分类、地点、金额、收支文案都参与匹配；空关键字不过滤
+function matchesRecordKeyword(record, keyword) {
+  if (!keyword) return true;
+  const haystack = [
+    record.category,
+    record.location,
+    record.amount,
+    record.type === 'income' ? '收入' : '支出',
+    RESOURCE_META[record.resourceType] ? RESOURCE_META[record.resourceType].name : ''
+  ].join(' ').toLowerCase();
+  return haystack.indexOf(keyword.toLowerCase()) >= 0;
+}
+
 function updateRecordList() {
   const container = document.getElementById('recordList');
   populateMonthFilter();
@@ -2537,10 +2680,15 @@ function updateRecordList() {
   if (state.monthFilter) {
     records = records.filter(r => monthKeyOf(r.time) === state.monthFilter);
   }
+  if (state.recordKeyword) {
+    records = records.filter(r => matchesRecordKeyword(r, state.recordKeyword));
+  }
   records = records.sort((a,b) => b.time - a.time).slice(0, 50);
 
   if (records.length === 0) {
-    container.innerHTML = '<div class="empty-state">暂无真实记账数据，快来记一笔吧 ✍️</div>';
+    container.innerHTML = state.recordKeyword
+      ? '<div class="empty-state">没有匹配「' + escapeHtml(state.recordKeyword) + '」的记录</div>'
+      : '<div class="empty-state">暂无真实记账数据，快来记一笔吧 ✍️</div>';
     return;
   }
 
@@ -2615,7 +2763,7 @@ function updateCategoryGrid() {
   const container = document.getElementById('categoryGrid');
   const cats = CATEGORIES[state.currentTab]?.[state.recordType] || [];
   container.innerHTML = cats.map((c, i) => `
-    <div class="category-item ${state.selectedCategory === i ? 'selected' : ''}" onclick="selectCategory(${i})">
+    <div class="category-item ${state.selectedCategory === i ? 'selected' : ''}" role="button" tabindex="0" aria-pressed="${state.selectedCategory === i ? 'true' : 'false'}" onclick="selectCategory(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory(${i})}">
       <div class="category-icon" style="background:${c.color}">${c.icon}</div>
       <div class="category-name">${c.name}</div>
     </div>
@@ -2653,7 +2801,7 @@ function renderQuickTags() {
     <div class="quick-tags-label">${escapeHtml(label)}（单击即记一笔，可撤销）</div>
     <div class="quick-tags-row">
       ${tags.map((t, i) => `
-        <div class="quick-tag" onclick="quickRecord(${i})">
+        <div class="quick-tag" role="button" tabindex="0" aria-label="一键记 ${escapeHtml(t.name)} ${t.amount}${escapeHtml(t.unit)}" onclick="quickRecord(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickRecord(${i})}">
           <span class="quick-tag-icon" style="background:${t.color}">${escapeHtml(t.icon)}</span>
           <span>${escapeHtml(t.name)}</span>
           <span class="quick-tag-amount">${t.amount}${escapeHtml(t.unit)}</span>
@@ -2676,6 +2824,7 @@ function quickRecord(index) {
     unit: tag.unit,
     location: '',
     time: new Date(),
+    clientId: newClientId(),
     userAdded: true
   };
   state.records.unshift(record);
@@ -2915,8 +3064,12 @@ function updateAllAchievementsPage() {
 function switchTab(tab) {
   state.currentTab = tab;
   state.selectedCategory = null;
-  document.querySelectorAll('.resource-tab').forEach(el => el.classList.remove('active'));
-  document.querySelector(`.resource-tab.${tab}`).classList.add('active');
+  document.querySelectorAll('.resource-tab').forEach(el => {
+    const active = el.classList.contains(tab);
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-selected', active ? 'true' : 'false');
+    el.setAttribute('tabindex', active ? '0' : '-1');
+  });
   updateCategoryGrid();
   updateRecordList();
   updateAmountUnit();
@@ -2926,8 +3079,12 @@ function switchPage(page) {
   state.currentPage = page;
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
   document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-  document.getElementById('nav' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => {
+    const active = el.id === 'nav' + page.charAt(0).toUpperCase() + page.slice(1);
+    el.classList.toggle('active', active);
+    if (active) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
   if (page === 'stats') updateStatsPage();
   if (page === 'achievements') updateAllAchievementsPage();
   if (page === 'profile') { updateProfilePage(); updateBudgetEditList(); purgeTrash(false); renderTrash(); }
@@ -2938,6 +3095,8 @@ function setRecordType(type) {
   state.selectedCategory = null;
   document.getElementById('btnExpense').className = 'record-type-btn ' + (type === 'expense' ? 'active expense' : 'expense');
   document.getElementById('btnIncome').className = 'record-type-btn ' + (type === 'income' ? 'active income' : 'income');
+  document.getElementById('btnExpense').setAttribute('aria-pressed', type === 'expense' ? 'true' : 'false');
+  document.getElementById('btnIncome').setAttribute('aria-pressed', type === 'income' ? 'true' : 'false');
   updateCategoryGrid();
 }
 
@@ -2984,6 +3143,7 @@ function submitRecord() {
     unit: RESOURCE_META[state.currentTab].unit,
     location: location,
     time: recordTime,
+    clientId: newClientId(),
     userAdded: true
   };
 
@@ -3139,6 +3299,12 @@ function restoreRecord(id) {
   delete rec.deletedAt;
   // 恢复后需要重新推给服务端（远端那条已删或将被删）
   if (rec.owner === syncCurrentOwner()) rec.dirty = true;
+  if (rec.remoteId) {
+    // 远端软删行仍占着旧 clientId 的唯一键，恢复要当新记录上传
+    delete rec.remoteId;
+    rec.clientId = newClientId();
+    rec.synced = false;
+  }
   recomputeAndRender();
   dbPutRecord(rec);
   renderTrash();
@@ -3423,8 +3589,10 @@ function exportRecordsCSV(scope) {
       const typeLabel = r.type === 'income' ? '收入' : '支出';
       const cells = [ts, RESOURCE_META[r.resourceType].name, typeLabel, r.category, r.amount, r.unit, r.location || ''];
       return cells.map(c => {
-        const s = String(c == null ? '' : c);
-        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        const raw = String(c == null ? '' : c);
+        // CSV 注入防护：以 = + - @ 开头会被 Excel 当公式执行，前面补单引号
+        const s = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
       }).join(',');
     });
   const csv = '﻿' + header.join(',') + '\n' + rows.join('\n');
@@ -3440,6 +3608,165 @@ function exportRecordsCSV(scope) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   showToast('✅ 已导出 ' + rows.length + ' 条记录');
+}
+
+// —— CSV 导入（与 core-import.js 同一份逻辑）——
+const MAX_IMPORT_ROWS = 500;
+
+function parseCSV(text) {
+  const src = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === ',') { row.push(cell); cell = ''; continue; }
+    if (ch === '\r') { continue; }
+    if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; continue; }
+    cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function parseImportTime(raw) {
+  const s = String(raw || '').trim().replace(/\//g, '-');
+  const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+    Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function buildImportRecords(text) {
+  const rows = parseCSV(text);
+  const result = { records: [], errors: [], truncated: false };
+  if (!rows.length) {
+    result.errors.push({ line: 0, message: '文件是空的' });
+    return result;
+  }
+  const header = rows[0].map(h => String(h || '').trim());
+  const index = {};
+  for (const name of ['时间', '资源类型', '收支', '分类', '数量']) {
+    index[name] = header.indexOf(name);
+    if (index[name] < 0) {
+      result.errors.push({ line: 1, message: '缺少列「' + name + '」，请用修身记导出的 CSV 模板' });
+      return result;
+    }
+  }
+  index['单位'] = header.indexOf('单位');
+  index['地点'] = header.indexOf('地点');
+
+  const resourceByName = {};
+  Object.keys(RESOURCE_META).forEach(k => { resourceByName[RESOURCE_META[k].name] = k; });
+
+  const body = rows.slice(1).filter(cells => cells.some(c => String(c || '').trim() !== ''));
+  if (body.length > MAX_IMPORT_ROWS) result.truncated = true;
+
+  body.slice(0, MAX_IMPORT_ROWS).forEach((cells, i) => {
+    const line = i + 2;
+    const pick = name => index[name] >= 0 ? String(cells[index[name]] == null ? '' : cells[index[name]]).trim() : '';
+    const time = parseImportTime(pick('时间'));
+    if (!time) { result.errors.push({ line, message: '时间格式不对，应为 2026-12-04 09:30' }); return; }
+    const resourceType = resourceByName[pick('资源类型')];
+    if (!resourceType) { result.errors.push({ line, message: '未知资源类型「' + pick('资源类型') + '」' }); return; }
+    const typeLabel = pick('收支');
+    const type = typeLabel === '收入' ? 'income' : typeLabel === '支出' ? 'expense' : '';
+    if (!type) { result.errors.push({ line, message: '收支只能填「收入」或「支出」' }); return; }
+    const categoryName = pick('分类');
+    const category = (CATEGORIES[resourceType][type] || []).find(c => c.name === categoryName);
+    if (!category) {
+      result.errors.push({ line, message: '「' + categoryName + '」不是' + RESOURCE_META[resourceType].name + '的' + typeLabel + '分类' });
+      return;
+    }
+    const amount = Number(pick('数量'));
+    if (!isFinite(amount) || amount <= 0) { result.errors.push({ line, message: '数量必须是大于 0 的数字' }); return; }
+    result.records.push({
+      resourceType: resourceType,
+      type: type,
+      category: category.name,
+      icon: category.icon,
+      color: category.color,
+      amount: Math.round(amount * 100) / 100,
+      unit: pick('单位') || RESOURCE_META[resourceType].unit,
+      location: pick('地点'),
+      time: time,
+      userAdded: true
+    });
+  });
+  return result;
+}
+
+function setImportHint(text) {
+  const box = document.getElementById('importHint');
+  if (!box) return;
+  if (!text) { box.style.display = 'none'; box.textContent = ''; return; }
+  box.style.display = 'block';
+  box.textContent = text;
+}
+
+async function importRecordsCSV(input) {
+  const file = input && input.files && input.files[0];
+  if (input) input.value = '';
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('CSV 超过 2MB，请先拆分再导入');
+    return;
+  }
+  setImportHint('正在读取 ' + file.name + ' …');
+  let text = '';
+  try {
+    text = await file.text();
+  } catch (err) {
+    setImportHint('读取失败：' + (err.message || '未知错误'));
+    return;
+  }
+
+  const parsed = buildImportRecords(text);
+  const existing = new Set(realRecords().map(syncFingerprint));
+  const fresh = [];
+  let duplicated = 0;
+  for (const rec of parsed.records) {
+    const fp = syncFingerprint(rec);
+    if (existing.has(fp)) { duplicated++; continue; }
+    existing.add(fp);
+    rec.id = state.nextId++;
+    rec.clientId = newClientId();
+    fresh.push(rec);
+  }
+
+  for (let i = 0; i < fresh.length; i++) {
+    state.records.unshift(fresh[i]);
+    await dbPutRecord(fresh[i]);
+  }
+  recomputeAndRender();
+
+  const parts = [];
+  parts.push('导入 ' + fresh.length + ' 条');
+  if (duplicated) parts.push('跳过重复 ' + duplicated + ' 条');
+  if (parsed.errors.length) parts.push('忽略 ' + parsed.errors.length + ' 行');
+  if (parsed.truncated) parts.push('超出 ' + MAX_IMPORT_ROWS + ' 行上限，只导入前 ' + MAX_IMPORT_ROWS + ' 行');
+  const summary = parts.join('，');
+  const firstErrors = parsed.errors.slice(0, 3).map(e => '第 ' + e.line + ' 行：' + e.message).join('；');
+  setImportHint('📥 ' + summary + (firstErrors ? '。例如 ' + firstErrors : ''));
+  showToast(fresh.length ? '✅ ' + summary : '没有可导入的新记录');
+  if (parsed.truncated) console.warn('CSV 导入被截断到 ' + MAX_IMPORT_ROWS + ' 行');
+
+  // 登录状态下推一轮；失败会留在待补队列，不阻塞导入
+  if (fresh.length && syncState.token) {
+    syncNow(false).catch(err => console.warn('导入后同步失败：', err));
+    }
 }
 
 function getContinuousDays() {
@@ -3762,7 +4089,7 @@ function syncRecordTime(value) {
 
 function syncPayload(record) {
   const amount = Number(record.amount);
-  return {
+  const payload = {
     resourceType: record.resourceType,
     type: record.type,
     category: record.category,
@@ -3770,6 +4097,17 @@ function syncPayload(record) {
     location: String(record.location || '').trim(),
     recordTime: syncRecordTime(record.time)
   };
+  // 幂等键：只在有值时携带，老记录第一次上行前会补一个
+  if (record.clientId) payload.clientId = String(record.clientId);
+  return payload;
+}
+
+// 客户端幂等键：同一条记录的所有重试共用，服务端按 (user_id, client_id) 去重
+function newClientId() {
+  if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+    return 'c-' + globalThis.crypto.randomUUID();
+  }
+  return 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
 function syncFromRemote(view, localId) {
@@ -3789,6 +4127,7 @@ function syncFromRemote(view, localId) {
     location: view.location || '',
     time: isNaN(parsed.getTime()) ? new Date() : parsed,
     remoteUpdatedAt: String(view.updatedAt || ''),
+    clientId: view.clientId ? String(view.clientId) : undefined,
     userAdded: true,
     synced: true
   };
@@ -4049,6 +4388,11 @@ async function syncPushAll() {
       const payload = JSON.stringify(syncPayload(record));
       let data;
       if (!record.remoteId) {
+        // 新增前确保有幂等键：老数据第一次上行时补发，之后重试都复用它
+        if (!record.clientId) {
+          record.clientId = newClientId();
+          await dbPutRecord(record);
+        }
         data = await apiRequest('/api/v1/records', { method: 'POST', body: payload });
         record.remoteId = Number(data.record.id);
         uploaded++;
@@ -4073,6 +4417,7 @@ async function syncPushAll() {
       if (err.status === 404 && record.remoteId) {
         // 远端已被别的端删掉：解绑后当作新记录，下一轮重新新增
         delete record.remoteId;
+        record.clientId = newClientId();
         record.dirty = true;
         record.synced = false;
         await dbPutRecord(record);

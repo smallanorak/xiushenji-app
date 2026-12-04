@@ -10,6 +10,12 @@ assert.strictEqual(csvCell('早餐,咖啡'), '"早餐,咖啡"');
 assert.strictEqual(csvCell('说"你好"'), '"说""你好"""');
 // 含换行 → 包裹
 assert.ok(csvCell('行1\n行2').startsWith('"'), '换行被包裹');
+// 公式注入：以 = + - @ 开头的值补单引号，不能原样落进 Excel
+assert.strictEqual(csvCell('=HYPERLINK("http://evil")'), `"'=HYPERLINK(""http://evil"")"`);
+assert.strictEqual(csvCell('+1'), "'+1");
+assert.strictEqual(csvCell('-5'), "'-5");
+assert.strictEqual(csvCell('@SUM(A1)'), "'@SUM(A1)");
+assert.strictEqual(csvCell('正常文本=1'), '正常文本=1', '不在开头不处理');
 
 // BOM 开头
 const csv = buildCSV([

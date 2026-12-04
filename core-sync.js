@@ -30,9 +30,9 @@ function round2(n) {
   return isFinite(v) ? Math.round(v * 100) / 100 : 0;
 }
 
-/** 本地记录 → 新增/编辑接口载荷。 */
+/** 本地记录 → 新增/编辑接口载荷。clientId 只在有值时携带，老数据不受影响。 */
 export function toApiPayload(record) {
-  return {
+  const payload = {
     resourceType: record.resourceType,
     type: record.type,
     category: record.category,
@@ -40,6 +40,8 @@ export function toApiPayload(record) {
     location: String(record.location || '').trim(),
     recordTime: toRecordTime(record.time)
   };
+  if (record.clientId) payload.clientId = String(record.clientId);
+  return payload;
 }
 
 /** 服务端记录 → 本地记录（localId 由调用方分配，保持本地自增主键不与远端混用）。 */
@@ -57,6 +59,7 @@ export function fromApiRecord(view, localId) {
     location: view.location || '',
     time: parseRecordTime(view.recordTime),
     remoteUpdatedAt: String(view.updatedAt || ''),
+    clientId: view.clientId ? String(view.clientId) : undefined,
     userAdded: true,
     synced: true
   };

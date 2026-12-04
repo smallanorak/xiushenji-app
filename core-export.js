@@ -5,10 +5,15 @@ import { dateKeyOf } from './core-math.js';
 
 export const CSV_HEADER = ['时间', '资源类型', '收支', '分类', '数量', '单位', '地点'];
 
-/** CSV 单元格转义：含 , " 换行 时包裹双引号，内部 " 翻倍。 */
+/**
+ * CSV 单元格转义：含 , " 换行 时包裹双引号，内部 " 翻倍。
+ * 以 = + - @ 制表符 回车 开头的值前面补一个单引号，避免 Excel/Numbers 当公式执行
+ * （CSV 注入，OWASP 的 Formula Injection）。单引号在表格里不显示，只起转义作用。
+ */
 export function csvCell(value) {
-  const s = String(value == null ? '' : value);
-  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const raw = String(value == null ? '' : value);
+  const s = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
 /** 时间格式 YYYY-MM-DD HH:mm（本地时区）。 */

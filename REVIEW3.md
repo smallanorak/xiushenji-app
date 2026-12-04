@@ -394,4 +394,27 @@ CSV 只能出不能进。换浏览器、清缓存、换手机之后，用户手�
 
 ---
 
+## 13. Next 批次落地记录（2026-12-04）
+
+§9 Next 的 8 项已全部落地，每项都带自动化断言；浏览器 E2E 覆盖到「删除后重新上传」这一最容易回退的路径。
+
+| # | 事项 | 实现要点 | 验证 |
+| --- | --- | --- | --- |
+| N-1 | 幂等键 | `V2__idempotency.sql` 给 `record` 加 `client_id` 与 `(user_id, client_id)` 唯一索引；前端建记录即分配 `crypto.randomUUID()`；服务端先按 `clientId` 查，命中直接返回旧记录并重算成就，并发撞索引时捕获 `DuplicateKeyException` 再查一次 | 集成测试：同 `clientId` 连发两次返回同一 `id`，积分不翻倍，`total=1` |
+| N-2 | CSV 导入 + 导出防护 | 新增 `core-import.js` 纯函数（BOM/CRLF/引号内逗号换行/`""` 转义、500 行上限、逐行错误报告、分类与收支必须匹配）；`csvCell` 对 `= + - @` 开头补 `'`，阻断公式注入 | `test-core-import.mjs` 覆盖 7 类脏数据；`test-core-export.mjs` 补 4 种注入载荷 |
+| N-3 | 首屏压缩 | ≤480px 隐藏品牌区副文案与四宫格摘要卡（资源 Tab 已是同位入口），压缩 header/分类间距/按钮高度；≤480px 且 ≤720px 再压一档 | CDP 实测 375×667：按钮 bottom 542、导航 top 567；430×932：625 / 832，均不遮挡 |
+| N-4 | a11y 基线 | 放开 `user-scalable`；`:focus-visible` 3px 焦点环、`.sr-only`、`prefers-reduced-motion`；Tab 加 `role=tablist/tab` + `aria-selected` + 方向键外的 Enter/Space；摘要卡/收支切换/分类/快捷项/主题项补 `role=button` 与键盘；四个弹窗补 `role=dialog aria-modal`；Toast 加 `aria-live` | 静态检查 + 键盘走查；`html-inline` 一致性测试保证内联副本与纯函数同源 |
+| N-5 | 对比度修正 | 五套主题重算 `--primary-deep`、`--on-primary`、`--text-light`、`--text-secondary`；所有主色底按钮文字改用 `--on-primary`，不再硬编码 `#fff` | 新增 `test-theme-contrast.mjs`：正文/次要文字 vs 背景、按钮文字 vs 主色与深主色，全部 ≥4.5:1 |
+| N-6 | 记录检索 | 最近记录标题下加搜索框（含清除）；分类/地点/金额/收支文案/资源名做大小写不敏感匹配，与月份筛选串联；空结果给「没有匹配「X」的记录」 | 浏览器走查；DOM 过滤逻辑与月份筛选共用同一渲染入口 |
+| N-7 | CI + `/health` | `HealthController` 返回 `status/version/time`，不暴露连接串与 profile；GitHub Actions 双 job：前端跑 9 个测试文件，后端跑 `mvn test` 后起 jar 轮询 `/health`，60 秒不就绪打印日志失败 | 本机 `/health` 返回 `{"status":"UP","version":"0.1.0",...}`；workflow 走 `temurin 17` + Maven 缓存 |
+| N-8 | 登录限流 | `LoginRateLimiter`：同一 IP 与同一用户名各 5 次失败 / 10 分钟窗口，锁 5 分钟；命中抛 `AUTH005`，HTTP 429；登录成功只清用户名计数，不清 IP | 集成测试：连错 5 次 401，第 6 次 429，正确密码同样被拒；测试前置 `reset()` 避免污染其他用例 |
+
+**踩到的坑（值得留档）**：幂等唯一索引把软删行也算进去了。用户删除后选择「保留本地并重新上传」时，客户端沿用旧 `clientId` POST，撞唯一键 → `DuplicateKeyException` → 回查只找 `deleted=0` 为空 → 500，服务端始终 0 条。修复是 `softDelete` 同时把 `client_id` 置 NULL（已删记录不再需要幂等键），并补了一条「删除后同 `clientId` 重建」的集成测试；恢复/重建路径本就换新 `clientId`，不会互相干扰。
+
+测试结果：前端 9 个测试文件全绿；后端 20 用例（14 集成 + 6 守卫）；`sync-smoke`、`browser-sync-check`、`account-switch-check`、`trash-check` 四组脚本全过，`trash-check` 现覆盖「远端清零 → 保险丝 → 重新上传补回 3 条」。
+
+至此 §10 验收清单中除「200% 缩放不破版」需人工目测外，其余条目均有自动化或 E2E 证据。
+
+---
+
 *评审者立场：既不当"什么都好"的捧场，也不拿商业产品的尺子量个人项目。上面每一条都给了证据或复现路径，能修的先修 P0，剩下的按路线图排。*
