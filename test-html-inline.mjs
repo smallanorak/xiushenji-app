@@ -135,25 +135,27 @@ assert.equal(tieInline.byType.money.topExpenseCategoryByCount, '交通');
 assert.equal(tieInline.byType.money.topExpenseCategoryByAmount, '餐饮');
 assert.deepEqual(JSON.parse(JSON.stringify(tieInline)), JSON.parse(JSON.stringify(tieModule)), '平票口径两份实现不一致');
 
-// 8. 快捷区渲染：情感支出出 4 个标签，切到金钱整块隐藏
+// 8. 分类卡渲染：快捷胶囊已收进分类卡，默认数量用 title 提示，不再单独出快捷区
 inline.state.currentTab = 'emotion';
 inline.state.recordType = 'expense';
+inline.state.selectedCategory = 0;
 inline.updateCategoryGrid();
-const quickBox = getEl('quickTags');
-assert.ok(quickBox.innerHTML.includes('焦虑'), '情感支出应渲染「焦虑」标签');
-assert.ok(quickBox.innerHTML.includes('一键记下 · 消耗'), '应显示消耗分组标题');
-assert.equal(quickBox.style.display, 'block');
+const categoryGrid = getEl('categoryGrid');
+assert.ok(categoryGrid.innerHTML.includes('焦虑'), '情感支出应渲染「焦虑」分类');
+assert.ok(categoryGrid.innerHTML.includes('默认 1'), '情感分类应带出默认数量');
+assert.equal((categoryGrid.innerHTML.match(/class="category-item/g) || []).length, 4, '情感支出应有 4 个分类');
+assert.ok(categoryGrid.innerHTML.includes('selected'), '默认选中第一个分类');
 
 inline.state.currentTab = 'money';
 inline.updateCategoryGrid();
-assert.equal(quickBox.style.display, 'none', '金钱无快捷标签时应整块隐藏');
-assert.equal(quickBox.innerHTML, '', '隐藏时应清空内容，不留空壳');
+assert.ok(categoryGrid.innerHTML.includes('餐饮'), '金钱支出应渲染「餐饮」分类');
+assert.ok(!categoryGrid.innerHTML.includes('焦虑'), '切到金钱后不应残留情感分类');
 
 inline.state.currentTab = 'energy';
 inline.state.recordType = 'income';
 inline.updateCategoryGrid();
-assert.ok(quickBox.innerHTML.includes('充沛'), '精力收入应渲染「充沛」标签');
-assert.ok(quickBox.innerHTML.includes('80点'), '标签应带出预设数量与单位');
+assert.ok(categoryGrid.innerHTML.includes('充沛'), '精力收入应渲染「充沛」分类');
+assert.ok(categoryGrid.innerHTML.includes('默认 80'), '精力收入应带出预设点数');
 
 // 9. 云同步：页面内实现必须与 core-sync.js 完全同口径
 const sample = {
