@@ -30,8 +30,9 @@
    ```bash
    cd xiushenji-server
    mvn -B -q -DskipTests package
-   java -jar target/xiushenji-server-0.1.0.jar --server.port=18080
+   java -jar target/xiushenji-server-0.1.0.jar --spring.profiles.active=dev --server.port=18080
    ```
+   本地 dev 档才会启用 H2 内存库与 H2 控制台；不带 `--spring.profiles.active=dev` 时会按生产安全默认启动，需要 MySQL 与环境变量。
 
 2. 打开页面 →「我的」→ 云同步，填服务器地址、账号、密码，注册或登录，点「立即同步」。
 3. 换设备时登录同一账号即可拉回记录；未登录时记录只在本机。
@@ -45,7 +46,7 @@
 
 | 环境变量 | 说明 |
 | --- | --- |
-| `XIUSHENJI_JWT_SECRET` | 令牌签名密钥，至少 32 字符；不设置就用仓库默认值（生产会被守卫拦下） |
+| `XIUSHENJI_JWT_SECRET` | 令牌签名密钥，至少 32 字符；不设置会启动失败，不再有仓库默认值可用 |
 | `XIUSHENJI_CORS_ORIGINS` | 允许的前端来源，逗号分隔；生产不允许 `*` |
 | `SPRING_PROFILES_ACTIVE=mysql` | 使用 MySQL 档（`DB_URL` / `DB_USER` / `DB_PASSWORD` 走环境变量，Flyway 建表） |
 
@@ -61,9 +62,14 @@ java -jar target/xiushenji-server-0.1.0.jar
 > H2 控制台只在 `dev` 档开启；生产档请确认 `spring.h2.console.enabled=false`。
 
 ### 健康检查、限流与版本号
-- `GET /health` 返回 `{"status":"UP","version":"0.1.0","time":"..."}`，只用于探活与版本核对，不暴露数据库连接串或运行 profile；版本号可用 `XIUSHENJI_VERSION` 覆盖。CI 起 jar 后就是轮询这个接口。
-- 登录失败限流：同一 IP 与同一用户名各 5 次失败 / 10 分钟，触发后锁 5 分钟并返回 HTTP 429（`AUTH005`）。放在反向代理后时，需确保服务能拿到真实客户端 IP（如 `X-Forwarded-For` 透传），否则所有用户会共享代理 IP 的计数。
-- 数据库结构由 Flyway 管理；新增的 `V2__idempotency.sql` 会给 `record` 补 `client_id` 与唯一索引，老库升级前建议先备份。
+- `GET /health`（别名 `/live`）只探进程，返回 `{"status":"UP","version":"0.1.0","time":"..."}`；`GET /ready` 会执行 `SELECT 1`，数据库不通时返回 503。负载均衡用 `/ready`，容器存活探针用 `/live`。版本号可用 `XIUSHENJI_VERSION` 覆盖。
+- 登录失败限流：同一「IP + 用户名」5 次失败 / 10 分钟锁 5 分钟，IP 维度另有 50 次/10 分钟宽松上限；注册按 IP 3 次/分钟、20 次/小时。触发后返回 HTTP 429（`AUTH005`）。放在反向代理后时，需由代理透传 `X-Forwarded-For`，且只信任自有代理；服务已开 `server.forward-headers-strategy=framework`，公网直连时不要伪造该头。
+- 数据库结构由 Flyway 管理；`V1__init.sql` 建表、`V2__idempotency.sql` 给 `record` 补 `client_id` 与唯一索引、`V3__datetime.sql` 把时间列改为 `DATETIME(3)`，老库升级前先备份。
+
+### 服务端备份（MySQL）
+- 每日执行 `DB_PASSWORD=... ./scripts/backup-mysql.sh /var/backups/xiushenji`，脚本用 `mysqldump --single-transaction`，保留 7 天。
+- 至少做一次恢复演练：`gunzip -c <file>.sql.gz | mysql -h <host> -u <user> -p <db>`，核对记录数与最新一条时间。
+- `docker-compose.yml` 提供 app + MySQL 8 的最小本地编排；启动前必须设置 `MYSQL_ROOT_PASSWORD` 与 `XIUSHENJI_JWT_SECRET`，例如 `MYSQL_ROOT_PASSWORD='...' XIUSHENJI_JWT_SECRET='...' docker compose up -d`。未设置时 compose 或启动守卫会直接拒绝，不会用示例密钥起服务。生产请限制端口、在反向代理后上 HTTPS。
 
 ## 六、数据归属与备份
 - 记录存在本机浏览器 IndexedDB，清除浏览器数据会丢失；导出 CSV 是目前唯一的离线备份方式，「我的 → 数据导出 → 从 CSV 导入记录」可把备份导回（单次上限 500 行，分类必须属于对应资源与收支）。
@@ -78,5 +84,6 @@ java -jar target/xiushenji-server-0.1.0.jar
 - [ ] 报告弹窗可切换自省卡片并截图
 - [ ] 链接为 https（部分浏览器能力要求）
 - [ ] 服务端以非 dev 档启动时已设置 `XIUSHENJI_JWT_SECRET` 与 `XIUSHENJI_CORS_ORIGINS`
-- [ ] `curl http://<host>:18080/health` 返回 `status=UP`
+- [ ] `curl http://<host>:18080/health` 返回 `status=UP`，`/ready` 返回 200
+- [ ] 停一次 MySQL，确认 `/ready` 变 503、`/live` 仍 200
 - [ ] 导出 CSV 再导入，记录数与内容一致

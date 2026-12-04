@@ -1725,6 +1725,11 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   .amount-input-row { margin-top: 6px; }
 }
 
+@media (max-width: 640px) {
+  /* iOS Safari 聚焦小于 16px 的输入框会自动放大页面；移动端统一 16px，禁用缩放不解决问题 */
+  input, select, textarea { font-size: 16px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1783,7 +1788,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   </header>
 
   <!-- Resource Tabs -->
-  <div class="resource-tabs" id="resourceTabs" role="tablist" aria-label="资源类型">
+  <div class="resource-tabs" id="resourceTabs" role="tablist" aria-label="资源类型" onkeydown="handleTabKey(event)">
     <div class="resource-tab money active" role="tab" tabindex="0" aria-selected="true" onclick="switchTab('money')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('money')}">💰 金钱</div>
     <div class="resource-tab time" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('time')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('time')}">⏰ 时间</div>
     <div class="resource-tab emotion" role="tab" tabindex="-1" aria-selected="false" onclick="switchTab('emotion')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('emotion')}">💜 情感</div>
@@ -2130,6 +2135,7 @@ const RESOURCE_META = {
   emotion:{ name:'情感', icon:'💜', unit:'次',   color:'#9B59B6', symbol:'♥' },
   energy: { name:'精力', icon:'⚡', unit:'点',   color:'#27AE60', symbol:'⚡' }
 };
+const RESOURCE_KEYS = Object.keys(RESOURCE_META);
 
 const CATEGORIES = {
   money: {
@@ -2402,11 +2408,36 @@ async function dbPutAllRecords(records) {
   }
 }
 
-// 成就解锁状态与总积分持久化（只增不退，刷新不丢等级）
+// 本机数据作用域：登录后按「服务器|账号」隔离；退出后仍停留在最后账号，
+// 未登录且从未登录过则是 guest。记录、成就积分、额度都按这个作用域读写。
+function dataScopeOwner() {
+  return syncCurrentOwner() || syncState.lastOwner || 'guest';
+}
+
+// 写入归属：登录中写当前账号；退出后写最后账号；纯游客不写 owner
+function currentWriteOwner() {
+  return syncCurrentOwner() || syncState.lastOwner || '';
+}
+
+function scopedStorageKey(base) {
+  return base + '::' + dataScopeOwner();
+}
+
+function readScopedJSON(base) {
+  try {
+    const raw = localStorage.getItem(scopedStorageKey(base));
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    console.warn('读取 ' + base + ' 失败：', err);
+    return null;
+  }
+}
+
+// 成就解锁状态与总积分持久化（只增不退，刷新不丢等级）；按账号分别存档
 function saveProgress() {
   try {
     const unlocked = state.achievements.filter(a => a.unlocked).map(a => a.id);
-    localStorage.setItem('xiushenji_progress', JSON.stringify({
+    localStorage.setItem(scopedStorageKey('xiushenji_progress'), JSON.stringify({
       totalPoints: state.totalPoints,
       unlocked: unlocked
     }));
@@ -2414,10 +2445,12 @@ function saveProgress() {
 }
 
 function loadProgress() {
+  // 切账号先归零，避免把上一个账号的积分/成就带过来
+  state.totalPoints = 0;
+  state.achievements.forEach(a => { a.unlocked = false; a.current = 0; });
+  const data = readScopedJSON('xiushenji_progress');
+  if (!data) return;
   try {
-    const raw = localStorage.getItem('xiushenji_progress');
-    if (!raw) return;
-    const data = JSON.parse(raw);
     // 兼容 v0 直接存 id 数组的老格式
     if (Array.isArray(data)) {
       data.forEach(id => {
@@ -2434,6 +2467,35 @@ function loadProgress() {
       if (a) a.unlocked = true;
     });
   } catch (err) { console.warn('loadProgress 失败：', err); }
+}
+
+// 把旧版全局 key 迁到 guest 作用域；只搬一次，之后各账号互不影响
+function migrateSettingsToGuest() {
+  ['xiushenji_progress', 'xiushenji_budgets'].forEach(base => {
+    try {
+      const legacy = localStorage.getItem(base);
+      if (legacy == null) return;
+      const guestKey = base + '::guest';
+      if (localStorage.getItem(guestKey) == null) localStorage.setItem(guestKey, legacy);
+      localStorage.removeItem(base);
+    } catch (err) { console.warn('迁移 ' + base + ' 失败：', err); }
+  });
+}
+
+// 登录成功时，把游客态/未归属的设置认领给当前账号；已被别的账号认领过则不动
+function adoptGuestSettings(owner) {
+  if (!owner) return;
+  ['xiushenji_progress', 'xiushenji_budgets'].forEach(base => {
+    try {
+      const guestKey = base + '::guest';
+      const targetKey = base + '::' + owner;
+      const guest = localStorage.getItem(guestKey);
+      if (guest != null && localStorage.getItem(targetKey) == null) {
+        localStorage.setItem(targetKey, guest);
+      }
+      localStorage.removeItem(guestKey);
+    } catch (err) { console.warn('认领 ' + base + ' 失败：', err); }
+  });
 }
 
 // localStorage 模式迁移：按版本号逐级升，异常只记日志不影响启动
@@ -2685,7 +2747,8 @@ function updateRecordList() {
   populateMonthFilter();
   const real = realRecords();
   let records = state.records
-    .filter(r => r.resourceType === state.currentTab && !r.deletedAt && (!r.demo || real.length === 0));
+    .filter(r => r.resourceType === state.currentTab && !r.deletedAt
+      && recordInScope(r) && (!r.demo || real.length === 0));
   if (state.monthFilter) {
     records = records.filter(r => monthKeyOf(r.time) === state.monthFilter);
   }
@@ -2834,7 +2897,8 @@ function quickRecord(index) {
     location: '',
     time: new Date(),
     clientId: newClientId(),
-    userAdded: true
+    userAdded: true,
+    owner: currentWriteOwner() || undefined
   };
   state.records.unshift(record);
   recomputeAndRender();
@@ -3084,6 +3148,23 @@ function switchTab(tab) {
   updateAmountUnit();
 }
 
+// WAI-ARIA Tabs 键盘模式：左右方向键循环、Home/End 到首尾，焦点与选中同步
+function handleTabKey(event) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const order = ['money', 'time', 'emotion', 'energy'];
+  const tabs = Array.from(document.querySelectorAll('.resource-tab'));
+  let index = order.indexOf(state.currentTab);
+  if (event.key === 'ArrowLeft') index = (index - 1 + order.length) % order.length;
+  if (event.key === 'ArrowRight') index = (index + 1) % order.length;
+  if (event.key === 'Home') index = 0;
+  if (event.key === 'End') index = order.length - 1;
+  const next = order[index];
+  const el = tabs[index];
+  if (el && el.focus) el.focus();
+  switchTab(next);
+}
+
 function switchPage(page) {
   state.currentPage = page;
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
@@ -3153,7 +3234,8 @@ function submitRecord() {
     location: location,
     time: recordTime,
     clientId: newClientId(),
-    userAdded: true
+    userAdded: true,
+    owner: currentWriteOwner() || undefined
   };
 
   state.records.unshift(record);
@@ -3182,6 +3264,80 @@ function animateNewRecord() {
 let editingRecordId = null;
 let deletingRecordId = null;
 
+// 弹窗焦点管理：打开时记住触发元素，聚焦第一个可交互项；Tab 在弹窗内循环；
+// Escape 关闭；关闭后焦点归还。背景 #app 设为 inert，避免 Tab 走到背后页面。
+const MODAL_FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let modalReturnFocus = null;
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  modalReturnFocus = document.activeElement;
+  el.classList.add('show');
+  // 只让弹窗之外的直接子节点 inert；弹窗本身也在 #app 内，不能整体 inert
+  document.querySelectorAll('#app > *').forEach(node => {
+    if (node !== el) {
+      node.inert = true;
+      node.setAttribute('aria-hidden', 'true');
+    }
+  });
+  setTimeout(() => {
+    const first = el.querySelector(MODAL_FOCUSABLE);
+    if (first && first.focus) first.focus();
+  }, 30);
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('show');
+  document.querySelectorAll('#app > *').forEach(node => {
+    node.inert = false;
+    node.removeAttribute('aria-hidden');
+  });
+  if (modalReturnFocus && modalReturnFocus.focus) {
+    try { modalReturnFocus.focus(); } catch (err) { /* 元素已卸载，忽略 */ }
+  }
+  modalReturnFocus = null;
+}
+
+document.addEventListener('keydown', event => {
+  const open = Array.from(document.querySelectorAll('.modal-overlay.show')).pop();
+  if (!open) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    const closers = {
+      editModal: closeEditModal,
+      confirmModal: closeConfirmModal,
+      reportModal: closeReportModal,
+      themeModal: closeThemeModal
+    };
+    if (closers[open.id]) closers[open.id]();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const items = Array.from(open.querySelectorAll(MODAL_FOCUSABLE));
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+// 只允许操作当前作用域内的记录；别的账号的数据即使还躺在 IndexedDB 里也不可见、不可改
+function canModifyRecord(rec) {
+  if (!rec || rec.demo) return false;
+  if (!recordInScope(rec)) {
+    showToast('这条记录属于其他账号，已隔离');
+    return false;
+  }
+  return true;
+}
+
 function toLocalInputValue(d) {
   const offset = d.getTimezoneOffset();
   const local = new Date(d.getTime() - offset * 60000);
@@ -3192,6 +3348,7 @@ function toLocalInputValue(d) {
 function openEditModal(id) {
   const rec = state.records.find(r => r.id === id);
   if (!rec) { showToast('记录不存在'); return; }
+  if (!canModifyRecord(rec)) return;
   editingRecordId = id;
 
   document.getElementById('editRecordType').value = rec.type;
@@ -3201,7 +3358,7 @@ function openEditModal(id) {
   document.getElementById('editTime').value = toLocalInputValue(new Date(rec.time));
   document.getElementById('editLocation').value = rec.location || '';
 
-  document.getElementById('editModal').classList.add('show');
+  openModal('editModal');
 }
 
 // 按资源类型 + 类型渲染分类下拉，选中当前分类
@@ -3223,13 +3380,14 @@ function onEditTypeChange() {
 
 function closeEditModal() {
   editingRecordId = null;
-  document.getElementById('editModal').classList.remove('show');
+  closeModal('editModal');
 }
 
 // 保存编辑
 function saveEditRecord() {
   const rec = state.records.find(r => r.id === editingRecordId);
   if (!rec) { closeEditModal(); return; }
+  if (!canModifyRecord(rec)) { closeEditModal(); return; }
 
   const amount = parseAmount(document.getElementById('editAmount').value);
   if (amount == null) { showToast('请输入有效的数量'); return; }
@@ -3268,13 +3426,14 @@ function saveEditRecord() {
 function askDeleteRecord(id) {
   const rec = state.records.find(r => r.id === id);
   if (!rec) { showToast('记录不存在'); return; }
+  if (!canModifyRecord(rec)) return;
   deletingRecordId = id;
-  document.getElementById('confirmModal').classList.add('show');
+  openModal('confirmModal');
 }
 
 function closeConfirmModal() {
   deletingRecordId = null;
-  document.getElementById('confirmModal').classList.remove('show');
+  closeModal('confirmModal');
 }
 
 // 确认删除：软删除（deletedAt），7 天内可在「我的 → 回收站」恢复；
@@ -3283,6 +3442,7 @@ function confirmDeleteRecord() {
   const id = deletingRecordId;
   const rec = state.records.find(r => r.id === id);
   if (rec) {
+    if (!canModifyRecord(rec)) { closeConfirmModal(); return; }
     rec.deletedAt = new Date().toISOString();
     if (rec.remoteId) rec.dirty = false;
     recomputeAndRender();
@@ -3299,15 +3459,16 @@ function confirmDeleteRecord() {
 const TRASH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function trashRecords() {
-  return state.records.filter(r => !r.demo && r.deletedAt);
+  return state.records.filter(r => !r.demo && r.deletedAt && recordInScope(r));
 }
 
 function restoreRecord(id) {
   const rec = state.records.find(r => r.id === id);
   if (!rec || !rec.deletedAt) { showToast('记录已不在回收站'); return; }
+  if (!canModifyRecord(rec)) return;
   delete rec.deletedAt;
   // 恢复后需要重新推给服务端（远端那条已删或将被删）
-  if (rec.owner === syncCurrentOwner()) rec.dirty = true;
+  if (rec.owner === dataScopeOwner()) rec.dirty = true;
   if (rec.remoteId) {
     // 远端软删行仍占着旧 clientId 的唯一键，恢复要当新记录上传
     delete rec.remoteId;
@@ -3324,7 +3485,7 @@ function restoreRecord(id) {
 // 清空超过 7 天的回收站记录；启动时与每次进「我的」时调用
 async function purgeTrash(force) {
   const now = Date.now();
-  const expired = state.records.filter(r => !r.demo && r.deletedAt
+  const expired = state.records.filter(r => !r.demo && r.deletedAt && recordInScope(r)
     && (force || now - new Date(r.deletedAt).getTime() > TRASH_TTL_MS));
   if (!expired.length) return 0;
   const ids = new Set(expired.map(r => r.id));
@@ -3476,22 +3637,110 @@ function loadPushSettings() {
 }
 
 // ============ 生成报告 ============
+// 报告口径（与 core-report.js 同实现）：四资源单位不同，禁止跨资源相加/比大小；
+// “最常”看笔数，“消耗最多”看同资源内金额。
+function buildReportSummary(records) {
+  const byType = {};
+  RESOURCE_KEYS.forEach(type => {
+    byType[type] = {
+      type, name: RESOURCE_META[type].name, unit: RESOURCE_META[type].unit,
+      count: 0, expenseCount: 0, incomeCount: 0, expenseAmount: 0, incomeAmount: 0,
+      topExpenseCategoryByCount: '', topExpenseCategoryByAmount: ''
+    };
+  });
+  const cats = {};
+  RESOURCE_KEYS.forEach(type => { cats[type] = { expense: {}, income: {} }; });
+  const days = new Set();
+
+  (records || []).forEach(r => {
+    const b = byType[r.resourceType];
+    if (!b || (r.type !== 'expense' && r.type !== 'income')) return;
+    const amount = Number(r.amount);
+    const n = isFinite(amount) ? amount : 0;
+    b.count++;
+    if (r.type === 'expense') {
+      b.expenseCount++;
+      b.expenseAmount = Math.round((b.expenseAmount + n) * 100) / 100;
+      const cat = cats[r.resourceType].expense;
+      const name = String(r.category || '');
+      cat[name] = cat[name] || { category: name, count: 0, amount: 0 };
+      cat[name].count++;
+      cat[name].amount = Math.round((cat[name].amount + n) * 100) / 100;
+    } else {
+      b.incomeCount++;
+      b.incomeAmount = Math.round((b.incomeAmount + n) * 100) / 100;
+    }
+    const t = new Date(r.time);
+    if (!isNaN(t.getTime())) {
+      days.add(t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate());
+    }
+  });
+
+  RESOURCE_KEYS.forEach(type => {
+    const map = cats[type].expense;
+    const byCount = Object.values(map).sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))[0];
+    const byAmount = Object.values(map).sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category))[0];
+    byType[type].topExpenseCategoryByCount = byCount ? byCount.category : '';
+    byType[type].topExpenseCategoryByAmount = byAmount ? byAmount.category : '';
+  });
+
+  let mostRecorded = null;
+  RESOURCE_KEYS.forEach(type => {
+    const b = byType[type];
+    if (!b.count) return;
+    if (!mostRecorded || b.count > mostRecorded.count) mostRecorded = b;
+  });
+
+  return { totalRecords: (records || []).length, totalDays: days.size, byType, mostRecorded, money: byType.money };
+}
+
+// 服务端报告：同一份 sections 直接渲染，标注在线口径；失败时回退本地规则版
+function renderServerReport(report) {
+  const sections = (report.sections || []).map(s =>
+    `<p><strong>${escapeHtml(s.heading || '')}</strong><br>${escapeHtml(s.text || '')}</p>`
+  ).join('');
+  const quote = report.quote ? `<blockquote class="quote">${escapeHtml(report.quote.text || '')}<br><small>—— ${escapeHtml(report.quote.author || '')} ${escapeHtml(report.quote.source || '')}</small></blockquote>` : '';
+  const now = new Date();
+  document.getElementById('reportContent').innerHTML = `
+    <p>修身者，见字如面。</p>
+    ${sections}
+    ${quote}
+    <p>${escapeHtml(report.encouragement || '')}</p>
+    <p style="text-align:right;color:var(--text-light);margin-top:16px">修身记 · ${now.getFullYear()}年${(now.getMonth()+1)}月${now.getDate()}日 · 在线口径（服务端重算）</p>
+  `;
+  document.getElementById('reportCard').style.display = 'none';
+  openModal('reportModal');
+}
+
 function generateReport() {
+  return generateReportAsync();
+}
+
+async function generateReportAsync() {
   const records = realRecords();
   if (records.length === 0) {
     showToast('暂无记录，请先记账');
     return;
   }
 
+  // 联网时以服务端口径为准；断网/未登录回退本地规则版，并在页脚标注
+  if (syncState.token) {
+    try {
+      const serverReport = await apiRequest('/api/v1/report/generate', { method: 'POST' });
+      if (serverReport && Array.isArray(serverReport.sections)) {
+        renderServerReport(serverReport);
+        return;
+      }
+    } catch (err) {
+      console.warn('服务端报告不可用，回退本地口径：', err);
+    }
+  }
+
   const now = new Date();
-  const totalRecords = records.length;
-  const expenseTotal = records.filter(r => r.type === 'expense').reduce((s, r) => qAdd(s, r.amount), 0);
-  const incomeTotal = records.filter(r => r.type === 'income').reduce((s, r) => qAdd(s, r.amount), 0);
+  const summary = buildReportSummary(records);
+  const totalRecords = summary.totalRecords;
   const continuousDays = getContinuousDays();
-  const totalDays = new Set(records.map(r => {
-    const d = new Date(r.time);
-    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-  })).size;
+  const totalDays = summary.totalDays;
   const unlockedCount = state.achievements.filter(a => a.unlocked).length;
   const level = Math.min(8, Math.floor(state.totalPoints / 100) + 1);
   const titles = ['','修身初学','修身入门','修身进阶','修身有成','修身达人','修身大师','修身宗师','修身圣人'];
@@ -3521,24 +3770,43 @@ function generateReport() {
   const selectedQuote = quotes[Math.floor(Math.random() * quotes.length)];
   const selectedEncourage = encouragements[Math.floor(Math.random() * encouragements.length)];
 
-  // 分析支出类型
-  const expenseByType = {};
-  records.filter(r => r.type === 'expense').forEach(r => {
-    if (!expenseByType[r.resourceType]) expenseByType[r.resourceType] = 0;
-    expenseByType[r.resourceType] += r.amount;
-  });
-  const topType = Object.entries(expenseByType).sort((a,b) => b[1]-a[1])[0];
-  const topTypeName = topType ? RESOURCE_META[topType[0]].name : '';
+  // 每个资源单独成句，只在本单位内比较；不再把元、小时、次、点相加
+  const resourceLines = RESOURCE_KEYS
+    .filter(type => summary.byType[type].count > 0)
+    .map(type => {
+      const b = summary.byType[type];
+      const parts = [];
+      if (b.expenseCount) {
+        let line = '支出 ' + b.expenseCount + ' 笔，合计 ' + b.expenseAmount.toFixed(1) + ' ' + b.unit;
+        if (b.topExpenseCategoryByCount) {
+          line += '，最常的是「' + escapeHtml(b.topExpenseCategoryByCount) + '」';
+        }
+        if (b.topExpenseCategoryByAmount && b.topExpenseCategoryByAmount !== b.topExpenseCategoryByCount) {
+          line += '，累计最多的是「' + escapeHtml(b.topExpenseCategoryByAmount) + '」';
+        }
+        parts.push(line);
+      }
+      if (b.incomeCount) {
+        parts.push('积蓄 ' + b.incomeCount + ' 笔，合计 ' + b.incomeAmount.toFixed(1) + ' ' + b.unit);
+      }
+      return `<p>${escapeHtml(b.name)}：${parts.join('；')}。</p>`;
+    }).join('');
+  const most = summary.mostRecorded;
+  const money = summary.money;
+  const moneyLine = money.count
+    ? `<p>金钱收支相照：收入 ${money.incomeAmount.toFixed(1)} 元，支出 ${money.expenseAmount.toFixed(1)} 元，净额 ${(money.incomeAmount - money.expenseAmount >= 0 ? '+' : '')}${(money.incomeAmount - money.expenseAmount).toFixed(1)} 元。</p>`
+    : '';
 
   const reportHTML = `
     <p>修身者，见字如面。</p>
     <p>自修习以来，你已累计记录 <span class="highlight">${totalRecords}</span> 笔修行数据，覆盖 <span class="highlight">${totalDays}</span> 个日夜。连续坚持 <span class="highlight">${continuousDays}</span> 天，此等恒心，实属难得。</p>
-    ${topType ? `<p>你最为关注的领域是<span class="highlight">${topTypeName}</span>，共记录支出 <span class="highlight">${topType[1].toFixed(1)}</span> ${RESOURCE_META[topType[0]].unit}。` : ''}
-    ${expenseByType['time'] ? `<p>寸金难买寸光阴，你在时间上的每一笔记录，都是对生命价值的珍视。</p>` : ''}
+    ${most ? `<p>你记录最多的是<span class="highlight">${escapeHtml(most.name)}</span>，共 <span class="highlight">${most.count}</span> 笔；这里按笔数统计，不跨资源比较金额。</p>` : ''}
+    ${resourceLines}
+    ${moneyLine}
     <p>至今已解锁 <span class="highlight">${unlockedCount}</span> 枚成就徽章，修身等级为<span class="highlight">${titles[level] || '修身圣人'}</span>。${selectedEncourage}</p>
     <blockquote class="quote">${selectedQuote.text}<br><small>—— ${selectedQuote.author} ${selectedQuote.source}</small></blockquote>
     <p>愿你在修身的道路上，日日精进，时时自省，终成所愿。</p>
-    <p style="text-align:right;color:var(--text-light);margin-top:16px">修身记 · ${now.getFullYear()}年${(now.getMonth()+1)}月${now.getDate()}日</p>
+    <p style="text-align:right;color:var(--text-light);margin-top:16px">修身记 · ${now.getFullYear()}年${(now.getMonth()+1)}月${now.getDate()}日 · 离线口径（本地记录）</p>
   `;
 
   document.getElementById('reportContent').innerHTML = reportHTML;
@@ -3559,7 +3827,7 @@ function generateReport() {
     </div>
   `;
 
-  document.getElementById('reportModal').classList.add('show');
+  openModal('reportModal');
 }
 
 // 切换自省卡片显示（截图自留用）
@@ -3572,7 +3840,7 @@ function toggleReportCard() {
 }
 
 function closeReportModal() {
-  document.getElementById('reportModal').classList.remove('show');
+  closeModal('reportModal');
 }
 
 // 导出记录为 CSV（带 BOM，Excel 直接打开中文不乱码）；scope='all' 全部，'month' 仅本月
@@ -3676,6 +3944,7 @@ function buildImportRecords(text) {
   }
   index['单位'] = header.indexOf('单位');
   index['地点'] = header.indexOf('地点');
+  index['clientId'] = header.indexOf('clientId');
 
   const resourceByName = {};
   Object.keys(RESOURCE_META).forEach(k => { resourceByName[RESOURCE_META[k].name] = k; });
@@ -3701,6 +3970,19 @@ function buildImportRecords(text) {
     }
     const amount = Number(pick('数量'));
     if (!isFinite(amount) || amount <= 0) { result.errors.push({ line, message: '数量必须是大于 0 的数字' }); return; }
+    if (amount >= 1e10) { result.errors.push({ line, message: '数量超出上限（最多 10 位整数）' }); return; }
+
+    const location = pick('地点');
+    if (location.length > 64) { result.errors.push({ line, message: '地点最多 64 字' }); return; }
+
+    // 单位只校验、不采用：服务端会按资源快照覆盖，导入时就统一，避免“导入后单位变了”
+    const expectedUnit = RESOURCE_META[resourceType].unit;
+    const csvUnit = pick('单位');
+    if (csvUnit && csvUnit !== expectedUnit) {
+      result.errors.push({ line, message: '单位应为「' + expectedUnit + '」，不能填「' + csvUnit + '」' });
+      return;
+    }
+
     result.records.push({
       resourceType: resourceType,
       type: type,
@@ -3708,9 +3990,10 @@ function buildImportRecords(text) {
       icon: category.icon,
       color: category.color,
       amount: Math.round(amount * 100) / 100,
-      unit: pick('单位') || RESOURCE_META[resourceType].unit,
-      location: pick('地点'),
+      unit: expectedUnit,
+      location: location,
       time: time,
+      clientId: pick('clientId') || undefined,
       userAdded: true
     });
   });
@@ -3743,15 +4026,17 @@ async function importRecordsCSV(input) {
   }
 
   const parsed = buildImportRecords(text);
-  const existing = new Set(realRecords().map(syncFingerprint));
+  // 只按 clientId 去重：内容相同但确实是两笔的合法记录必须保留；
+  // 老 CSV 没有 clientId 时全部导入，重复导入由用户自己决定是否先删。
+  const existingClientIds = new Set(realRecords().map(r => r.clientId).filter(Boolean));
   const fresh = [];
   let duplicated = 0;
   for (const rec of parsed.records) {
-    const fp = syncFingerprint(rec);
-    if (existing.has(fp)) { duplicated++; continue; }
-    existing.add(fp);
+    if (rec.clientId && existingClientIds.has(rec.clientId)) { duplicated++; continue; }
+    if (rec.clientId) existingClientIds.add(rec.clientId);
     rec.id = state.nextId++;
-    rec.clientId = newClientId();
+    rec.clientId = rec.clientId || newClientId();
+    rec.owner = currentWriteOwner() || undefined;
     fresh.push(rec);
   }
 
@@ -3819,10 +4104,19 @@ function parseAmount(raw) {
   return n;
 }
 
-// 真实记账记录：排除内置示例数据（demo 标记）和回收站里的记录；
-// 统计/净额/成就/连续天数/报告/导出一律只认真实记录
+// 当前账号能否看到这条记录：demo 共享；无归属记录在登录中视作待认领；
+// 有归属的必须与当前作用域一致，避免退出 A、登录 B 后仍看到 A 的数据。
+function recordInScope(record) {
+  if (!record) return false;
+  if (record.demo) return true;
+  if (!record.owner) return !!syncState.token || dataScopeOwner() === 'guest';
+  return record.owner === dataScopeOwner();
+}
+
+// 真实记账记录：排除内置示例数据（demo 标记）、回收站和别的账号；
+// 统计/净额/成就/连续天数/报告/导出一律只认当前账号的真实记录
 function realRecords() {
-  return state.records.filter(r => !r.demo && !r.deletedAt);
+  return state.records.filter(r => !r.demo && !r.deletedAt && recordInScope(r));
 }
 
 // 清空全部内置示例数据（保留用户真实记录）
@@ -3906,6 +4200,15 @@ function updateBudgetPeriod(resourceType, period) {
   updateBudgetEditList();
 }
 
+// 只写存档，不读 DOM、不弹提示；供保存额度与服务端对账共用
+function persistBudgets() {
+  try {
+    localStorage.setItem(scopedStorageKey('xiushenji_budgets'), JSON.stringify(state.budgets.map(b => ({
+      resourceType: b.resourceType, limit: b.limit, enabled: b.enabled, period: b.period
+    }))));
+  } catch (err) { console.warn('保存额度失败：', err); }
+}
+
 function saveBudgets() {
   let changed = false;
   state.budgets.forEach(b => {
@@ -3924,10 +4227,24 @@ function saveBudgets() {
   updateBudgetUsed();
   updateBudgetList();
   updateBudgetEditList();
-  localStorage.setItem('xiushenji_budgets', JSON.stringify(state.budgets.map(b => ({
-    resourceType:b.resourceType, limit:b.limit, enabled:b.enabled, period:b.period
-  }))));
+  persistBudgets();
   showToast(changed ? '✅ 额度设置已保存' : '额度设置未变更');
+}
+
+// 按当前账号读取额度；没有存档就用默认值，避免继承别的账号的设置
+function loadBudgets() {
+  state.budgets = BUDGETS.map(b => ({ ...b }));
+  const parsed = readScopedJSON('xiushenji_budgets');
+  if (!Array.isArray(parsed)) return;
+  parsed.forEach(pb => {
+    const b = state.budgets.find(x => x.resourceType === pb.resourceType);
+    if (!b) return;
+    // 只接受有效限额，缺失/非法时保留默认值，避免被 undefined 覆盖
+    const limit = Number(pb.limit);
+    if (isFinite(limit) && limit > 0) b.limit = Math.round(limit * 100) / 100;
+    if (pb.enabled !== undefined) b.enabled = !!pb.enabled;
+    if (pb.period === 'week' || pb.period === 'month') b.period = pb.period;
+  });
 }
 
 function setDefaultRecordTime() {
@@ -3958,7 +4275,7 @@ function toggleDarkMode() {
 }
 
 function openThemeModal() {
-  document.getElementById('themeModal').classList.add('show');
+  openModal('themeModal');
   document.querySelectorAll('.theme-option').forEach((el, i) => {
     const themes = ['default','warm','bamboo','dark'];
     el.classList.toggle('selected', themes[i] === state.theme);
@@ -3966,7 +4283,7 @@ function openThemeModal() {
 }
 
 function closeThemeModal() {
-  document.getElementById('themeModal').classList.remove('show');
+  closeModal('themeModal');
 }
 
 // ============ Toast ============
@@ -4011,6 +4328,7 @@ let syncRunning = false;
 function defaultSyncState() {
   return {
     serverUrl: 'http://localhost:8080', token: '', nickname: '', username: '',
+    lastOwner: '',       // 退出后仍停留在最后账号的作用域，避免本机数据“消失”
     pendingDeletes: [], lastSyncAt: 0,
     pendingOwner: '',      // 待重试删除所属的账号，防止把 A 的删除请求发到 B
     lastRemoteTotal: 0,   // 上次完整拉取时的远端总量，用于识别总量骤降
@@ -4030,6 +4348,7 @@ function loadSyncState() {
       token: typeof parsed.token === 'string' ? parsed.token : '',
       nickname: parsed.nickname || '',
       username: parsed.username || '',
+      lastOwner: typeof parsed.lastOwner === 'string' ? parsed.lastOwner : '',
       // 远端删除失败时排队，下次同步重试；只接受有限数字
       pendingDeletes: Array.isArray(parsed.pendingDeletes) ? parsed.pendingDeletes.map(Number).filter(Number.isFinite) : [],
       lastSyncAt: Number(parsed.lastSyncAt) || 0,
@@ -4259,6 +4578,25 @@ function syncShouldPauseDeletions(lastTotal, total, candidateCount) {
 
 // —— 登录 / 退出 / 状态 ——
 
+// 登录时把从未归属的本地记录认领给当前账号；已归属别的账号的一条都不动
+async function claimGuestRecords(owner) {
+  if (!owner) return;
+  let claimed = 0;
+  state.records.forEach(r => {
+    if (!r.demo && !r.owner) { r.owner = owner; claimed++; }
+  });
+  if (claimed) await dbPutAllRecords(state.records);
+  return claimed;
+}
+
+// 切账号/退出后重读该作用域的积分、成就、额度，并刷新全部视图
+function reloadScopedData() {
+  loadProgress();
+  loadBudgets();
+  recomputeAndRender();
+  renderTrash();
+}
+
 async function syncLogin(isRegister) {
   const serverUrl = document.getElementById('syncServer').value.trim();
   const username = document.getElementById('syncUser').value.trim();
@@ -4281,10 +4619,15 @@ async function syncLogin(isRegister) {
     const owner = syncOwnerKey(syncState.serverUrl, username);
     if (syncState.pendingOwner !== owner) syncState.pendingDeletes = [];
     syncState.pendingOwner = owner;
+    syncState.lastOwner = owner;
     syncState.lastRemoteTotal = 0;
     syncState.deletePaused = false;
     syncState.deletePausedInfo = null;
+    adoptGuestSettings(owner);
+    await claimGuestRecords(owner);
     saveSyncState();
+    // 作用域变了：先重读这个账号自己的积分/额度，再刷新视图，最后才同步
+    reloadScopedData();
     document.getElementById('syncPass').value = '';
     renderSyncCard();
     showToast('✅ 已' + (isRegister ? '注册并登录' : '登录') + '：' + syncState.nickname);
@@ -4300,7 +4643,9 @@ function syncLogout() {
   syncState.nickname = '';
   syncState.username = '';
   syncState.lastSyncAt = 0;
+  // 保留 lastOwner：退出后继续显示自己本机的数据，且不会被下一个登录账号看到
   saveSyncState();
+  reloadScopedData();
   renderSyncCard();
   showToast('已退出云同步，记录仍在本地');
 }
@@ -4317,18 +4662,15 @@ function renderSyncCard() {
   document.getElementById('syncWho').textContent = logged
     ? (syncState.nickname || syncState.username) + ' · ' + syncState.serverUrl
     : '';
-  const blocked = state.records.filter(r => !r.demo && r.syncError).length;
-  const owner = syncCurrentOwner();
-  const foreign = state.records.filter(r => !r.demo && !r.deletedAt && syncIsForeign(r, owner)).length;
+  const blocked = state.records.filter(r => !r.demo && r.syncError && recordInScope(r)).length;
   const extra = [];
   if (blocked) extra.push(blocked + ' 条被服务端拒绝，改后重试');
   if (syncState.deletePaused) extra.push('远端数据骤减，已暂停删除同步');
-  if (foreign) extra.push('另有 ' + foreign + ' 条属于其他账号，不会上传');
   status.textContent = logged
     ? (syncState.lastSyncAt
       ? '上次同步：' + new Date(syncState.lastSyncAt).toLocaleString()
       : '已登录，尚未同步') + (extra.length ? '；' + extra.join('；') : '')
-    : '未登录，记录仅存本机' + (foreign ? '；本机有 ' + foreign + ' 条其他账号的记录' : '');
+    : '未登录，记录仅存本机';
   const pauseBox = document.getElementById('syncPauseActions');
   if (pauseBox) pauseBox.style.display = logged && syncState.deletePaused ? 'block' : 'none';
 }
@@ -4564,6 +4906,50 @@ async function syncPullAll() {
     removed: removed, skipped: plan.skipped, total: total };
 }
 
+// 登录/同步后拉服务端成长态：等级积分、成就解锁、额度设置。
+// 服务端是唯一裁判，本地只做离线缓存；拉取失败保留本地缓存，不阻断记账。
+async function syncServerProfile() {
+  if (!syncState.token) return false;
+  try {
+    const [profile, achievementData, budgets] = await Promise.all([
+      apiRequest('/api/v1/profile'),
+      apiRequest('/api/v1/achievements'),
+      apiRequest('/api/v1/budgets')
+    ]);
+    if (profile && typeof profile.totalPoints === 'number') {
+      state.totalPoints = Math.max(0, Math.floor(profile.totalPoints));
+    }
+    const remoteList = (achievementData && achievementData.achievements) || [];
+    remoteList.forEach(ra => {
+      const local = state.achievements.find(a => a.id === Number(ra.id));
+      if (!local) return;
+      local.unlocked = ra.unlocked === true;
+      const current = Number(ra.current);
+      if (isFinite(current)) local.current = Math.min(current, local.target);
+    });
+    if (Array.isArray(budgets)) {
+      budgets.forEach(rb => {
+        const b = state.budgets.find(x => x.resourceType === rb.resourceType);
+        if (!b) return;
+        const limit = Number(rb.limit);
+        if (isFinite(limit) && limit > 0) b.limit = Math.round(limit * 100) / 100;
+        if (rb.period === 'week' || rb.period === 'month') b.period = rb.period;
+        if (rb.enabled !== undefined) b.enabled = !!rb.enabled;
+        const used = Number(rb.used);
+        if (isFinite(used) && used >= 0) b.used = Math.round(used * 100) / 100;
+      });
+    }
+    saveProgress();
+    persistBudgets();
+    updateAllUI();
+    renderTrash();
+    return true;
+  } catch (err) {
+    console.warn('服务端成长态拉取失败，继续用本地缓存：', err);
+    return false;
+  }
+}
+
 async function syncNow(quiet) {
   if (!syncState.token) {
     if (!quiet) showToast('请先登录账号');
@@ -4580,6 +4966,7 @@ async function syncNow(quiet) {
     const deleted = await syncFlushDeletes();
     const pushed = await syncPushAll();
     const pulled = await syncPullAll();
+    await syncServerProfile();
     syncState.lastSyncAt = Date.now();
     saveSyncState();
     renderSyncCard();
@@ -4664,29 +5051,16 @@ function syncDeleteRemote(remoteId) {
 
 // ============ 初始化 ============
 async function init() {
-  // 先迁移 localStorage 设置类数据（额度/进度），再读取
+  // 先迁移 localStorage 设置类数据（额度/进度），再归入 guest 作用域，最后按当前账号读取
   migrateLocalStorage();
+  migrateSettingsToGuest();
 
   // 恢复主题
   const savedTheme = localStorage.getItem('xiushenji_theme') || 'default';
   setTheme(savedTheme);
 
-  // 恢复额度设置
-  const savedBudgets = localStorage.getItem('xiushenji_budgets');
-  if (savedBudgets) {
-    try {
-      const parsed = JSON.parse(savedBudgets);
-      parsed.forEach(pb => {
-        const b = state.budgets.find(b => b.resourceType === pb.resourceType);
-        if (!b) return;
-        // 只接受有效限额，缺失/非法时保留默认值，避免被 undefined 覆盖
-        const limit = Number(pb.limit);
-        if (isFinite(limit) && limit > 0) b.limit = Math.round(limit * 100) / 100;
-        if (pb.enabled !== undefined) b.enabled = !!pb.enabled;
-        if (pb.period === 'week' || pb.period === 'month') b.period = pb.period;
-      });
-    } catch(e) { console.warn('额度设置解析失败：', e); }
-  }
+  // 恢复当前作用域的额度设置
+  loadBudgets();
 
   // 从 IndexedDB 恢复记录；空库则首次灌入演示数据
   loadProgress();

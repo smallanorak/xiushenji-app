@@ -20,8 +20,21 @@ jobs:
         run: node run-tests.mjs
 
   backend:
-    name: 后端测试（Maven / JDK 17）
+    name: 后端测试（Maven / JDK 17 + MySQL 8）
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: xiushenji
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     defaults:
       run:
         working-directory: xiushenji-server
@@ -37,7 +50,7 @@ jobs:
       - name: 冒烟打包并探活 /health
         run: |
           mvn -B -q -DskipTests package
-          java -jar target/xiushenji-server-0.1.0.jar --server.port=18080 > app.log 2>&1 &
+          java -jar target/xiushenji-server-0.1.0.jar --spring.profiles.active=dev --server.port=18080 > app.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:18080/health; then
               exit 0
@@ -46,4 +59,22 @@ jobs:
           done
           echo "服务未在 60 秒内就绪"
           cat app.log
+          exit 1
+      - name: MySQL 8 Flyway 迁移 + /ready 探活
+        env:
+          DB_URL: jdbc:mysql://127.0.0.1:3306/xiushenji?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true
+          DB_USER: root
+          DB_PASSWORD: root
+          XIUSHENJI_JWT_SECRET: ci-only-xiushenji-secret-key-32-chars
+          XIUSHENJI_CORS_ORIGINS: https://ci.example
+        run: |
+          java -jar target/xiushenji-server-0.1.0.jar --spring.profiles.active=mysql --server.port=18081 > mysql.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:18081/ready; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MySQL 档未在 80 秒内就绪"
+          cat mysql.log
           exit 1

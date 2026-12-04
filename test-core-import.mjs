@@ -35,6 +35,21 @@ assert.equal(bad.records.length, 0);
 assert.equal(bad.errors.length, 3);
 assert.equal(bad.errors[0].line, 2);
 
+// 单位/地点/金额按服务端约束前置校验，错误行带行号
+const invalid = buildImportRecords('时间,资源类型,收支,分类,数量,单位,地点\n'
+  + '2026-12-04 09:30,金钱,支出,餐饮,10,美元,食堂\n'
+  + '2026-12-04 09:30,时间,支出,工作,2,小时,' + '长'.repeat(65) + '\n'
+  + '2026-12-04 09:30,金钱,支出,餐饮,10000000000,元,食堂\n');
+assert.equal(invalid.records.length, 0);
+assert.deepEqual(invalid.errors.map(e => e.line), [2, 3, 4]);
+
+// 单位列只做校验：合法单位被规范成资源标准单位，clientId 可透传
+const normalized = buildImportRecords('时间,资源类型,收支,分类,数量,单位,地点,clientId\n'
+  + '2026-12-04 09:30,时间,支出,工作,2,小时,办公室,c-1\n');
+assert.equal(normalized.errors.length, 0);
+assert.equal(normalized.records[0].unit, '小时');
+assert.equal(normalized.records[0].clientId, 'c-1');
+
 // 超过上限只导前 500 行并标记截断
 const many = ['时间,资源类型,收支,分类,数量']
   .concat(Array.from({ length: MAX_IMPORT_ROWS + 5 }, () => '2026-12-04 09:30,金钱,支出,餐饮,1'))

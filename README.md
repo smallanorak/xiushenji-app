@@ -32,15 +32,15 @@ xiushenji/
 **跑测试**：
 
 ```bash
-node run-tests.mjs          # 7 个测试文件：定点/成就/导出/快捷记账/迁移/同步/HTML 一致性
+node run-tests.mjs          # 9 个测试文件：定点/成就/导出/导入/快捷/迁移/同步/HTML 一致性（含报告口径与账号隔离）/对比度
 ```
 
 **起后端**：
 
 ```bash
 cd xiushenji-server
-mvn spring-boot:run         # dev 档：内存 H2，自动建表
-mvn test                    # 11 个集成用例（H2 + MockMvc，含 CORS 预检）
+mvn spring-boot:run -Dspring-boot.run.profiles=dev   # dev 档：内存 H2，自动建表
+mvn test                                             # 35 个用例（18 集成 + 9 守卫 + 4 限流 + 2 报告口径 + 2 就绪探针）
 ```
 
 详细接口、表结构与取舍见 [`xiushenji-server/README.md`](xiushenji-server/README.md)。
@@ -65,7 +65,7 @@ node sync-smoke.mjs http://localhost:8080
 
 - **本地优先**：记账、编辑、删除永远先写 IndexedDB，网络失败只标 `dirty`，下一轮同步补。
 - **只补不覆盖**：拉取只补齐本地没有的记录；同内容记录按指纹绑定，避免重复上传。
-- **两端会传播**：远端改过的记录（`updatedAt` 变了）会覆盖到本地；远端删掉的记录在本地也清掉。本地有未推送改动时本地优先，由下一轮 PUT 覆盖远端。
+- **两端会传播**：远端改过的记录（`updatedAt` 变了）会覆盖到本地；远端删掉的记录在本地进回收站（7 天内可恢复），不物理删除。本地有未推送改动时本地优先，由下一轮 PUT 覆盖远端。
 - **错误分级**：网络/5xx 标 `dirty` 下轮重试；4xx 内容不合法则记 `syncError` 并暂停重试，改过之后自动恢复；PUT 遇 404 说明远端已删，自动转为重新新增。
 - **不上 demo**：内置示例数据带 `demo` 标记，不参与同步。
 - **令牌在 localStorage**：仅适合自建/个人部署；公网部署请上 HTTPS、收紧 `WebConfig` 的 CORS 来源。

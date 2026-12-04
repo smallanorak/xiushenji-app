@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { QUICK_TAGS as MODULE_QUICK_TAGS } from './core-quick.js';
 import { DB_VERSION_CURRENT, LOCAL_SCHEMA_CURRENT } from './core-migrate.js';
 import { parseAmount as moduleParseAmount } from './core-math.js';
+import { buildReportSummary as moduleReportSummary } from './core-report.js';
 import {
   toRecordTime as moduleRecordTime, toApiPayload as modulePayload,
   fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote,
@@ -48,7 +49,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions };',
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, RESOURCE_KEYS, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, syncState, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions, buildReportSummary, recordInScope, dataScopeOwner };',
   sandbox
 );
 const inline = sandbox.__inline;
@@ -100,6 +101,28 @@ for (const c of cases) {
 // 7. escapeHtml 关键字符全部转义
 assert.equal(inline.escapeHtml('<img src=x onerror=alert(1)>').includes('<'), false);
 assert.equal(inline.escapeHtml('"a"&\'b\''), '&quot;a&quot;&amp;&#39;b&#39;');
+
+// 7.1 报告口径：四资源单位不同，不能靠金额大就称“最关注”；“最常”看笔数
+const reportFixture = [
+  { resourceType: 'money', type: 'expense', category: '餐饮', amount: 1000, time: new Date(2026, 11, 1) },
+  { resourceType: 'time', type: 'expense', category: '工作', amount: 8, time: new Date(2026, 11, 2) },
+  { resourceType: 'time', type: 'expense', category: '学习', amount: 2, time: new Date(2026, 11, 2) },
+  { resourceType: 'emotion', type: 'expense', category: '焦虑', amount: 10, time: new Date(2026, 11, 3) },
+  { resourceType: 'emotion', type: 'expense', category: '开心', amount: 1, time: new Date(2026, 11, 3) },
+  { resourceType: 'emotion', type: 'income', category: '开心', amount: 2, time: new Date(2026, 11, 3) },
+  { resourceType: 'energy', type: 'expense', category: '疲劳', amount: 80, time: new Date(2026, 11, 4) },
+  { resourceType: 'energy', type: 'expense', category: '疲惫', amount: 5, time: new Date(2026, 11, 4) },
+  { resourceType: 'energy', type: 'income', category: '充沛', amount: 20, time: new Date(2026, 11, 4) },
+  { resourceType: 'energy', type: 'income', category: '充沛', amount: 10, time: new Date(2026, 11, 4) }
+];
+const reportInline = inline.buildReportSummary(reportFixture);
+const reportModule = moduleReportSummary(reportFixture);
+assert.deepEqual(JSON.parse(JSON.stringify(reportInline)), JSON.parse(JSON.stringify(reportModule)), '报告口径两份实现不一致');
+assert.equal(reportInline.mostRecorded.type, 'energy', '“记录最多”必须按笔数，不能被 1000 元带偏');
+assert.equal(reportInline.byType.money.expenseAmount, 1000);
+assert.equal(reportInline.byType.time.expenseAmount, 10);
+assert.equal(reportInline.byType.energy.incomeAmount, 30);
+assert.equal(reportInline.byType.money.topExpenseCategoryByCount, '餐饮', 'top 分类必须属于对应资源');
 
 // 8. 快捷区渲染：情感支出出 4 个标签，切到金钱整块隐藏
 inline.state.currentTab = 'emotion';
@@ -192,6 +215,18 @@ assert.equal(inline.syncIsForeign({ owner: ownerA }, ownerA), false);
 assert.equal(inline.syncIsForeign({}, ownerA), false, '未认领归属的旧记录不算别的账号');
 assert.equal(moduleOwnerKey('HTTP://Localhost:18080/', ' Alice '), inline.syncOwnerKey('HTTP://Localhost:18080/', ' Alice '));
 assert.equal(moduleIsForeign({ owner: ownerA }, ownerB), inline.syncIsForeign({ owner: ownerA }, ownerB));
+
+// 展示层隔离：登录 B 后，A 的记录不可见；退出后停留在最后账号 B
+inline.syncState.token = 'token-b';
+inline.syncState.serverUrl = 'http://localhost:18080';
+inline.syncState.username = 'b';
+inline.syncState.lastOwner = ownerB;
+assert.equal(inline.recordInScope({ owner: ownerA }), false, 'B 登录后不能看到 A 的记录');
+assert.equal(inline.recordInScope({ owner: ownerB }), true, 'B 必须看到自己的记录');
+assert.equal(inline.recordInScope({ owner: '' }), true, '未归属记录在登录中作为待认领记录展示');
+inline.syncState.token = '';
+assert.equal(inline.dataScopeOwner(), ownerB, '退出后仍停留在最后账号');
+assert.equal(inline.recordInScope({ owner: ownerA }), false, '退出 B 后也不能看到 A 的记录');
 
 // 删除保险丝：一批（>= 3 条）遇清零必停；降幅过半且历史 >= 3 也停；单条放行
 const pauseCases = [[10, 0, 5], [10, 4, 5], [10, 5, 5], [2, 0, 1], [10, 0, 0], [10, 0, 2], [0, 9, 3]];

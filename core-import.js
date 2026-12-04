@@ -76,6 +76,7 @@ export function buildImportRecords(text, options = {}) {
   }
   index['单位'] = header.indexOf('单位');
   index['地点'] = header.indexOf('地点');
+  index['clientId'] = header.indexOf('clientId');
 
   const body = rows.slice(1).filter(cells => cells.some(c => String(c || '').trim() !== ''));
   if (body.length > maxRows) result.truncated = true;
@@ -102,6 +103,18 @@ export function buildImportRecords(text, options = {}) {
 
     const amount = Number(pick('数量'));
     if (!isFinite(amount) || amount <= 0) { result.errors.push({ line, message: '数量必须是大于 0 的数字' }); return; }
+    if (amount >= 1e10) { result.errors.push({ line, message: '数量超出上限（最多 10 位整数）' }); return; }
+
+    const location = pick('地点');
+    if (location.length > 64) { result.errors.push({ line, message: '地点最多 64 字' }); return; }
+
+    // 单位只校验、不采用：服务端会按资源快照覆盖，导入时就统一，避免“导入后单位变了”
+    const expectedUnit = RESOURCE_META[resourceType].unit;
+    const csvUnit = pick('单位');
+    if (csvUnit && csvUnit !== expectedUnit) {
+      result.errors.push({ line, message: '单位应为「' + expectedUnit + '」，不能填「' + csvUnit + '」' });
+      return;
+    }
 
     result.records.push({
       resourceType,
@@ -110,9 +123,10 @@ export function buildImportRecords(text, options = {}) {
       icon: category.icon,
       color: category.color,
       amount: Math.round(amount * 100) / 100,
-      unit: pick('单位') || RESOURCE_META[resourceType].unit,
-      location: pick('地点'),
+      unit: expectedUnit,
+      location,
       time,
+      clientId: pick('clientId') || undefined,
       userAdded: true
     });
   });
