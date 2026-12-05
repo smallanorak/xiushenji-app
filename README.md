@@ -30,7 +30,7 @@
 2. 第一次进入只选一个最想看清的资源，60 秒记下第一笔。
 3. 周末回到「统计」看四资源净消耗，或生成一份修身报告。
 
-启用 GitHub Pages 后，也可以直接从仓库 About 的 homepage 进入在线 Demo。
+在线 Demo：`https://smallanorak.github.io/xiushenji-app/`。
 
 ## 它现在能做什么
 

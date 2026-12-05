@@ -30,7 +30,7 @@
 2. Pick one resource you want to understand first, then record one entry in about a minute.
 3. Come back to Stats at the weekend, or generate a short self-review.
 
-When GitHub Pages is enabled, the demo is also reachable from the repository homepage.
+Live demo: `https://smallanorak.github.io/xiushenji-app/`.
 
 ## What works today
 
