@@ -1,12 +1,19 @@
 # Contributing to 修身记
 
-Thanks for taking a look. This is a small, opinionated project, so the most useful contributions are real usage reports and focused fixes rather than large rewrites.
+This repository is the H5 frontend. The optional sync backend is maintained separately and is not part of this repo.
+
+## Branches
+
+- `main` is stable and deployable.
+- `develop` is the integration branch for the next release.
+- Create `feat/*`, `fix/*` or `docs/*` from `develop`, then open a PR back to `develop`.
+- Releases go through a `develop` → `main` PR. See [`docs/BRANCHING.md`](docs/BRANCHING.md).
 
 ## Before you start
 
 - Read `PRODUCT.md` for the four-resource model and non-goals.
-- Read `SECURITY.md` before reporting anything that could expose user data.
 - For a sizeable UI or data-model change, open an issue first so we can agree on the smallest useful version.
+- Do not add backend code, deployment secrets, or real personal records to this repository.
 
 ## Local checks
 
@@ -14,14 +21,7 @@ Thanks for taking a look. This is a small, opinionated project, so the most usef
 node run-tests.mjs
 ```
 
-If you touch the backend:
-
-```bash
-cd xiushenji-server
-mvn test
-```
-
-Please also open the prototype at 320px, 375px and 430px widths and check the first screen, the bottom navigation, and the record flow.
+Then open `xiushenji-demo.html` and check the first screen, the bottom navigation, and the record flow at 320px, 375px and 430px widths.
 
 ## Design constraints
 

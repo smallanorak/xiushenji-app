@@ -38,7 +38,10 @@ const themes = {
   warm: vars(block('[data-theme="warm"]')),
   bamboo: vars(block('[data-theme="bamboo"]')),
   dark: vars(block('[data-theme="dark"]')),
-  ocean: vars(block('[data-theme="ocean"]'))
+  ocean: vars(block('[data-theme="ocean"]')),
+  sakura: vars(block('[data-theme="sakura"]')),
+  cream: vars(block('[data-theme="cream"]')),
+  lilac: vars(block('[data-theme="lilac"]'))
 };
 
 for (const [name, v] of Object.entries(themes)) {

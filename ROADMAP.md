@@ -10,7 +10,7 @@
 - [x] 首次使用引导：只选一个资源，选完直接记第一笔
 - [x] JSON 全量备份与恢复
 - [x] CSV 导入 / 导出
-- [x] 六套主题、暗色模式、移动端安全区
+- [x] 九套主题、暗色模式、移动端安全区
 - [x] 前端零依赖测试与 GitHub Actions
 - [ ] iOS Safari / Android Chrome / 微信内置浏览器真机矩阵（[#7](https://github.com/smallanorak/xiushenji-app/issues/7)）
 - [ ] 320px 以下极窄屏与软键盘遮挡复测

@@ -140,6 +140,93 @@
   --on-header-faint: #FFFFFF;
 }
 
+[data-theme="sakura"] {
+  --primary: #B4536F;
+  --primary-deep: #9E3F5B;
+  --on-primary: #FFFFFF;
+  --primary-light: #E8A7B9;
+  --bg: #FFF5F7;
+  --card-bg: #FFFFFF;
+  --text: #4A2B35;
+  --text-light: #7A4A58;
+  --text-secondary: #6E4350;
+  --divider: #F0D8DF;
+  --shadow: rgba(180, 83, 111, 0.10);
+  --shadow-soft: 0 2px 10px rgba(74, 43, 53, 0.05);
+  --danger: #A84357;
+  --success: #3F7355;
+  --warning: #A97836;
+  --warning-text: #8A3F52;
+  --info: #4C6285;
+  --header-start: #7E3049;
+  --header-end: #B4536F;
+  --header-card: rgba(60, 15, 30, 0.24);
+  --header-card-hover: rgba(60, 15, 30, 0.32);
+  --header-card-active: rgba(60, 15, 30, 0.40);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
+}
+
+[data-theme="cream"] {
+  --primary: #D9B25C;
+  --primary-deep: #B58A34;
+  --on-primary: #2E2113;
+  --primary-light: #E8C98A;
+  --bg: #FFFBF0;
+  --card-bg: #FFFEF8;
+  --text: #4A3A1E;
+  --text-light: #7A6234;
+  --text-secondary: #6B5528;
+  --divider: #F0E2C4;
+  --shadow: rgba(180, 140, 60, 0.10);
+  --shadow-soft: 0 2px 10px rgba(74, 58, 30, 0.05);
+  --danger: #A34A3F;
+  --success: #4E7A5C;
+  --warning: #A97836;
+  --warning-text: #7A4E1C;
+  --info: #496D8C;
+  --header-start: #6E4E18;
+  --header-end: #8E6724;
+  --header-card: rgba(50, 35, 10, 0.28);
+  --header-card-hover: rgba(50, 35, 10, 0.36);
+  --header-card-active: rgba(50, 35, 10, 0.44);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
+}
+
+[data-theme="lilac"] {
+  --primary: #8A6A9E;
+  --primary-deep: #745687;
+  --on-primary: #FFFFFF;
+  --primary-light: #C3A9D4;
+  --bg: #FBF6FC;
+  --card-bg: #FFFCFF;
+  --text: #3F2C48;
+  --text-light: #6E5478;
+  --text-secondary: #624A6C;
+  --divider: #EADCF0;
+  --shadow: rgba(138, 106, 158, 0.10);
+  --shadow-soft: 0 2px 10px rgba(63, 44, 72, 0.05);
+  --danger: #A34560;
+  --success: #4E7A5C;
+  --warning: #A97836;
+  --warning-text: #6E3F7A;
+  --info: #496D8C;
+  --header-start: #5E426E;
+  --header-end: #8A6A9E;
+  --header-card: rgba(35, 15, 45, 0.26);
+  --header-card-hover: rgba(35, 15, 45, 0.34);
+  --header-card-active: rgba(35, 15, 45, 0.42);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 .svg-sprite {
@@ -3205,6 +3292,18 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#326785,#7BB5D8)"></div>
           <div class="theme-option-name">水蓝</div>
         </div>
+        <div class="theme-option" data-theme-name="sakura" role="button" tabindex="0" onclick="setTheme('sakura')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('sakura')}">
+          <div class="theme-option-preview" style="background:linear-gradient(135deg,#7E3049,#F0B6C6)"></div>
+          <div class="theme-option-name">樱花粉</div>
+        </div>
+        <div class="theme-option" data-theme-name="cream" role="button" tabindex="0" onclick="setTheme('cream')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('cream')}">
+          <div class="theme-option-preview" style="background:linear-gradient(135deg,#8E6724,#F0D89A)"></div>
+          <div class="theme-option-name">奶油黄</div>
+        </div>
+        <div class="theme-option" data-theme-name="lilac" role="button" tabindex="0" onclick="setTheme('lilac')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('lilac')}">
+          <div class="theme-option-preview" style="background:linear-gradient(135deg,#5E426E,#C3A9D4)"></div>
+          <div class="theme-option-name">藕荷紫</div>
+        </div>
         <div class="theme-option" data-theme-name="dark" role="button" tabindex="0" onclick="setTheme('dark')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setTheme('dark')}">
           <div class="theme-option-preview" style="background:linear-gradient(135deg,#2C3E2D,#1A1D1A)"></div>
           <div class="theme-option-name">暗夜</div>
@@ -6001,7 +6100,7 @@ function updateProfilePage() {
   document.getElementById('profileRecords').textContent = realRecords().length;
   document.getElementById('profileDays').textContent = getContinuousDays();
   document.getElementById('profileAchievements').textContent = state.achievements.filter(a => a.unlocked).length;
-  const themeNames = { system: '跟随系统', default: '青灰', warm: '暖秋', bamboo: '翠竹', ocean: '水蓝', dark: '暗夜' };
+  const themeNames = { system: '跟随系统', default: '青灰', warm: '暖秋', bamboo: '翠竹', ocean: '水蓝', sakura: '樱花粉', cream: '奶油黄', lilac: '藕荷紫', dark: '暗夜' };
   const themeHint = document.getElementById('themeRowHint');
   if (themeHint) themeHint.textContent = themeNames[state.theme] || '青灰';
 }
@@ -6148,7 +6247,7 @@ function effectiveTheme(theme) {
 }
 
 function setTheme(theme) {
-  const themeNames = { system: '跟随系统', default: '青灰', warm: '暖秋', bamboo: '翠竹', ocean: '水蓝', dark: '暗夜' };
+  const themeNames = { system: '跟随系统', default: '青灰', warm: '暖秋', bamboo: '翠竹', ocean: '水蓝', sakura: '樱花粉', cream: '奶油黄', lilac: '藕荷紫', dark: '暗夜' };
   state.theme = theme;
   const effective = effectiveTheme(theme);
   state.darkMode = effective === 'dark';
