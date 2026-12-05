@@ -99,7 +99,7 @@ node run-tests.mjs
 
 ## 贡献
 
-欢迎 issue、设计建议和真实使用反馈。开始前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+欢迎 issue、设计建议和真实使用反馈。开始前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。第一次贡献可以从 [`good first issue`](https://github.com/smallanorak/xiushenji-app/labels/good%20first%20issue) 开始。
 
 ## 文档
 

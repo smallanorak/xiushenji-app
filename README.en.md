@@ -99,7 +99,7 @@ Then open `xiushenji-demo.html` and walk through “pick a resource → record o
 
 ## Contributing
 
-Issues, design feedback and real-world usage reports are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+Issues, design feedback and real-world usage reports are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. New contributors can start from [`good first issue`](https://github.com/smallanorak/xiushenji-app/labels/good%20first%20issue).
 
 ## Docs
 
