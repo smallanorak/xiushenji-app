@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- 补齐公开仓维护状态、分支模型、路线图、支持范围与发布流程。
+- Dependabot 改为按 GitHub Actions 分组更新，减少 PR 噪音。
+- README 增加在线 Demo、Release 与 good first issue 入口。
+
 ## 0.1.0 — 2026-12-05
 
 首个可公开的前端版本。
