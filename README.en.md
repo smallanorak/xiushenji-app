@@ -5,7 +5,7 @@
 [中文](README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [Architecture](docs/ARCHITECTURE.md)
 
 [![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
-[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](http://www.nohub.site/xiushenji/)
 [![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
@@ -30,7 +30,7 @@
 2. Pick one resource you want to understand first, then record one entry in about a minute.
 3. Come back to Stats at the weekend, or generate a short self-review.
 
-Live demo: `https://smallanorak.github.io/xiushenji-app/`.
+Live demo: `http://www.nohub.site/xiushenji/`.
 
 ## What works today
 

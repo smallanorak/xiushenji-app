@@ -5,7 +5,7 @@
 [English](README.en.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [架构](docs/ARCHITECTURE.md)
 
 [![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
-[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](http://www.nohub.site/xiushenji/)
 [![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
@@ -30,7 +30,7 @@
 2. 第一次进入只选一个最想看清的资源，60 秒记下第一笔。
 3. 周末回到「统计」看四资源净消耗，或生成一份修身报告。
 
-在线 Demo：`https://smallanorak.github.io/xiushenji-app/`。
+在线 Demo：`http://www.nohub.site/xiushenji/`。
 
 ## 它现在能做什么
 
