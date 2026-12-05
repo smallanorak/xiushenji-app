@@ -12,7 +12,7 @@
 - [x] CSV 导入 / 导出
 - [x] 六套主题、暗色模式、移动端安全区
 - [x] 前端零依赖测试与 GitHub Actions
-- [ ] iOS Safari / Android Chrome / 微信内置浏览器真机矩阵
+- [ ] iOS Safari / Android Chrome / 微信内置浏览器真机矩阵（[#7](https://github.com/smallanorak/xiushenji-app/issues/7)）
 - [ ] 320px 以下极窄屏与软键盘遮挡复测
 
 ## Next · v0.2
@@ -22,7 +22,7 @@
 - [ ] 资源特有采集方式：时间的起止、精力的快速刻度、情感的触发标签
 - [ ] 周复盘：一周四资源净消耗 + 一条可执行建议
 - [ ] 明细页筛选与检索的组合记忆
-- [ ] PWA：离线可用、添加到主屏
+- [ ] PWA：离线可用、添加到主屏（[#8](https://github.com/smallanorak/xiushenji-app/issues/8)）
 - [ ] 真实提醒：先在 PWA 内做本地通知，再评估服务端推送
 - [ ] 备份文件加密选项（WebCrypto）
 
@@ -31,7 +31,7 @@
 只有在真实用户留存有信号后再做，不提前堆功能。
 
 - [ ] 可选托管同步：端到端加密、账号注销、数据导出
-- [ ] 微信 / 支付宝账单导入
+- [ ] 微信 / 支付宝账单导入（[#9](https://github.com/smallanorak/xiushenji-app/issues/9)）
 - [ ] 多设备冲突可视化与恢复
 - [ ] 更细的统计：按分类、时段、触发因素
 - [ ] 小程序客户端评估
