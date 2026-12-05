@@ -11,7 +11,7 @@
   ├─ DEPLOY.md / .env.example
   └─ REVIEW*.md               内部评审记录
 
-公开仓（待创建）xiushenji-app 或 xiushenji-h5
+公开仓（已创建）https://github.com/smallanorak/xiushenji-app
   ├─ H5 前端、纯逻辑模块、前端测试
   ├─ README / CONTRIBUTING / SECURITY / LICENSE
   ├─ docs/assets/
@@ -36,21 +36,23 @@ node scripts/export-public.mjs --out ../xiushenji-public
 
 ## 创建公开仓
 
-1. 在 GitHub 新建 **public** 空仓库，建议名 `xiushenji-app` 或 `xiushenji-h5`，不要与当前私有仓同名。
-2. 进入导出目录：
+公开仓已创建：`https://github.com/smallanorak/xiushenji-app`。首次发布使用干净提交，不复制私有仓历史。
+
+后续导出与更新（首次初始化才需要 `git init`；日常更新应在公开仓克隆中覆盖文件后提交，不要重复初始化）：
 
 ```bash
-cd ../xiushenji-public
-git init
-git add .
-git commit -m "chore: initial public frontend release"
-git branch -M main
-git remote add origin https://github.com/<your-account>/<public-repo>.git
-git push -u origin main
+node scripts/export-public.mjs --out dist-public
+# 将 dist-public 的内容同步到公开仓克隆，保留公开仓的 .git
+cd ../xiushenji-app
+git add -A
+git commit -m "chore: sync public frontend"
+git push
 ```
 
-3. 在仓库 Settings → Pages 选择 **GitHub Actions**，运行 `Deploy demo to GitHub Pages`。
-4. 把 Demo URL 写回公开 README，并设置仓库 About、Topics、Social preview。
+分支模型：`main` 稳定可发布，`develop` 集成下一版本。发布流程见 `docs/RELEASING.md`。
+
+3. Pages 使用 **GitHub Actions**，由 `Deploy demo to GitHub Pages` 部署。
+4. Demo URL：`https://smallanorak.github.io/xiushenji-app/`；About、Topics 已设置，Social preview 用 `docs/assets/hero.png` 手动上传。
 
 ## 公开前检查
 

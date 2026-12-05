@@ -2,6 +2,13 @@
 
 This repository is the H5 frontend. The optional sync backend is maintained separately and is not part of this repo.
 
+## Branches
+
+- `main` is stable and deployable.
+- `develop` is the integration branch for the next release.
+- Create `feat/*`, `fix/*` or `docs/*` from `develop`, then open a PR back to `develop`.
+- Releases go through a `develop` → `main` PR. See [`docs/BRANCHING.md`](docs/BRANCHING.md).
+
 ## Before you start
 
 - Read `PRODUCT.md` for the four-resource model and non-goals.

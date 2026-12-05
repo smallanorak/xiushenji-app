@@ -2,7 +2,13 @@
 
 > A local-first life ledger for money, time, mood and energy. Record less, see more.
 
-[中文](README.md) · [Changelog](CHANGELOG.md) · [Product notes](PRODUCT.md) · [Regression checklist](REGRESSION.md)
+[中文](README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [Architecture](docs/ARCHITECTURE.md)
+
+[![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
 
 ![Xiushenji home, stats and profile](docs/assets/hero.png)
 
@@ -10,13 +16,21 @@
 
 > This repository contains the H5 frontend only. The optional sync backend is maintained separately in a private repository; the demo and local app do not need it.
 
+## Maintenance status
+
+- **Version**: `v0.1.0`, usable day to day, still iterating quickly.
+- **Branches**: `main` is stable, `develop` integrates the next release; see [`docs/BRANCHING.md`](docs/BRANCHING.md).
+- **Releases**: as needed, no fixed cadence; see [`CHANGELOG.md`](CHANGELOG.md).
+- **Feedback**: Discussions for usage questions, Issues for reproducible bugs; support boundaries in [`SUPPORT.md`](SUPPORT.md).
+- **Maintenance**: single maintainer, public roadmap, tagged releases; small PRs welcome, large rewrites are not.
+
 ## Try it in 30 seconds
 
 1. Open `xiushenji-demo.html`. No install, no sign-up.
 2. Pick one resource you want to understand first, then record one entry in about a minute.
 3. Come back to Stats at the weekend, or generate a short self-review.
 
-When GitHub Pages is enabled, the demo is also reachable from the repository homepage.
+Live demo: `https://smallanorak.github.io/xiushenji-app/`.
 
 ## What works today
 
@@ -86,6 +100,17 @@ Then open `xiushenji-demo.html` and walk through “pick a resource → record o
 ## Contributing
 
 Issues, design feedback and real-world usage reports are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+
+## Docs
+
+- Product notes: [`PRODUCT.md`](PRODUCT.md)
+- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
+- Roadmap: [`ROADMAP.md`](ROADMAP.md)
+- Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- Branching: [`docs/BRANCHING.md`](docs/BRANCHING.md)
+- Releasing: [`docs/RELEASING.md`](docs/RELEASING.md)
+- Regression checklist: [`REGRESSION.md`](REGRESSION.md)
+- Support: [`SUPPORT.md`](SUPPORT.md)
 
 ## License
 

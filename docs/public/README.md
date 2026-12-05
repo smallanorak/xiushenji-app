@@ -2,7 +2,13 @@
 
 > 给高压知识工作者的四资源账本：把金钱、时间、情感、精力放在同一本账里，少记一点，看清一点。
 
-[English](README.en.md) · [Changelog](CHANGELOG.md) · [产品口径](PRODUCT.md) · [回归清单](REGRESSION.md)
+[English](README.en.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [架构](docs/ARCHITECTURE.md)
+
+[![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
 
 ![修身记首页、统计页、我的页](docs/assets/hero.png)
 
@@ -10,13 +16,21 @@
 
 > 本仓库只包含 H5 前端。云同步后端单独私有维护，不随本仓库发布；下面的 Demo 和本地运行都不需要后端。
 
+## 维护状态
+
+- **当前版本**：`v0.1.0`，可日常使用，仍在快速迭代。
+- **分支模型**：`main` 稳定可发布，`develop` 集成下一版本；详见 [`docs/BRANCHING.md`](docs/BRANCHING.md)。
+- **发布节奏**：按需发布，不承诺固定周期；版本和兼容性见 [`CHANGELOG.md`](CHANGELOG.md)。
+- **反馈入口**：使用问题去 Discussions，可复现 bug 去 Issues；安全问题和商业支持边界见 [`SUPPORT.md`](SUPPORT.md)。
+- **维护方式**：单人维护、公开路线图、release + tag；欢迎小步 PR，不接受大重写。
+
 ## 30 秒开始
 
 1. 双击 `xiushenji-demo.html`，不需要安装、不需要登录。
 2. 第一次进入只选一个最想看清的资源，60 秒记下第一笔。
 3. 周末回到「统计」看四资源净消耗，或生成一份修身报告。
 
-启用 GitHub Pages 后，也可以直接从仓库 About 的 homepage 进入在线 Demo。
+在线 Demo：`https://smallanorak.github.io/xiushenji-app/`。
 
 ## 它现在能做什么
 
@@ -86,6 +100,17 @@ node run-tests.mjs
 ## 贡献
 
 欢迎 issue、设计建议和真实使用反馈。开始前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+
+## 文档
+
+- 产品口径：[`PRODUCT.md`](PRODUCT.md)
+- 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
+- 路线图：[`ROADMAP.md`](ROADMAP.md)
+- 架构说明：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- 分支模型：[`docs/BRANCHING.md`](docs/BRANCHING.md)
+- 发布流程：[`docs/RELEASING.md`](docs/RELEASING.md)
+- 回归清单：[`REGRESSION.md`](REGRESSION.md)
+- 支持范围：[`SUPPORT.md`](SUPPORT.md)
 
 ## License
 

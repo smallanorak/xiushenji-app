@@ -28,7 +28,7 @@ jobs:
       - name: Build static demo
         run: node scripts/build-pages.mjs
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - id: deployment

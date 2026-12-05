@@ -11,6 +11,8 @@
 - 完整 README：hero、截图、30 秒开始、边界说明和英文版。
 - GitHub Pages 静态 Demo 构建与部署 workflow。
 - GitHub Issue 模板、PR 模板、贡献指南与安全说明。
+- 公开维护文档：`ROADMAP.md`、`SUPPORT.md`、架构 / 分支 / 发布说明。
+- Dependabot（GitHub Actions）与 CODEOWNERS。
 
 ### Changed
 
