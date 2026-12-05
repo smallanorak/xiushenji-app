@@ -29,6 +29,16 @@
   --nav-height: 64px;
   --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
   --shadow-soft: 0 2px 10px rgba(44, 62, 45, 0.05);
+  --header-start: #446B66;
+  --header-end: #4F7B75;
+  --header-card: rgba(14, 34, 30, 0.24);
+  --header-card-hover: rgba(14, 34, 30, 0.32);
+  --header-card-active: rgba(14, 34, 30, 0.40);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
+  --warning-text: #8A5D24;
 }
 
 [data-theme="dark"] {
@@ -47,7 +57,17 @@
   --danger: #E08A7E;
   --success: #8CC39B;
   --warning: #D9B06E;
+  --warning-text: #E3BC7A;
   --info: #8FB4D6;
+  --header-start: #1E2B28;
+  --header-end: #263A35;
+  --header-card: rgba(0, 0, 0, 0.32);
+  --header-card-hover: rgba(0, 0, 0, 0.40);
+  --header-card-active: rgba(0, 0, 0, 0.48);
+  --header-card-ring: rgba(255, 255, 255, 0.72);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
 }
 
 [data-theme="warm"] {
@@ -62,6 +82,16 @@
   --text-secondary: #6B5340;
   --divider: #E8D5C0;
   --shadow: rgba(180, 140, 100, 0.1);
+  --warning-text: #7A4E1C;
+  --header-start: #6B4A2C;
+  --header-end: #966A40;
+  --header-card: rgba(30, 18, 10, 0.28);
+  --header-card-hover: rgba(30, 18, 10, 0.36);
+  --header-card-active: rgba(30, 18, 10, 0.44);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
 }
 
 [data-theme="bamboo"] {
@@ -76,6 +106,15 @@
   --text-secondary: #527052;
   --divider: #D8E8D8;
   --shadow: rgba(74, 124, 89, 0.08);
+  --header-start: #3E6A4B;
+  --header-end: #4A7C59;
+  --header-card: rgba(10, 32, 18, 0.24);
+  --header-card-hover: rgba(10, 32, 18, 0.32);
+  --header-card-active: rgba(10, 32, 18, 0.40);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
 }
 
 [data-theme="ocean"] {
@@ -90,6 +129,15 @@
   --text-secondary: #527084;
   --divider: #D8E4ED;
   --shadow: rgba(74, 144, 184, 0.08);
+  --header-start: #326785;
+  --header-end: #3C7A9E;
+  --header-card: rgba(10, 28, 42, 0.24);
+  --header-card-hover: rgba(10, 28, 42, 0.32);
+  --header-card-active: rgba(10, 28, 42, 0.40);
+  --header-card-ring: rgba(255, 255, 255, 0.82);
+  --on-header: #FFFFFF;
+  --on-header-muted: #FFFFFF;
+  --on-header-faint: #FFFFFF;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -136,9 +184,9 @@ body {
 
 /* Header */
 .app-header {
-  background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 100%);
+  background: linear-gradient(135deg, var(--header-start) 0%, var(--header-end) 100%);
   padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
-  color: #F7FBF7;
+  color: var(--on-header);
   border-radius: 0 0 24px 24px;
   position: relative;
   overflow: hidden;
@@ -146,7 +194,7 @@ body {
 }
 
 [data-theme="dark"] .app-header {
-  background: linear-gradient(135deg, #1E2B28 0%, #263A35 100%);
+  background: linear-gradient(135deg, var(--header-start) 0%, var(--header-end) 100%);
 }
 
 .app-header.is-subpage { padding-bottom: 14px; }
@@ -209,7 +257,8 @@ body {
 
 .app-tagline {
   font-size: 12px;
-  opacity: 0.72;
+  color: var(--on-header-muted);
+  opacity: 1;
   margin-top: 2px;
   letter-spacing: 1px;
 }
@@ -259,11 +308,13 @@ body {
   margin-top: 9px;
   font-size: 11px;
   letter-spacing: .5px;
-  opacity: .9;
+  color: var(--on-header-muted);
+  opacity: 1;
 }
 .summary-caption span {
   font-size: 10px;
-  opacity: .72;
+  color: var(--on-header-faint);
+  opacity: 1;
   letter-spacing: 0;
 }
 .summary-cards {
@@ -274,8 +325,10 @@ body {
 }
 
 .summary-card {
-  background: rgba(255,255,255,0.15);
+  background: var(--header-card);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
   border-radius: 16px;
   padding: 12px 16px;
   cursor: pointer;
@@ -284,19 +337,20 @@ body {
 
 .summary-card:hover {
   transform: translateY(-2px);
-  background: rgba(255,255,255,0.22);
+  background: var(--header-card-hover);
 }
 
 .summary-card.active {
-  background: rgba(255,255,255,0.24);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.55);
+  background: var(--header-card-active);
+  box-shadow: inset 0 0 0 1.5px var(--header-card-ring);
 }
-.summary-card.active .summary-card-label { opacity: 1; }
+.summary-card.active .summary-card-label { color: var(--on-header); }
 .summary-card.active .summary-card-value { font-weight: 800; }
 
 .summary-card-label {
   font-size: 12px;
-  opacity: 0.88;
+  font-weight: 600;
+  color: var(--on-header-muted);
   margin-bottom: 6px;
   display: flex;
   align-items: center;
@@ -306,18 +360,21 @@ body {
 .summary-card-value {
   font-size: 22px;
   font-weight: 700;
+  color: var(--on-header);
+  font-variant-numeric: tabular-nums;
 }
 
 .summary-card .unit {
   font-size: 12px;
   font-weight: 400;
-  opacity: 0.8;
+  color: var(--on-header-faint);
+  opacity: 1;
   margin-left: 4px;
 }
 
-.summary-card-value .net.income { color: #EAF6EC; }
-.summary-card-value .net.expense { color: #F8EDE9; }
-.summary-card-value .net-dir { font-size: 10px; font-weight: 600; letter-spacing: 0; opacity: .78; margin-right: 2px; }
+.summary-card-value .net.income { color: #F2FFF5; }
+.summary-card-value .net.expense { color: #FFF4F0; }
+.summary-card-value .net-dir { font-size: 10px; font-weight: 600; letter-spacing: 0; color: var(--on-header-faint); opacity: 1; margin-right: 2px; }
 
 /* 本月四资源净消耗汇总 */
 .monthly-row {
@@ -340,7 +397,7 @@ body {
   flex-shrink: 0;
 }
 .monthly-name { flex-shrink: 0; font-weight: 600; width: 40px; }
-.monthly-detail { flex: 1; opacity: 0.6; font-size: 11px; }
+.monthly-detail { flex: 1; color: var(--text-light); font-size: 12px; }
 .monthly-caption {
   font-size: 11px;
   color: var(--text-light);
@@ -349,9 +406,9 @@ body {
 }
 .monthly-net { font-weight: 600; }
 .monthly-net.surplus { color: var(--success); }
-.monthly-net.deficit { color: var(--warning); }
+.monthly-net.deficit { color: var(--warning-text); }
 .monthly-net.flat { color: var(--text-secondary); }
-.monthly-net .net-dir { font-size: 10px; opacity: .72; margin-right: 1px; }
+.monthly-net .net-dir { font-size: 11px; opacity: 1; margin-right: 1px; }
 
 /* Level Bar：压成一行，等级是背景信息，不抢首屏 */
 .level-bar {
@@ -410,7 +467,8 @@ body {
 
 .level-points {
   font-size: 10px;
-  opacity: 0.72;
+  color: var(--on-header-faint);
+  opacity: 1;
   flex-shrink: 0;
 }
 
@@ -475,6 +533,7 @@ body {
 }
 .section-head .section-title { margin-bottom: 0; }
 .text-btn {
+  position: relative;
   border: none;
   background: transparent;
   color: var(--primary);
@@ -485,7 +544,18 @@ body {
   cursor: pointer;
   white-space: nowrap;
 }
+/* 文本链视觉高度不变，热区补到 44px，避免小屏误触 */
+.text-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
 .text-btn:hover { text-decoration: underline; }
+.text-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 .recent-title-row {
   justify-content: space-between;
 }
@@ -701,6 +771,7 @@ body {
   margin-bottom: 10px;
 }
 .context-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -714,6 +785,12 @@ body {
   font-size: 12px;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
+}
+/* 34px 视觉高度，热区补到 44px */
+.context-chip::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
 }
 .context-chip:hover,
 .context-chip[aria-expanded="true"] { border-color: var(--primary); color: var(--primary); }
@@ -1364,14 +1441,14 @@ body {
 }
 .budget-pct { color: var(--text-secondary); font-weight: 600; }
 
-/* Toast：顶部轻提示，避免遮住底部表单与导航 */
+/* Toast：落在底部导航上方，避免遮挡 header 摘要与统计标题 */
 .toast {
   position: fixed;
-  top: calc(14px + env(safe-area-inset-top));
-  bottom: auto;
+  top: auto;
+  bottom: calc(var(--nav-height) + 18px + env(safe-area-inset-bottom));
   left: 50%;
-  transform: translate(-50%, -12px) scale(0.96);
-  background: rgba(28, 38, 32, 0.92);
+  transform: translate(-50%, 10px) scale(0.96);
+  background: rgba(28, 38, 32, 0.94);
   color: #fff;
   padding: 11px 20px;
   border-radius: 999px;
@@ -1558,10 +1635,20 @@ body.modal-open .bottom-nav { visibility: hidden; }
   content: '✓';
   position: absolute;
   top: 5px;
-  right: 8px;
-  color: var(--primary);
+  right: 5px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.28);
 }
 
 .theme-option-preview {
@@ -1686,8 +1773,8 @@ body.modal-open .bottom-nav { visibility: hidden; }
 }
 .report-entry-text { flex: 1; min-width: 0; }
 .report-entry-text b { display: block; font-size: 14px; font-weight: 700; }
-.report-entry-text small { display: block; font-size: 11px; color: color-mix(in srgb, var(--on-primary) 78%, transparent); margin-top: 2px; }
-.report-entry > .icon { color: color-mix(in srgb, var(--on-primary) 82%, transparent); }
+.report-entry-text small { display: block; font-size: 12px; opacity: 1; margin-top: 2px; }
+.report-entry > .icon { opacity: 0.9; }
 
 .growth-entry {
   width: 100%;
@@ -2543,6 +2630,26 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
     scroll-behavior: auto !important;
   }
 }
+
+/* 老 Android WebView / 微信内置浏览器：不支持 color-mix 时保住卡片底色与分隔线 */
+@supports not (color: color-mix(in srgb, #000 50%, #fff)) {
+  .monthly-row, .report-section, .zixing-card-row { border-bottom-color: var(--divider); }
+  .category-item.selected, .achievement-card.unlocked, .empty-cta,
+  .report-content .quote, .zixing-card { background: var(--bg); }
+  .category-icon, .record-icon, .achievement-badge-icon,
+  .budget-resource-icon, .settings-icon, .profile-level-card .level-badge {
+    background: var(--bg);
+    border-color: var(--divider);
+  }
+  .context-chip.is-custom { border-color: var(--primary); }
+  .theme-option.selected { box-shadow: 0 0 0 2px var(--primary-light); }
+  .report-entry { box-shadow: var(--shadow-soft); }
+  .nav-item.active .nav-item-icon { background: var(--bg); }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .summary-card { background: var(--header-card); }
+}
 </style>
 </head>
 <body>
@@ -2571,6 +2678,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 21h16"/></symbol>
   <symbol id="i-broom" viewBox="0 0 24 24"><path d="m14 4 6 6"/><path d="m11 7 6 6"/><path d="M12 13 5 20"/><path d="M5 20c-1-4 1-7 5-8"/><path d="M4 14h6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
@@ -2649,7 +2757,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
           <span id="timeChipLabel">现在</span>
         </button>
         <button type="button" class="context-chip" id="moreToggle" onclick="toggleRecordMore()" aria-expanded="false" aria-controls="recordMore">
-          <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-more"></use></svg>
+          <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-pin"></use></svg>
           <span id="moreToggleLabel">补记 / 地点</span>
         </button>
       </div>
@@ -2834,21 +2942,21 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
     <details class="settings-card animate-slide report-push-section">
       <summary class="settings-summary">
         <span class="settings-icon"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-bell"></use></svg></span>
-        <span class="section-title">记账报告推送</span>
-        <span class="settings-hint">仅本机</span>
+        <span class="section-title">记账提醒</span>
+        <span class="settings-hint">未接通知</span>
         <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
       </summary>
       <div class="settings-body">
-        <p class="settings-note">当前版本仅在本机保存推送偏好，修改后自动保存；暂不实际发送提醒，真实推送将在后续版本提供。</p>
+        <p class="settings-note">当前版本仅在本机保存提醒偏好；暂未接入系统通知，不会实际发送提醒。</p>
         <div class="push-item">
-          <span class="push-label">推送开关</span>
+          <span class="push-label">提醒开关</span>
           <label class="budget-toggle">
             <input type="checkbox" id="pushEnabled" onchange="togglePush(this.checked)">
             <span class="budget-toggle-slider"></span>
           </label>
         </div>
         <div class="push-item">
-          <span class="push-label">推送频率</span>
+          <span class="push-label">提醒频率</span>
           <select class="push-select" id="pushFrequency" onchange="updatePushFrequency(this.value)">
             <option value="daily">每日</option>
             <option value="weekly">每周</option>
@@ -2856,18 +2964,18 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
           </select>
         </div>
         <div class="push-item">
-          <span class="push-label">推送时间</span>
+          <span class="push-label">提醒时间</span>
           <input type="time" class="push-time-input" id="pushTime" value="20:00" onchange="savePushSettings()">
         </div>
         <div class="push-item" id="pushDayRow" style="display:none">
-          <span class="push-label">推送日期</span>
+          <span class="push-label">提醒日期</span>
           <select class="push-select" id="pushDay" onchange="savePushSettings()">
             <option value="1">1日</option><option value="15">15日</option><option value="28">28日</option>
           </select>
         </div>
         <div id="pushDayOfWeekRow" style="display:none">
           <div class="push-item">
-            <span class="push-label">推送星期</span>
+            <span class="push-label">提醒星期</span>
             <select class="push-select" id="pushDayOfWeek" onchange="savePushSettings()">
               <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
               <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="0">周日</option>
@@ -2881,7 +2989,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
       <summary class="settings-summary">
         <span class="settings-icon"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-cloud"></use></svg></span>
         <span class="section-title">云同步（可选）</span>
-        <span class="settings-hint" id="syncHint">未连接</span>
+        <span class="settings-hint" id="syncHint">未登录</span>
         <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
       </summary>
       <div class="settings-body">
@@ -2906,7 +3014,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
         </div>
         <div id="syncLoggedIn" style="display:none">
           <div class="push-item">
-            <span class="push-label">已连接</span>
+            <span class="push-label">已登录</span>
             <span id="syncWho" style="font-size:12px;color:var(--text-secondary);text-align:right"></span>
           </div>
           <div class="sync-actions">
@@ -4936,7 +5044,7 @@ function toggleVoiceInput() {
   recognition.start();
 }
 
-// ============ 推送设置 ============
+// ============ 提醒设置 ============
 function togglePush(enabled) {
   localStorage.setItem('xiushenji_pushEnabled', enabled);
   savePushSettings();
@@ -4957,7 +5065,7 @@ function savePushSettings() {
     dayOfWeek: document.getElementById('pushDayOfWeek').value
   };
   localStorage.setItem('xiushenji_pushSettings', JSON.stringify(settings));
-  showToast('推送设置已保存');
+  showToast('提醒设置已保存');
 }
 
 function loadPushSettings() {
@@ -5747,9 +5855,27 @@ function showToast(msg, action) {
     toast.appendChild(btn);
   }
   toast.classList.toggle('with-action', !!(action && action.label));
+  toast.style.bottom = '';
   toast.classList.add('show');
+  positionToast(toast);
   clearTimeout(toast._timeout);
   toast._timeout = setTimeout(hideToast, action && action.label ? 4000 : 2000);
+}
+
+// 短屏（如 320×568）底部留给 CTA 的间隙不足时，把 Toast 移到「记一笔」上方，
+// 正常屏仍落在底部导航上方；两种情况都不遮 header。
+function positionToast(toast) {
+  const submit = document.getElementById('submitBtn');
+  if (!submit) return;
+  const s = submit.getBoundingClientRect();
+  if (!s.height) return;
+  const nav = document.querySelector('.bottom-nav');
+  const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+  const gap = navTop - s.bottom;
+  const toastH = toast.offsetHeight || 42;
+  if (gap < toastH + 14) {
+    toast.style.bottom = Math.max(12, window.innerHeight - s.top + 10) + 'px';
+  }
 }
 
 function hideToast() {
@@ -6153,7 +6279,7 @@ function renderSyncCard() {
   if (!out || !inn || !status) return;
   const logged = !!syncState.token;
   const syncHint = document.getElementById('syncHint');
-  if (syncHint) syncHint.textContent = logged ? '已连接' : '未连接';
+  if (syncHint) syncHint.textContent = logged ? '已登录' : '未登录';
   out.style.display = logged ? 'none' : 'block';
   inn.style.display = logged ? 'block' : 'none';
   document.getElementById('syncServer').value = syncState.serverUrl;
