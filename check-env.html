@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>修身记 · 真机自检</title>
+<style>
+  :root { --bg:#F7F6F2; --card:#fff; --text:#2C3E2D; --muted:#8A8F8A; --ok:#27AE60; --bad:#E74C3C; --line:#E5E3DC; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:20px 16px 40px; background:var(--bg); color:var(--text);
+         font:15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:12px; }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .row:last-child { border-bottom:none; }
+  .row b { font-weight:600; text-align:right; word-break:break-all; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  button { width:100%; padding:12px; border-radius:12px; border:none; background:#5B8C85; color:#fff; font-size:15px; margin-top:6px; }
+  textarea { width:100%; height:150px; margin-top:10px; border-radius:12px; border:1px solid var(--line); padding:10px; font:12px/1.5 monospace; }
+  .hint { font-size:12px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+<h1>修身记 · 真机自检</h1>
+<div class="sub">在这台设备上打开，逐项点「开始检测」，把结果截图或复制，作为回归矩阵的一行记录。</div>
+
+<div class="card" id="result">
+  <div class="row"><span>检测状态</span><b id="status">未开始</b></div>
+</div>
+
+<button onclick="runAll()">开始检测</button>
+<textarea id="dump" readonly placeholder="检测完成后这里会生成可复制的文本"></textarea>
+<div class="hint">说明：自检只读写一个临时数据库 <code>xiushenji_selfcheck</code>，结束即删除，不碰你的记账数据。</div>
+
+<script>
+const rows = [];
+const dump = document.getElementById('dump');
+const resultBox = document.getElementById('result');
+
+function add(name, pass, value) {
+  rows.push({ name, pass, value: String(value) });
+}
+
+function render() {
+  const okCount = rows.filter(r => r.pass).length;
+  document.getElementById('status').innerHTML =
+    `<span class="${okCount === rows.length ? 'ok' : 'bad'}">${okCount}/${rows.length} 项通过</span>`;
+  resultBox.innerHTML = rows.map(r =>
+    `<div class="row"><span>${r.name}</span><b class="${r.pass ? 'ok' : 'bad'}">${r.pass ? '✅' : '❌'} ${escape(r.value)}</b></div>`
+  ).join('');
+}
+
+function escape(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function detectEnv() {
+  add('User-Agent', true, navigator.userAgent);
+  add('视口 / 像素比', true, `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`);
+  add('时区', true, Intl.DateTimeFormat().resolvedOptions().timeZone || '未知');
+  add('当前时间', true, new Date().toString());
+  add('安全上下文', window.isSecureContext, window.isSecureContext ? '是' : '否（file:// 属正常）');
+}
+
+function testLocalStorage() {
+  try {
+    const k = '__xiushenji_probe__';
+    localStorage.setItem(k, '1');
+    const ok = localStorage.getItem(k) === '1';
+    localStorage.removeItem(k);
+    add('localStorage 可写', ok, ok ? '正常' : '写入后读不到');
+  } catch (err) {
+    add('localStorage 可写', false, err.name + ': ' + err.message);
+  }
+}
+
+function testIndexedDBVersion2() {
+  return new Promise(resolve => {
+    if (!window.indexedDB) {
+      add('IndexedDB 可用', false, '不支持');
+      return resolve();
+    }
+    const DB = 'xiushenji_selfcheck';
+    let opened = false;
+    const req = indexedDB.open(DB, 2);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      const tx = e.target.transaction;
+      const oldVersion = e.oldVersion || 0;
+      let store;
+      if (oldVersion < 1) {
+        store = db.createObjectStore('records', { keyPath: 'id' });
+        store.createIndex('time', 'time');
+        store.createIndex('resourceType', 'resourceType');
+      } else {
+        store = tx.objectStore('records');
+      }
+      if (oldVersion < 2 && !store.indexNames.contains('type')) {
+        store.createIndex('type', 'type');
+      }
+    };
+    req.onsuccess = (e) => {
+      const db = e.target.result;
+      const hasStore = db.objectStoreNames.contains('records');
+      const tx = db.transaction('records', 'readonly');
+      const hasTypeIndex = tx.objectStore('records').indexNames.contains('type');
+      add('IndexedDB 打开 v2', true, `版本 ${db.version}`);
+      add('records 对象仓库', hasStore, hasStore ? '存在' : '缺失');
+      add('type 索引（v2 新增）', hasTypeIndex, hasTypeIndex ? '存在' : '缺失');
+      db.close();
+      const del = indexedDB.deleteDatabase(DB);
+      del.onsuccess = () => resolve();
+      del.onerror = () => resolve();
+      del.onblocked = () => resolve();
+      opened = true;
+    };
+    req.onerror = () => { add('IndexedDB 打开 v2', false, (req.error && req.error.name) || '失败'); resolve(); };
+    req.onblocked = () => { add('IndexedDB 打开 v2', false, '被其他页面阻塞'); resolve(); };
+    setTimeout(() => { if (!opened) { add('IndexedDB 打开 v2', false, '超时 3s'); resolve(); } }, 3000);
+  });
+}
+
+function testCapabilities() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  add('语音识别 SpeechRecognition', !!SR, SR ? '支持' : '不支持（按钮应降级置灰）');
+  add('Notification API', 'Notification' in window, 'Notification' in window ? Notification.permission : '不支持');
+  const cm = window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)');
+  add('CSS color-mix', !!cm, cm ? '支持' : '不支持（类别选中态背景会退化）');
+  const dvh = window.CSS && CSS.supports && CSS.supports('height', '100dvh');
+  add('CSS dvh', !!dvh, dvh ? '支持' : '不支持（底部安全区可能偏移）');
+  add('Pointer 事件', 'PointerEvent' in window, 'PointerEvent' in window ? '支持' : '不支持');
+  add('剪贴板 API', !!(navigator.clipboard && navigator.clipboard.writeText), navigator.clipboard ? '存在' : '不存在');
+}
+
+async function runAll() {
+  rows.length = 0;
+  document.getElementById('status').textContent = '检测中…';
+  detectEnv();
+  testLocalStorage();
+  testCapabilities();
+  await testIndexedDBVersion2();
+  render();
+  const summary = rows.map(r => `${r.pass ? 'PASS' : 'FAIL'}\t${r.name}\t${r.value}`).join('\n');
+  const os = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'iOS'
+    : /Android/.test(navigator.userAgent) ? 'Android'
+    : /Windows/.test(navigator.userAgent) ? 'Windows' : 'Other';
+  dump.value = `【修身记真机自检】${os} ${new Date().toISOString()}\n` + summary;
+}
+
+runAll();
+</script>
+</body>
+</html>

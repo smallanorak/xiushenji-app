@@ -1,0 +1,36 @@
+name: Bug report
+description: Something is broken or behaves differently from the docs
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the page, the action, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, viewport, and whether you were using cloud sync.
+      placeholder: "Edge 131 / Windows 11 / 375x667 / no sync"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open xiushenji-demo.html
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors or screenshots
+      description: Do not paste tokens, passwords, or real personal records.
+    validations:
+      required: false
