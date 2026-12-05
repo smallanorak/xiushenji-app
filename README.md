@@ -2,11 +2,27 @@
 
 > 给高压知识工作者的四资源账本：把金钱、时间、情感、精力放在同一本账里，少记一点，看清一点。
 
-[中文](README.md) · [English](README.en.md) · [产品口径](PRODUCT.md) · [回归清单](REGRESSION.md)
+[English](README.en.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [架构](docs/ARCHITECTURE.md)
+
+[![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
 
 ![修身记首页、统计页、我的页](docs/assets/hero.png)
 
 **不是又一个记账 App。** 它不追求把每一笔消费都记全，也不做社交、排行榜和游戏化打卡；它想解决的是：钱、时间、情绪、精力同时被消耗时，人很难看清自己到底透支在哪。
+
+> 本仓库只包含 H5 前端。云同步后端单独私有维护，不随本仓库发布；下面的 Demo 和本地运行都不需要后端。
+
+## 维护状态
+
+- **当前版本**：`v0.1.0`，可日常使用，仍在快速迭代。
+- **分支模型**：`main` 稳定可发布，`develop` 集成下一版本；详见 [`docs/BRANCHING.md`](docs/BRANCHING.md)。
+- **发布节奏**：按需发布，不承诺固定周期；版本和兼容性见 [`CHANGELOG.md`](CHANGELOG.md)。
+- **反馈入口**：使用问题去 Discussions，可复现 bug 去 Issues；安全问题和商业支持边界见 [`SUPPORT.md`](SUPPORT.md)。
+- **维护方式**：单人维护、公开路线图、release + tag；欢迎小步 PR，不接受大重写。
 
 ## 30 秒开始
 
@@ -14,7 +30,7 @@
 2. 第一次进入只选一个最想看清的资源，60 秒记下第一笔。
 3. 周末回到「统计」看四资源净消耗，或生成一份修身报告。
 
-> 在线 Demo：仓库公开并在 Settings → Pages 选择 GitHub Actions 后，访问 `https://smallanorak.github.io/xiushenji/`。当前仓库仍是 private，所以这个地址尚未对外生效。
+在线 Demo：`https://smallanorak.github.io/xiushenji-app/`。
 
 ## 它现在能做什么
 
@@ -22,9 +38,9 @@
 - **低门槛记录**：默认分类、情绪/精力默认数量、语音填金额、补记时间与地点。
 - **额度预警**：按周/月统计消耗，60% 预警、80% 危险，只提醒不拦截。
 - **修身报告**：数据汇总 + 古典语录 + 自省卡，适合写给自己，不适合炫耀。
-- **本地优先**：记录先写 IndexedDB，刷新不丢；登录云同步是可选增强。
+- **本地优先**：记录先写 IndexedDB，刷新不丢；没有后端也能完整使用。
 - **可带走的数据**：CSV 导入/导出，JSON 全量备份与恢复。
-- **克制的外观**：六套主题、暗色模式、移动端安全区与 44px 触控热区。
+- **克制的外观**：九套主题（青灰、暖秋、翠竹、水蓝、樱花粉、奶油黄、藕荷紫、暗夜、跟随系统）、移动端安全区与 44px 触控热区。
 
 ## 界面
 
@@ -54,39 +70,26 @@ constants-*.js           资源 / 分类 / 成就 / 语录常量
 core-*.js                纯逻辑：定点计算、成就、导入导出、迁移、同步映射
 store-db.js              IndexedDB 封装（DB v2，含升级分支）
 test-*.mjs               零依赖 Node 测试
-xiushenji-server/        Spring Boot 3 + MySQL/H2 可选后端
 scripts/build-pages.mjs  只打包前端 Demo 到 dist/，供 GitHub Pages 发布
 ```
 
-发布形态仍是单文件，但模块层的纯逻辑会被 Node 测试直接调用；两者的一致性由 `test-html-inline.mjs` 守住一部分。后续会把运行时也收敛到“源码模块 + 构建生成单文件”，避免长期双份逻辑。
+发布形态仍是单文件，但模块层的纯逻辑会被 Node 测试直接调用；两者的一致性由 `test-html-inline.mjs` 守住一部分。
 
-## 本地开发与测试
+## 本地测试
 
 ```bash
-# 前端：零依赖测试
 node run-tests.mjs
-
-# 后端：dev 档使用内存 H2，自动建表
-cd xiushenji-server
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
-mvn test
 ```
 
-云同步是可选的，默认关闭：
-
-1. 启动后端（默认 `http://localhost:8080`）。
-2. 「我的」→「云同步（可选）」→ 填服务器、账号、密码 → 注册或登录。
-3. 登录后单条记录自动补推；换设备点「立即同步」拉回远端记录。
-
-更完整的接口、部署与安全边界见 [`DEPLOY.md`](DEPLOY.md)、[`SECURITY.md`](SECURITY.md) 和 [`xiushenji-server/README.md`](xiushenji-server/README.md)。
+再打开 `xiushenji-demo.html`，在 320 / 375 / 430 宽度各走一遍「选资源 → 记一笔 → 看统计」。
 
 ## 当前边界
 
-- 云同步默认关闭；令牌在 localStorage，只适合自建/个人部署，公网托管前需要升级鉴权。
+- 本仓库没有后端；云同步入口保留，但未配置服务器时只使用本机数据。
 - 提醒设置目前只保存本机偏好，**没有接入系统通知**，不会真的发送提醒。
 - 报告和「智能分析」是规则引擎，不是大模型；接入 LLM 前不会对外称 AI 洞察。
 - 没有社区、排行榜、家庭账本、支付和银行直连。
-- 记录编辑/删除、回收站、CSV 导入导出、JSON 备份已可用；自动定时同步和跨设备删除墓碑仍在路线图。
+- JSON 备份是明文文件，恢复采用合并 + `clientId` 去重，不删除本机已有记录。
 
 ## 路线图
 
@@ -96,16 +99,18 @@ mvn test
 
 ## 贡献
 
-欢迎 issue、设计建议和真实使用反馈。开始前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+欢迎 issue、设计建议和真实使用反馈。开始前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。第一次贡献可以从 [`good first issue`](https://github.com/smallanorak/xiushenji-app/labels/good%20first%20issue) 开始。
 
 ## 文档
 
 - 产品口径：[`PRODUCT.md`](PRODUCT.md)
 - 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
-- 安全边界：[`SECURITY.md`](SECURITY.md)
-- 部署与运维：[`DEPLOY.md`](DEPLOY.md)
+- 路线图：[`ROADMAP.md`](ROADMAP.md)
+- 架构说明：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- 分支模型：[`docs/BRANCHING.md`](docs/BRANCHING.md)
+- 发布流程：[`docs/RELEASING.md`](docs/RELEASING.md)
 - 回归清单：[`REGRESSION.md`](REGRESSION.md)
-- 后端说明：[`xiushenji-server/README.md`](xiushenji-server/README.md)
+- 支持范围：[`SUPPORT.md`](SUPPORT.md)
 
 ## License
 
