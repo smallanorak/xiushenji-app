@@ -116,6 +116,7 @@
 | N-15 | 主题选中态 | 六套主题逐个切换 | 选中项右上角圆形勾选均可见，灰阶下仍能分辨 |
 | N-16 | 首次引导 | 清空 localStorage 与 IndexedDB 后首次打开；再选「精力」 | 只出现一次引导，四个资源选项完整；选完切到精力并聚焦金额，默认 30 点；记下首笔后刷新不再出现 |
 | N-17 | JSON 备份/恢复 | 导出备份 → 清空本机 → 导入同一文件两次 | 首次恢复记录/额度/成就/主题/提醒；第二次按 `clientId` 去重不重复；超过 5MB 或格式错误有明确提示；不覆盖本机已有记录 |
+| N-18 | 公开仓导出 | `node scripts/export-public.mjs --out dist-public` | 导出目录不含 `xiushenji-server`、`DEPLOY.md`、`.env.example`、`docker-compose.yml`、`sync-smoke.mjs`、`REVIEW*.md`；`node run-tests.mjs` 全绿；Pages 构建只有前端产物 |
 
 ---
 
@@ -136,6 +137,7 @@
 | 2026-12-04 | Windows + Edge 无头 + Node v22（P0/P1 落地批次） | 12/12 | — | 前端 9 测试全绿；a11y 22 项（含摘要卡 aria、资源 Tab 作用域、记录操作单 Escape）、320–720 六档 × 五页面无横向溢出、四 Tab/成就子页导航与滚动复位、首屏 430×932 header 160 / 375×667 header 131、375 与 430 截图复核通过；后端未改，未复跑 |
 | 2026-12-05 | Windows + Edge 无头 + Node v22（可读性收口批次） | 13/13 | — | 前端 9 测试全绿；摘要卡/数据文字/报告副文案对比度 73/73 ≥4.5:1（五套显式主题 × header 渐变两端）；触控/Toast/文案/主题勾选 24/24（含 320 短屏 Toast 避开 CTA）；a11y 22 项、320–720 六档 × 五页面、滚动与布局检查全过；320 极端金额四卡 58/58；后端未改，未复跑 |
 | 2026-12-05 | Windows + Edge 无头 + Node v22（首笔引导 / JSON 备份批次） | 15/15 | — | 前端 9 测试全绿；专项 `onboarding-backup-check.mjs` 13/13；a11y 22 项、对比度 73/73、触控/Toast/文案/主题 24/24、320–720 六档 × 五页面无横向溢出、320 极端金额四卡 58/58、滚动复位通过；README/Pages 仅脚手架未部署；真机与后端未复跑 |
+| 2026-12-05 | Windows + Node v22（公开仓导出批次） | 16/16 | — | `export-public.mjs` 导出 40 个顶层文件，未包含后端/部署/评审文件；导出目录 `node run-tests.mjs` 9 个测试全绿；`build-pages.mjs` 产物为 `index.html`、`check-env.html`、`.nojekyll` |
 |  |  |  |  |  |
 
 ---

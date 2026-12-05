@@ -32,6 +32,8 @@ logs/
 # 前端安装产物（若后续引入构建）
 node_modules/
 dist/
+dist-public/
+public-check/
 
 # 临时探针
 _syntax-check*.js

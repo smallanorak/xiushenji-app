@@ -18,6 +18,14 @@ jobs:
       # 原型是零依赖单文件，测试脚本也只用了 node:内置模块，不需要 npm install
       - name: run tests
         run: node run-tests.mjs
+      - name: verify public export has no backend
+        run: |
+          node scripts/export-public.mjs --out public-check
+          test ! -e public-check/xiushenji-server
+          test ! -e public-check/DEPLOY.md
+          test ! -e public-check/REVIEW4.md
+          cd public-check
+          node run-tests.mjs
 
   backend:
     name: 后端测试（Maven / JDK 17 + MySQL 8）

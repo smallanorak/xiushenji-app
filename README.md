@@ -101,6 +101,7 @@ mvn test
 ## 文档
 
 - 产品口径：[`PRODUCT.md`](PRODUCT.md)
+- 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
 - 安全边界：[`SECURITY.md`](SECURITY.md)
 - 部署与运维：[`DEPLOY.md`](DEPLOY.md)
 - 回归清单：[`REGRESSION.md`](REGRESSION.md)
