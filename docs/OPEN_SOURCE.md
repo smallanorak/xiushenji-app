@@ -51,8 +51,8 @@ git push
 
 分支模型：`main` 稳定可发布，`develop` 集成下一版本。发布流程见 `docs/RELEASING.md`。
 
-3. Pages 使用 **GitHub Actions**，由 `Deploy demo to GitHub Pages` 部署。
-4. Demo URL：`https://smallanorak.github.io/xiushenji-app/`；About、Topics 已设置，Social preview 用 `docs/assets/hero.png` 手动上传。
+3. Demo 部署：`http://www.nohub.site/xiushenji/`。
+4. About、Topics 已设置，Social preview 用 `docs/assets/hero.png` 手动上传。
 
 ## 公开前检查
 

@@ -5,7 +5,7 @@
 [中文](README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [Architecture](docs/ARCHITECTURE.md)
 
 [![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
-[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](http://www.nohub.site/xiushenji/)
 [![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
@@ -30,7 +30,7 @@
 2. Pick one resource you want to understand first, then record one entry in about a minute.
 3. Come back to Stats at the weekend, or generate a short self-review.
 
-Live demo: `https://smallanorak.github.io/xiushenji-app/`.
+Live demo: `http://www.nohub.site/xiushenji/`.
 
 ## What works today
 
@@ -40,7 +40,7 @@ Live demo: `https://smallanorak.github.io/xiushenji-app/`.
 - **Reflection report**: data summary, classical Chinese quotes and a private self-review card.
 - **Local-first**: records go to IndexedDB first and survive refresh; the app is complete without a backend.
 - **Data portability**: CSV import/export and full JSON backup/restore.
-- **Restrained UI**: six themes, dark mode, safe-area support and 44px touch targets.
+- **Restrained UI**: nine themes (ink green, warm autumn, bamboo, ocean, sakura pink, cream yellow, lilac, dark, system), safe-area support and 44px touch targets.
 
 ## Screens
 

@@ -5,7 +5,7 @@
 [English](README.en.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [架构](docs/ARCHITECTURE.md)
 
 [![CI](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml/badge.svg)](https://github.com/smallanorak/xiushenji-app/actions/workflows/ci.yml)
-[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](https://smallanorak.github.io/xiushenji-app/)
+[![Demo](https://img.shields.io/badge/demo-online-5B8C85)](http://www.nohub.site/xiushenji/)
 [![Release](https://img.shields.io/github/v/release/smallanorak/xiushenji-app?display_name=tag&sort=semver)](https://github.com/smallanorak/xiushenji-app/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5B8C85)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-5B8C85)](CONTRIBUTING.md)
@@ -30,7 +30,7 @@
 2. 第一次进入只选一个最想看清的资源，60 秒记下第一笔。
 3. 周末回到「统计」看四资源净消耗，或生成一份修身报告。
 
-在线 Demo：`https://smallanorak.github.io/xiushenji-app/`。
+在线 Demo：`http://www.nohub.site/xiushenji/`。
 
 ## 它现在能做什么
 
@@ -40,7 +40,7 @@
 - **修身报告**：数据汇总 + 古典语录 + 自省卡，适合写给自己，不适合炫耀。
 - **本地优先**：记录先写 IndexedDB，刷新不丢；没有后端也能完整使用。
 - **可带走的数据**：CSV 导入/导出，JSON 全量备份与恢复。
-- **克制的外观**：六套主题、暗色模式、移动端安全区与 44px 触控热区。
+- **克制的外观**：九套主题（青灰、暖秋、翠竹、水蓝、樱花粉、奶油黄、藕荷紫、暗夜、跟随系统）、移动端安全区与 44px 触控热区。
 
 ## 界面
 
