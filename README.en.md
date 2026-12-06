@@ -37,6 +37,7 @@ Live demo: `http://www.nohub.site/xiushenji/`.
 - **One ledger, four resources**: money, time, mood and energy share the same records, budgets, achievements and level model.
 - **Low-friction capture**: default categories, default amounts for mood/energy, voice amount input, optional backdating and location.
 - **Daily reflection slip**: deterministic for the date and the last 7 days of ledger state; one "do / avoid" line for each resource, using classical imagery as a self-check prompt, not a prediction.
+- **Birth chart (BaZi)**: enter birth date, time and birthplace; the app applies solar terms and true solar time, then shows the four pillars, five-element counts, hidden stems and a simplified day-master strength reference. Traditional calendar display only, with no fortune, wealth, health or investment claims.
 - **Budget warnings**: weekly/monthly consumption with 60% / 80% thresholds; advisory, never blocking.
 - **Reflection report**: data summary, classical Chinese quotes and a private self-review card.
 - **Local-first**: records go to IndexedDB first and survive refresh; the app is complete without a backend.
@@ -68,7 +69,7 @@ Three design constraints:
 ```text
 xiushenji-demo.html      Single-file H5 prototype: UI + state + IndexedDB
 constants-*.js           Resource / category / achievement / quote constants
-core-*.js                Pure logic: decimal math, achievements, import/export, migration
+core-*.js                Pure logic: decimal math, achievements, import/export, migration, daily slip, BaZi
 store-db.js              IndexedDB wrapper (DB v2, with upgrade branches)
 test-*.mjs               Zero-dependency Node tests
 scripts/build-pages.mjs  Packages only the frontend demo into dist/ for GitHub Pages
@@ -90,6 +91,7 @@ Then open `xiushenji-demo.html` and walk through “pick a resource → record o
 - Reminder settings save local preferences only. **No system notification is delivered yet.**
 - Reports and “smart analysis” are rule-based, not LLM-generated.
 - No community, leaderboard, family ledger, payments or bank connections.
+- The BaZi chart only displays the four pillars, five-element counts and a simplified day-master reference. It makes no fortune, wealth, health or investment claims; birth data stays on the local device and is excluded from CSV, cloud sync and full JSON backup.
 - JSON backup is plaintext; restore merges by `clientId` and does not delete existing local records.
 
 ## Roadmap
