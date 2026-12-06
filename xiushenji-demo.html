@@ -946,13 +946,87 @@ body {
 .bazi-bar-count { color: var(--text-light); font-size: 10px; text-align: right; }
 .bazi-daymaster {
   margin-top: 14px;
-  padding: 11px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--divider));
   background: color-mix(in srgb, var(--primary) 5%, var(--card-bg));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
 }
 .bazi-daymaster-main { color: var(--text); font-size: 13px; font-weight: 600; }
-.bazi-daymaster-note { color: var(--text-light); font-size: 10px; line-height: 1.5; margin-top: 3px; }
+.bazi-daymaster-meta { color: var(--text-light); font-size: 10px; }
+.bazi-hint {
+  position: relative;
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--divider);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-light);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+.bazi-hint::before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+}
+.bazi-hint:hover, .bazi-hint:focus { color: var(--primary); border-color: var(--primary); outline: none; }
+.bazi-hint-tip {
+  position: absolute;
+  right: -4px;
+  bottom: calc(100% + 10px);
+  width: min(240px, calc(100vw - 92px));
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--divider);
+  background: var(--card-bg);
+  box-shadow: 0 6px 18px var(--shadow);
+  color: var(--text-secondary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s;
+  z-index: 3;
+  pointer-events: none;
+}
+.bazi-hint-tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  background: var(--card-bg);
+  border-right: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+  transform: rotate(45deg);
+}
+.bazi-hint:hover .bazi-hint-tip,
+.bazi-hint:focus .bazi-hint-tip { opacity: 1; visibility: visible; transform: none; }
+@media (hover: none) {
+  .bazi-hint { cursor: pointer; }
+}
 .bazi-today {
   margin-top: 10px;
   color: var(--text-secondary);
@@ -5077,8 +5151,9 @@ function baziResultHtml(profile) {
       <div class="bazi-today">${missing}</div>
     </div>
     <div class="bazi-daymaster">
-      <div class="bazi-daymaster-main">日主：${result.dayMaster.stem}${result.dayMaster.elementName} · 简化参考 ${result.dayMaster.strength.label}</div>
-      <div class="bazi-daymaster-note">${result.dayMaster.strength.note}；月令 ${result.monthJie} 后，${p.month.branch}月。强弱只看明字与月令权重，不等同于专业命理判断。</div>
+      <span class="bazi-daymaster-main">日主：${result.dayMaster.stem}${result.dayMaster.elementName} · ${result.dayMaster.strength.label}</span>
+      <span class="bazi-daymaster-meta">月令 ${p.month.branch}月</span>
+      <button type="button" class="bazi-hint" aria-label="日主强弱口径说明">i<span class="bazi-hint-tip" role="tooltip">${result.dayMaster.strength.note}；月令 ${result.monthJie} 后，${p.month.branch}月。强弱只看明字与月令权重，不等同于专业命理判断。</span></button>
     </div>
     <div class="bazi-today">今日干支：${result.today.year}年 ${result.today.month}月 ${result.today.day}日（历法对照，不作吉凶判断）</div>
     <div class="bazi-actions">
