@@ -8,6 +8,7 @@ import { QUICK_TAGS as MODULE_QUICK_TAGS } from './core-quick.js';
 import { DB_VERSION_CURRENT, LOCAL_SCHEMA_CURRENT } from './core-migrate.js';
 import { parseAmount as moduleParseAmount } from './core-math.js';
 import { buildReportSummary as moduleReportSummary } from './core-report.js';
+import { buildDailyFortune as moduleDailyFortune, FORTUNE_DISCLAIMER as moduleFortuneDisclaimer } from './core-fortune.js';
 import {
   toRecordTime as moduleRecordTime, toApiPayload as modulePayload,
   fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote,
@@ -49,7 +50,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, RESOURCE_KEYS, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, syncState, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions, buildReportSummary, recordInScope, dataScopeOwner };',
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, RESOURCE_KEYS, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, syncState, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions, buildReportSummary, recordInScope, dataScopeOwner, buildDailyFortune, FORTUNE_DISCLAIMER };',
   sandbox
 );
 const inline = sandbox.__inline;
@@ -265,5 +266,35 @@ inline.renderSyncCard();
 assert.equal(getEl('syncLoggedOut').style.display, 'block');
 assert.equal(getEl('syncLoggedIn').style.display, 'none');
 assert.ok(getEl('syncStatus').textContent.includes('仅存本机'), '未登录必须明确告知记录只在本地');
+
+// 12. 今日修身签：页面内实现必须与 core-fortune.js 同口径，且四资源齐全
+const fortuneFixture = [
+  { resourceType: 'money', type: 'expense', amount: 35, time: new Date(2026, 11, 4, 12, 0, 0) },
+  { resourceType: 'money', type: 'expense', amount: 20, time: new Date(2026, 11, 3, 12, 0, 0) },
+  { resourceType: 'money', type: 'expense', amount: 18, time: new Date(2026, 11, 2, 12, 0, 0) },
+  { resourceType: 'time', type: 'expense', amount: 2, time: new Date(2026, 11, 4, 12, 0, 0) },
+  { resourceType: 'time', type: 'income', amount: 3, time: new Date(2026, 11, 3, 12, 0, 0) },
+  { resourceType: 'time', type: 'income', amount: 2, time: new Date(2026, 11, 2, 12, 0, 0) },
+  { resourceType: 'energy', type: 'expense', amount: 10, time: new Date(2026, 11, 4, 12, 0, 0) },
+  { resourceType: 'energy', type: 'income', amount: 20, time: new Date(2026, 11, 3, 12, 0, 0) }
+];
+const fortuneArgs = {
+  date: new Date(2026, 11, 6, 9, 0, 0),
+  records: fortuneFixture,
+  budgets: [{ resourceType: 'money', limit: 5000, used: 1200, enabled: true }],
+  owner: 'u1',
+  resourceMeta: inline.RESOURCE_META
+};
+const inlineFortune = inline.buildDailyFortune(fortuneArgs);
+const moduleFortune = moduleDailyFortune(fortuneArgs);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inlineFortune)),
+  JSON.parse(JSON.stringify(moduleFortune)),
+  '今日修身签两份实现不一致'
+);
+assert.equal(inline.FORTUNE_DISCLAIMER, moduleFortuneDisclaimer);
+assert.equal(inlineFortune.resources.length, 4, '今日修身签必须覆盖四资源');
+assert.equal(inlineFortune.resources.find(item => item.type === 'money').tone, 'consume');
+assert.equal(inlineFortune.resources.find(item => item.type === 'emotion').tone, 'empty');
 
 console.log('✅ html-inline 一致性测试通过');

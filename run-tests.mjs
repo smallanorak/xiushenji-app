@@ -7,6 +7,7 @@ import './test-core-import.mjs';
 import './test-core-quick.mjs';
 import './test-core-migrate.mjs';
 import './test-core-sync.mjs';
+import './test-core-fortune.mjs';
 import './test-html-inline.mjs';
 import './test-theme-contrast.mjs';
 console.log('\n🎉 全部测试通过');

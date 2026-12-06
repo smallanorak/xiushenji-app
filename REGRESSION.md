@@ -117,6 +117,7 @@
 | N-16 | 首次引导 | 清空 localStorage 与 IndexedDB 后首次打开；再选「精力」 | 只出现一次引导，四个资源选项完整；选完切到精力并聚焦金额，默认 30 点；记下首笔后刷新不再出现 |
 | N-17 | JSON 备份/恢复 | 导出备份 → 清空本机 → 导入同一文件两次 | 首次恢复记录/额度/成就/主题/提醒；第二次按 `clientId` 去重不重复；超过 5MB 或格式错误有明确提示；不覆盖本机已有记录 |
 | N-18 | 公开仓导出 | `node scripts/export-public.mjs --out dist-public` | 导出目录不含 `xiushenji-server`、`DEPLOY.md`、`.env.example`、`docker-compose.yml`、`sync-smoke.mjs`、`REVIEW*.md`；`node run-tests.mjs` 全绿；Pages 构建只有前端产物 |
+| N-19 | 今日修身签 | 同一天连续刷新；新增当天记录后再刷新；清空近 7 日记录 | 当天主题不因刷新变化；新增当天记录不立即换签；四资源「宜 / 忌」齐全；免责声明可见；records / budgets / progress 不被写入 |
 
 ---
 
