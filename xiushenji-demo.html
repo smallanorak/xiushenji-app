@@ -703,6 +703,139 @@ body {
   flex-shrink: 0;
 }
 
+/* Daily Sign：每日自省提示，强调阅读而不强调占卜 */
+.daily-sign {
+  position: relative;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 9%, var(--card-bg)), var(--card-bg) 62%);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--divider));
+  border-radius: 20px;
+  padding: 18px 18px 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px var(--shadow);
+  overflow: hidden;
+}
+.daily-sign-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.daily-sign-headtext { min-width: 0; }
+.daily-sign-kicker {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.daily-sign-title {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 4px 0 3px;
+}
+.daily-sign-source {
+  color: var(--text-light);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.daily-sign-seal {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 10px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+.daily-sign-quote {
+  margin: 13px 0 9px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.daily-sign-reading {
+  margin: 0 0 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.daily-sign-resources { margin-top: 2px; }
+.daily-sign-resource {
+  padding: 9px 0 8px;
+  border-top: 1px dashed var(--divider);
+}
+.daily-sign-resource-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.daily-sign-resource-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.daily-sign-resource-name .icon { color: var(--primary); flex-shrink: 0; }
+.daily-sign-tone {
+  color: var(--text-light);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.daily-sign-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.daily-sign-mark {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.daily-sign-action.yi .daily-sign-mark {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--card-bg));
+}
+.daily-sign-action.ji .daily-sign-mark {
+  color: var(--warning-text);
+  background: color-mix(in srgb, var(--warning-text) 12%, var(--card-bg));
+}
+.daily-sign-note {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--divider);
+  color: var(--text-light);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 /* Quick Record */
 .quick-record {
   background: var(--card-bg);
@@ -2810,6 +2943,10 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
   .theme-option.selected { box-shadow: 0 0 0 2px var(--primary-light); }
   .report-entry { box-shadow: var(--shadow-soft); }
   .nav-item.active .nav-item-icon { background: var(--bg); }
+  .daily-sign { background: var(--card-bg); border-color: var(--divider); }
+  .daily-sign-seal,
+  .daily-sign-action.yi .daily-sign-mark,
+  .daily-sign-action.ji .daily-sign-mark { background: var(--bg); }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -2940,6 +3077,9 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
       </div>
       <div class="field-error" id="recordError" role="alert"></div>
     </div>
+
+    <!-- Daily Sign：按日期 + 近 7 日账本状态生成，本地确定性，不参与流水/额度/成就 -->
+    <section class="daily-sign animate-slide" id="dailySignCard" aria-labelledby="dailySignTitle"></section>
 
     <!-- Budget：默认收起，只保留一行摘要 -->
     <details class="budget-section animate-slide">
@@ -3162,7 +3302,7 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
         <div id="syncLoggedOut">
           <div class="push-item">
             <span class="push-label">服务器</span>
-            <input class="sync-input" id="syncServer" placeholder="http://localhost:8080" autocomplete="off">
+            <input class="sync-input" id="syncServer" placeholder="https://www.nohub.site/xj" autocomplete="off">
           </div>
           <div class="push-item">
             <span class="push-label">账号</span>
@@ -3468,6 +3608,258 @@ function iconSvg(name, size = 18, className = '') {
   return `<svg class="icon ${className}" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 }
 
+// core-fortune.js —— 今日修身签：日期 + 近 7 日账本状态 -> 稳定的每日自省提示。
+// 这不是预测，也不使用随机数；同一天、同一账本状态必须得到同一结果。
+
+const FORTUNE_DISCLAIMER = '文化娱乐与自我提醒，不构成预测或决策建议。';
+
+const FORTUNE_THEMES = [
+  {
+    id: 'qian',
+    name: '乾 · 自强不息',
+    quote: '天行健，君子以自强不息。',
+    source: '《周易·乾》',
+    reading: '今日先把力气用在能持续推进的一件事上，不急着证明给谁看。'
+  },
+  {
+    id: 'kun',
+    name: '坤 · 厚德载物',
+    quote: '地势坤，君子以厚德载物。',
+    source: '《周易·坤》',
+    reading: '今日宜承接，不宜硬扛；把该做的事稳住，就是进展。'
+  },
+  {
+    id: 'qian2',
+    name: '谦 · 卑以自牧',
+    quote: '谦谦君子，卑以自牧也。',
+    source: '《周易·谦》',
+    reading: '今日把姿态放低一点，先听清楚，再表达。'
+  },
+  {
+    id: 'fu',
+    name: '复 · 不远而复',
+    quote: '不远复，无祗悔，元吉。',
+    source: '《周易·复》',
+    reading: '今日若走偏了，不必自责到底；回到下一步就好。'
+  },
+  {
+    id: 'heng',
+    name: '恒 · 立不易方',
+    quote: '君子以立不易方。',
+    source: '《周易·恒》',
+    reading: '今日不求快，求不断；把一件小事再做一遍。'
+  },
+  {
+    id: 'sun',
+    name: '损 · 惩忿窒欲',
+    quote: '君子以惩忿窒欲。',
+    source: '《周易·损》',
+    reading: '今日宜做减法：少一点冲动，少一点无谓的消耗。'
+  },
+  {
+    id: 'yi',
+    name: '益 · 见善则迁',
+    quote: '君子以见善则迁，有过则改。',
+    source: '《周易·益》',
+    reading: '今日看见可改之处，就改一小步，不等到万事俱备。'
+  },
+  {
+    id: 'jiji',
+    name: '既济 · 思患豫防',
+    quote: '君子以思患而豫防之。',
+    source: '《周易·既济》',
+    reading: '今日顺的时候，先想一步风险；把收尾做好。'
+  },
+  {
+    id: 'xueer',
+    name: '学而 · 三省吾身',
+    quote: '吾日三省吾身：为人谋而不忠乎？与朋友交而不信乎？传不习乎？',
+    source: '《论语·学而》',
+    reading: '今日留一点时间反省：哪里用力过猛，哪里其实可以放下。'
+  },
+  {
+    id: 'zhizhi',
+    name: '知止 · 定静安虑',
+    quote: '知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。',
+    source: '《大学》',
+    reading: '今日先定边界，再谈效率；知道停在哪里，心才定。'
+  },
+  {
+    id: 'shendu',
+    name: '慎独 · 君子慎其独',
+    quote: '故君子必慎其独也。',
+    source: '《大学》',
+    reading: '今日没人看见的时候，也按自己的标准做一件小事。'
+  },
+  {
+    id: 'fanqiu',
+    name: '反求 · 行有不得',
+    quote: '行有不得者，皆反求诸己。',
+    source: '《孟子·离娄上》',
+    reading: '今日遇事先回到自己：能改的改，不能改的放下。'
+  }
+];
+
+const RESOURCE_ORDER = ['money', 'time', 'emotion', 'energy'];
+
+const DEFAULT_RESOURCE_META = {
+  money: { name: '金钱', icon: 'money', color: '#B45F4D' },
+  time: { name: '时间', icon: 'time', color: '#4B6F8F' },
+  emotion: { name: '情感', icon: 'emotion', color: '#7B6884' },
+  energy: { name: '精力', icon: 'energy', color: '#5C7A5B' }
+};
+
+const TONE_LABELS = {
+  empty: '近 7 日未记',
+  consume: '消耗偏多',
+  nourish: '积蓄偏多',
+  steady: '收支相持'
+};
+
+const FORTUNE_ACTIONS = {
+  money: {
+    empty: { yi: '先记一笔最小的支出，让钱的去向有迹可循', ji: '等月底再凭记忆补账' },
+    consume: { yi: '把想买的东西放进清单，隔一晚再决定', ji: '用“已经花了”给自己继续加码' },
+    nourish: { yi: '把结余的一小部分转入储蓄或备用', ji: '把余量当成可以随手花掉的奖励' },
+    steady: { yi: '核对一笔固定支出，看看能否少一点', ji: '因为金额不大就忽略不计' }
+  },
+  time: {
+    empty: { yi: '给今天留 20 分钟，只做一件要紧事', ji: '把时间全交给临时消息' },
+    consume: { yi: '砍掉一件可做可不做的事', ji: '用忙碌填满所有空隙' },
+    nourish: { yi: '把高效时段留给最重要的一件事', ji: '用效率感替代真正的进展' },
+    steady: { yi: '按重要程度排出今天的三件事', ji: '被消息牵着走' }
+  },
+  emotion: {
+    empty: { yi: '写下一句此刻的感受，不急着评判', ji: '把情绪压到看不见的地方' },
+    consume: { yi: '把难受写成事实，再写一句需要', ji: '反复回放让你消耗的场景' },
+    nourish: { yi: '把这份好心情分一点给身边的人', ji: '担心好状态随时会消失' },
+    steady: { yi: '给情绪一个名字，再决定要不要回应', ji: '把平静当成没有问题' }
+  },
+  energy: {
+    empty: { yi: '先睡够，再谈效率', ji: '靠咖啡和意志硬撑' },
+    consume: { yi: '留一段真正的休息，不刷屏', ji: '透支后再用刺激补回来' },
+    nourish: { yi: '趁着充沛，先做最难的一件事', ji: '一口气排满，不留恢复空间' },
+    steady: { yi: '在还有余力时停下来十分钟', ji: '等到耗尽才休息' }
+  }
+};
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function localDateKey(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
+// FNV-1a 32 位：只用于稳定挑选签文，不用于安全场景。
+function hashString(input) {
+  const str = String(input);
+  let hash = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function startOfLocalDay(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function summarizeWindow(records, now) {
+  const end = startOfLocalDay(now);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 7);
+  const summary = {};
+  RESOURCE_ORDER.forEach(type => {
+    summary[type] = {
+      count: 0,
+      expenseCount: 0,
+      incomeCount: 0,
+      expenseAmount: 0,
+      incomeAmount: 0
+    };
+  });
+
+  (Array.isArray(records) ? records : []).forEach(record => {
+    if (!record || record.demo || record.deletedAt) return;
+    const type = record.resourceType;
+    if (!summary[type] || (record.type !== 'expense' && record.type !== 'income')) return;
+    const time = new Date(record.time).getTime();
+    if (!isFinite(time) || time < start.getTime() || time >= end.getTime()) return;
+    const amount = Number(record.amount);
+    if (!isFinite(amount) || amount <= 0) return;
+    const row = summary[type];
+    row.count += 1;
+    if (record.type === 'expense') {
+      row.expenseCount += 1;
+      row.expenseAmount += amount;
+    } else {
+      row.incomeCount += 1;
+      row.incomeAmount += amount;
+    }
+  });
+
+  return summary;
+}
+
+function toneOf(type, row, budgets) {
+  if (!row || row.count === 0) return 'empty';
+
+  // 金钱额外看额度：接近上限时，比“笔数”更值得提示。
+  if (type === 'money' && Array.isArray(budgets)) {
+    const budget = budgets.find(item => item && item.resourceType === 'money' && item.enabled && Number(item.limit) > 0);
+    if (budget && Number(budget.used) / Number(budget.limit) >= 0.8) return 'consume';
+  }
+
+  if (row.expenseCount >= 2 && row.expenseCount >= row.incomeCount * 2) return 'consume';
+  if (row.incomeCount > row.expenseCount) return 'nourish';
+  return 'steady';
+}
+
+function buildDailyFortune(options) {
+  const opts = options || {};
+  const now = opts.date instanceof Date ? opts.date : new Date(opts.date || Date.now());
+  const meta = opts.resourceMeta || DEFAULT_RESOURCE_META;
+  const budgets = Array.isArray(opts.budgets) ? opts.budgets : [];
+  const summary = summarizeWindow(opts.records, now);
+
+  const resources = RESOURCE_ORDER.map(type => {
+    const row = summary[type];
+    const tone = toneOf(type, row, budgets);
+    const actions = FORTUNE_ACTIONS[type][tone];
+    const resource = meta[type] || DEFAULT_RESOURCE_META[type];
+    return {
+      type,
+      name: resource.name,
+      icon: resource.icon,
+      color: resource.color,
+      tone,
+      toneLabel: TONE_LABELS[tone],
+      yi: actions.yi,
+      ji: actions.ji
+    };
+  });
+
+  const signature = resources.map(item => item.type + ':' + item.tone).join('|');
+  const seed = hashString(localDateKey(now) + '|' + String(opts.owner || 'guest') + '|' + signature);
+  const theme = FORTUNE_THEMES[seed % FORTUNE_THEMES.length];
+
+  return {
+    dateKey: localDateKey(now),
+    theme: {
+      id: theme.id,
+      name: theme.name,
+      quote: theme.quote,
+      source: theme.source,
+      reading: theme.reading
+    },
+    resources,
+    disclaimer: FORTUNE_DISCLAIMER
+  };
+}
 const CATEGORIES = {
   money: {
     expense: [
@@ -4002,6 +4394,44 @@ function updateAllUI() {
   updateAllAchievementsPage();
   updateProfilePage();
   updateBudgetEditList();
+  renderDailySign();
+}
+
+// 今日修身签：只读当前账本，不写入任何状态；同一天同一账本得到稳定结果。
+function renderDailySign() {
+  const el = document.getElementById('dailySignCard');
+  if (!el || typeof buildDailyFortune !== 'function') return;
+  const fortune = buildDailyFortune({
+    date: new Date(),
+    records: realRecords(),
+    budgets: state.budgets,
+    owner: dataScopeOwner(),
+    resourceMeta: RESOURCE_META
+  });
+  const rows = fortune.resources.map(item => `
+    <div class="daily-sign-resource">
+      <div class="daily-sign-resource-head">
+        <span class="daily-sign-resource-name">${iconSvg(item.icon, 14)}${escapeHtml(item.name)}</span>
+        <span class="daily-sign-tone">${escapeHtml(item.toneLabel)}</span>
+      </div>
+      <div class="daily-sign-action yi"><span class="daily-sign-mark">宜</span><span>${escapeHtml(item.yi)}</span></div>
+      <div class="daily-sign-action ji"><span class="daily-sign-mark">忌</span><span>${escapeHtml(item.ji)}</span></div>
+    </div>
+  `).join('');
+  el.innerHTML = `
+    <div class="daily-sign-head">
+      <div class="daily-sign-headtext">
+        <div class="daily-sign-kicker">今日修身签</div>
+        <div class="daily-sign-title" id="dailySignTitle">${escapeHtml(fortune.theme.name)}</div>
+        <div class="daily-sign-source">${escapeHtml(fortune.theme.source)} · ${escapeHtml(fortune.dateKey)}</div>
+      </div>
+      <div class="daily-sign-seal" aria-hidden="true">修</div>
+    </div>
+    <blockquote class="daily-sign-quote">${escapeHtml(fortune.theme.quote)}</blockquote>
+    <p class="daily-sign-reading">${escapeHtml(fortune.theme.reading)}</p>
+    <div class="daily-sign-resources">${rows}</div>
+    <p class="daily-sign-note">${escapeHtml(fortune.disclaimer)}</p>
+  `;
 }
 
 function updateSummaryCards() {
@@ -6343,9 +6773,18 @@ const SYNC_PAGE_SIZE = 100;
 const syncInFlight = new Map();
 let syncRunning = false;
 
+// 默认同步地址：线上部署时走同源 /xj（nginx 反代到后端），
+// 本地双击打开（file://）则回退到本地开发端口，避免 origin 为 null。
+function defaultServerUrl() {
+  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) {
+    return location.origin + '/xj';
+  }
+  return 'http://localhost:8080';
+}
+
 function defaultSyncState() {
   return {
-    serverUrl: 'http://localhost:8080', token: '', nickname: '', username: '',
+    serverUrl: defaultServerUrl(), token: '', nickname: '', username: '',
     lastOwner: '',       // 退出后清空，回到 guest；账号数据仍按 owner 存本机，重新登录恢复
     pendingDeletes: [], lastSyncAt: 0,
     pendingOwner: '',      // 待重试删除所属的账号，防止把 A 的删除请求发到 B
@@ -6355,14 +6794,23 @@ function defaultSyncState() {
   };
 }
 
+// 旧版本会把 http://localhost:8080 写进 localStorage。在线上打开时这个地址必然不可达，
+// 因此检测到回环地址就自动迁到当前站点的同源地址，用户无需手动改设置。
+function migrateStoredServerUrl(stored, fallback) {
+  const isLoopback = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(String(stored || ''));
+  const onHttp = typeof location !== 'undefined' && /^https?:$/.test(location.protocol);
+  return (isLoopback && onHttp) ? fallback : stored;
+}
+
 function loadSyncState() {
   const base = defaultSyncState();
   try {
     const raw = localStorage.getItem(SYNC_KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw) || {};
+    const storedServer = typeof parsed.serverUrl === 'string' && parsed.serverUrl ? parsed.serverUrl : base.serverUrl;
     return {
-      serverUrl: typeof parsed.serverUrl === 'string' && parsed.serverUrl ? parsed.serverUrl : base.serverUrl,
+      serverUrl: migrateStoredServerUrl(storedServer, base.serverUrl),
       token: typeof parsed.token === 'string' ? parsed.token : '',
       nickname: parsed.nickname || '',
       username: parsed.username || '',

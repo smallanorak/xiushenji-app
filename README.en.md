@@ -36,6 +36,7 @@ Live demo: `http://www.nohub.site/xiushenji/`.
 
 - **One ledger, four resources**: money, time, mood and energy share the same records, budgets, achievements and level model.
 - **Low-friction capture**: default categories, default amounts for mood/energy, voice amount input, optional backdating and location.
+- **Daily reflection slip**: deterministic for the date and the last 7 days of ledger state; one "do / avoid" line for each resource, using classical imagery as a self-check prompt, not a prediction.
 - **Budget warnings**: weekly/monthly consumption with 60% / 80% thresholds; advisory, never blocking.
 - **Reflection report**: data summary, classical Chinese quotes and a private self-review card.
 - **Local-first**: records go to IndexedDB first and survive refresh; the app is complete without a backend.
