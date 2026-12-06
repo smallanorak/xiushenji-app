@@ -835,6 +835,142 @@ body {
   font-size: 10px;
   line-height: 1.5;
 }
+.daily-sign-bazi-link {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px dashed color-mix(in srgb, var(--primary) 35%, var(--divider));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+/* 生辰排盘：传统历法展示，视觉上克制，不做吉凶暗示 */
+.bazi-sheet { max-height: 90vh; }
+.bazi-intro {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.bazi-form { display: grid; gap: 10px; }
+.bazi-field { display: grid; gap: 4px; }
+.bazi-field > span { color: var(--text-light); font-size: 11px; }
+.bazi-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  border: 2px solid var(--divider);
+  border-radius: 9px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+}
+.bazi-input:focus { border-color: var(--primary); }
+.bazi-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bazi-form-note {
+  color: var(--text-light);
+  font-size: 10px;
+  line-height: 1.55;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.bazi-actions { display: flex; gap: 8px; margin-top: 12px; }
+.bazi-actions .modal-btn { margin-top: 0; flex: 1; }
+.bazi-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+.bazi-kicker { color: var(--primary); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+.bazi-title {
+  margin: 3px 0 2px;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.bazi-sub { color: var(--text-light); font-size: 10px; line-height: 1.5; }
+.bazi-seal {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  font-family: var(--font-serif); font-size: 19px; font-weight: 700;
+}
+.bazi-pillar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bazi-pillar {
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  padding: 8px 5px 7px;
+  background: var(--bg);
+  text-align: center;
+  min-width: 0;
+}
+.bazi-pillar-label { color: var(--text-light); font-size: 10px; }
+.bazi-pillar-chars { display: flex; justify-content: center; gap: 1px; margin: 4px 0 2px; }
+.bazi-stem, .bazi-branch { font-family: var(--font-serif); font-size: 23px; line-height: 1.15; font-weight: 700; }
+.bazi-pillar-elements { color: var(--text-secondary); font-size: 10px; }
+.bazi-pillar-hidden {
+  margin-top: 3px;
+  color: var(--text-light);
+  font-size: 9px;
+  line-height: 1.35;
+  min-height: 24px;
+}
+.bazi-section { margin-top: 14px; }
+.bazi-section-title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  color: var(--text); font-size: 12px; font-weight: 700;
+  margin-bottom: 7px;
+}
+.bazi-section-title small { color: var(--text-light); font-weight: 400; font-size: 10px; }
+.bazi-bars { display: grid; gap: 6px; }
+.bazi-bar-row { display: grid; grid-template-columns: 22px 1fr 24px; align-items: center; gap: 7px; }
+.bazi-bar-name { color: var(--text-secondary); font-size: 11px; }
+.bazi-bar-track { display: block; height: 7px; border-radius: 999px; background: var(--divider); overflow: hidden; }
+.bazi-bar-fill { display: block; height: 100%; border-radius: inherit; }
+.bazi-bar-count { color: var(--text-light); font-size: 10px; text-align: right; }
+.bazi-daymaster {
+  margin-top: 14px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--divider));
+  background: color-mix(in srgb, var(--primary) 5%, var(--card-bg));
+}
+.bazi-daymaster-main { color: var(--text); font-size: 13px; font-weight: 600; }
+.bazi-daymaster-note { color: var(--text-light); font-size: 10px; line-height: 1.5; margin-top: 3px; }
+.bazi-today {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.bazi-note {
+  margin: 12px 0 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--divider);
+  color: var(--text-light);
+  font-size: 10px;
+  line-height: 1.55;
+}
+@media (max-width: 350px) {
+  .bazi-stem, .bazi-branch { font-size: 20px; }
+  .bazi-pillar { padding-left: 3px; padding-right: 3px; }
+}
 
 /* Quick Record */
 .quick-record {
@@ -3242,6 +3378,14 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
         </span>
         <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
       </button>
+      <button class="settings-row" onclick="openBaziSheet()">
+        <span class="settings-icon"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+        <span class="settings-row-main">
+          <span class="settings-row-title">生辰排盘</span>
+          <span class="settings-row-sub" id="baziSummary">四柱 · 五行 · 日主参考</span>
+        </span>
+        <svg class="icon settings-chevron" width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+      </button>
     </div>
 
     <details class="settings-card animate-slide report-push-section">
@@ -3464,6 +3608,20 @@ button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { ou
       </div>
       <p class="settings-note">按「消耗」计算；修改后自动保存，输入留空恢复原值。上限用于提醒，不做强制拦截。</p>
       <div id="budgetEditList"></div>
+    </div>
+  </div>
+
+  <!-- 生辰排盘 -->
+  <div class="modal-overlay sheet-overlay" id="baziModal" role="dialog" aria-modal="true" aria-label="生辰排盘">
+    <div class="modal-content sheet-content bazi-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="modal-title">生辰排盘</div>
+        <button class="modal-close" onclick="closeBaziSheet()" aria-label="关闭生辰排盘">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div id="baziBody"></div>
     </div>
   </div>
 
@@ -3858,6 +4016,352 @@ function buildDailyFortune(options) {
     },
     resources,
     disclaimer: FORTUNE_DISCLAIMER
+  };
+}
+
+// core-bazi.js（内联副本，与模块层同口径）
+// 生辰八字排盘：传统历法展示，不做吉凶、财运、健康、投资判断。
+// 纯函数，不读写存储；H5 与小程序共用同一口径。
+
+const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
+const ELEMENT_META = {
+  wood: { name: '木', color: '#4f7d5a' },
+  fire: { name: '火', color: '#b4553f' },
+  earth: { name: '土', color: '#a08048' },
+  metal: { name: '金', color: '#8a8f98' },
+  water: { name: '水', color: '#4b7290' }
+};
+const STEM_ELEMENTS = ['wood', 'wood', 'fire', 'fire', 'earth', 'earth', 'metal', 'metal', 'water', 'water'];
+const BRANCH_ELEMENTS = ['water', 'earth', 'wood', 'wood', 'earth', 'fire', 'fire', 'earth', 'metal', 'metal', 'earth', 'water'];
+// 地支藏干（本气、中气、余气），只作展示，不参与明字五行计数。
+const BRANCH_HIDDEN = {
+  子: ['癸'],
+  丑: ['己', '癸', '辛'],
+  寅: ['甲', '丙', '戊'],
+  卯: ['乙'],
+  辰: ['戊', '乙', '癸'],
+  巳: ['丙', '戊', '庚'],
+  午: ['丁', '己'],
+  未: ['己', '丁', '乙'],
+  申: ['庚', '壬', '戊'],
+  酉: ['辛'],
+  戌: ['戊', '辛', '丁'],
+  亥: ['壬', '甲']
+};
+
+const BAZI_DISCLAIMER = '传统历法与八字排盘展示，仅供文化娱乐与自我认识，不构成预测或决策建议。';
+
+const BAZI_CITIES = [
+  { name: '北京', longitude: 116.4074 },
+  { name: '上海', longitude: 121.4737 },
+  { name: '天津', longitude: 117.2008 },
+  { name: '重庆', longitude: 106.5516 },
+  { name: '广州', longitude: 113.2644 },
+  { name: '深圳', longitude: 114.0579 },
+  { name: '杭州', longitude: 120.1551 },
+  { name: '南京', longitude: 118.7969 },
+  { name: '武汉', longitude: 114.3054 },
+  { name: '成都', longitude: 104.0665 },
+  { name: '西安', longitude: 108.9398 },
+  { name: '苏州', longitude: 120.5853 },
+  { name: '郑州', longitude: 113.6254 },
+  { name: '长沙', longitude: 112.9388 },
+  { name: '青岛', longitude: 120.3826 },
+  { name: '济南', longitude: 117.1201 },
+  { name: '沈阳', longitude: 123.4315 },
+  { name: '大连', longitude: 121.6147 },
+  { name: '哈尔滨', longitude: 126.5349 },
+  { name: '长春', longitude: 125.3235 },
+  { name: '石家庄', longitude: 114.5149 },
+  { name: '太原', longitude: 112.5489 },
+  { name: '呼和浩特', longitude: 111.6708 },
+  { name: '合肥', longitude: 117.2272 },
+  { name: '福州', longitude: 119.2965 },
+  { name: '厦门', longitude: 118.0894 },
+  { name: '南昌', longitude: 115.8582 },
+  { name: '南宁', longitude: 108.3669 },
+  { name: '海口', longitude: 110.1999 },
+  { name: '贵阳', longitude: 106.6302 },
+  { name: '昆明', longitude: 102.8329 },
+  { name: '拉萨', longitude: 91.1409 },
+  { name: '兰州', longitude: 103.8343 },
+  { name: '西宁', longitude: 101.7782 },
+  { name: '银川', longitude: 106.2309 },
+  { name: '乌鲁木齐', longitude: 87.6168 },
+  { name: '香港', longitude: 114.1694 },
+  { name: '澳门', longitude: 113.5439 },
+  { name: '台北', longitude: 121.5654 }
+];
+
+const TERM_NAMES = ['小寒', '大寒', '立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至',
+  '小暑', '大暑', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'];
+const TERM_LONGITUDES = [285, 300, 315, 330, 345, 0, 15, 30, 45, 60, 75, 90,
+  105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270];
+
+function norm360(value) {
+  const result = value % 360;
+  return result < 0 ? result + 360 : result;
+}
+
+function norm180(value) {
+  return ((value % 360) + 540) % 360 - 180;
+}
+
+function julianDayFromDate(date) {
+  return date.getTime() / 86400000 + 2440587.5;
+}
+
+function dateFromJulianDay(jd) {
+  return new Date((jd - 2440587.5) * 86400000);
+}
+
+// Meeus 简化太阳视黄经，精度约 0.01°，足够判断节气时辰边界。
+function apparentSolarLongitude(jd) {
+  const t = (jd - 2451545) / 36525;
+  const l0 = norm360(280.46646 + 36000.76983 * t + 0.0003032 * t * t);
+  const m = (357.52911 + 35999.05029 * t - 0.0001537 * t * t) * Math.PI / 180;
+  const c = (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(m)
+    + (0.019993 - 0.000101 * t) * Math.sin(2 * m)
+    + 0.000289 * Math.sin(3 * m);
+  const omega = (125.04 - 1934.136 * t) * Math.PI / 180;
+  return norm360(l0 + c - 0.00569 - 0.00478 * Math.sin(omega));
+}
+
+function solarTermInstant(year, termIndex) {
+  const target = TERM_LONGITUDES[termIndex];
+  // 以目标节气大致所在月份作为初值，再按太阳每日约 0.9856° 迭代。
+  let jd = 2451545 + (year - 2000) * 365.2422 + (termIndex * 15.2) + 15;
+  for (let i = 0; i < 8; i++) {
+    const diff = norm180(target - apparentSolarLongitude(jd));
+    jd += diff / 0.98564736;
+  }
+  return dateFromJulianDay(jd);
+}
+
+function solarTermsForYear(year) {
+  return TERM_NAMES.map((name, index) => ({
+    index,
+    name,
+    longitude: TERM_LONGITUDES[index],
+    date: solarTermInstant(year, index),
+    isJie: index % 2 === 0
+  }));
+}
+
+function jdnFromParts(year, month, day) {
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  return day + Math.floor((153 * m + 2) / 5) + 365 * y
+    + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+}
+
+// 中国 1986–1991 年夏令时：5 月至 9 月中旬，时钟拨快 1 小时。
+function chinaDstMinutes(year, month, day) {
+  if (year < 1986 || year > 1991) return 0;
+  const ranges = {
+    1986: [[5, 4], [9, 14]],
+    1987: [[4, 12], [9, 13]],
+    1988: [[4, 10], [9, 11]],
+    1989: [[4, 16], [9, 17]],
+    1990: [[4, 15], [9, 16]],
+    1991: [[4, 14], [9, 15]]
+  };
+  const range = ranges[year];
+  const stamp = Date.UTC(year, month - 1, day);
+  return stamp >= Date.UTC(year, range[0][0] - 1, range[0][1])
+    && stamp < Date.UTC(year, range[1][0] - 1, range[1][1]) ? 60 : 0;
+}
+
+function equationOfTime(date) {
+  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
+  const dayOfYear = Math.floor((date.getTime() - start) / 86400000) + 1;
+  const b = 2 * Math.PI * (dayOfYear - 81) / 364;
+  return 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+}
+
+function pad2Bazi(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatChinaWall(date) {
+  return `${date.getUTCFullYear()}-${pad2Bazi(date.getUTCMonth() + 1)}-${pad2Bazi(date.getUTCDate())} `
+    + `${pad2Bazi(date.getUTCHours())}:${pad2Bazi(date.getUTCMinutes())}`;
+}
+
+function buildPillar(key, label, stemIndex, branchIndex) {
+  const stem = STEMS[stemIndex];
+  const branch = BRANCHES[branchIndex];
+  const hidden = BRANCH_HIDDEN[branch] || [];
+  return {
+    key,
+    label,
+    stem,
+    branch,
+    ganzhi: stem + branch,
+    stemIndex,
+    branchIndex,
+    stemElement: STEM_ELEMENTS[stemIndex],
+    branchElement: BRANCH_ELEMENTS[branchIndex],
+    hidden,
+    hiddenElements: hidden.map(item => STEM_ELEMENTS[STEMS.indexOf(item)])
+  };
+}
+
+function findLatestJie(year, month, day, hour, minute) {
+  const dst = chinaDstMinutes(year, month, day);
+  const birthUtc = Date.UTC(year, month - 1, day, hour, minute) - 8 * 3600000 - dst * 60000;
+  const terms = [];
+  for (let y = year - 1; y <= year + 1; y++) {
+    terms.push(...solarTermsForYear(y));
+  }
+  terms.sort((a, b) => a.date - b.date);
+  let latest = null;
+  terms.forEach(term => {
+    if (!term.isJie) return;
+    if (term.date.getTime() <= birthUtc) latest = term;
+  });
+  return latest || terms[0];
+}
+
+function trueSolarTime({ year, month, day, hour, minute, longitude }) {
+  const wallUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const dst = chinaDstMinutes(year, month, day);
+  const standardUtc = wallUtc - dst * 60000;
+  const eot = equationOfTime(new Date(standardUtc));
+  const longitudeMinutes = (longitude - 120) * 4;
+  const trueUtc = standardUtc + (longitudeMinutes + eot) * 60000;
+  return {
+    date: new Date(trueUtc),
+    text: formatChinaWall(new Date(trueUtc)),
+    dstMinutes: dst,
+    equationOfTimeMinutes: eot,
+    longitudeMinutes
+  };
+}
+
+function buildBazi({ year, month, day, hour = 12, minute = 0, longitude = 120, cityName = '' }) {
+  const solar = trueSolarTime({ year, month, day, hour, minute, longitude });
+  const local = solar.date;
+  const localYear = local.getUTCFullYear();
+  const localMonth = local.getUTCMonth() + 1;
+  const localDay = local.getUTCDate();
+  const localHour = local.getUTCHours();
+  const localMinute = local.getUTCMinutes();
+
+  const lichun = solarTermInstant(year, 2);
+  const dst = chinaDstMinutes(year, month, day);
+  const birthWall = Date.UTC(year, month - 1, day, hour, minute) - 8 * 3600000 - dst * 60000;
+  const solarYear = birthWall < lichun.getTime() ? year - 1 : year;
+  const yearStemIndex = ((solarYear - 4) % 10 + 10) % 10;
+  const yearBranchIndex = ((solarYear - 4) % 12 + 12) % 12;
+
+  const latestJie = findLatestJie(year, month, day, hour, minute);
+  const monthBranchIndex = ((latestJie.index / 2) + 1) % 12;
+  const monthOrder = (monthBranchIndex - 2 + 12) % 12;
+  const monthStemIndex = ((yearStemIndex % 5) * 2 + 2 + monthOrder) % 10;
+
+  let dayYear = localYear;
+  let dayMonth = localMonth;
+  let dayDate = localDay;
+  if (localHour >= 23) {
+    const next = new Date(Date.UTC(localYear, localMonth - 1, localDay + 1));
+    dayYear = next.getUTCFullYear();
+    dayMonth = next.getUTCMonth() + 1;
+    dayDate = next.getUTCDate();
+  }
+  const jdn = jdnFromParts(dayYear, dayMonth, dayDate);
+  const dayIndex = ((jdn + 49) % 60 + 60) % 60;
+  const dayStemIndex = dayIndex % 10;
+  const dayBranchIndex = dayIndex % 12;
+
+  const hourBranchIndex = Math.floor(((localHour + 1) % 24) / 2);
+  const hourStemIndex = ((dayStemIndex % 5) * 2 + hourBranchIndex) % 10;
+
+  const pillars = {
+    year: buildPillar('year', '年柱', yearStemIndex, yearBranchIndex),
+    month: buildPillar('month', '月柱', monthStemIndex, monthBranchIndex),
+    day: buildPillar('day', '日柱', dayStemIndex, dayBranchIndex),
+    hour: buildPillar('hour', '时柱', hourStemIndex, hourBranchIndex)
+  };
+
+  const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  const weighted = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  const weights = { year: 1, month: 1, day: 1, hour: 1 };
+  Object.keys(pillars).forEach(key => {
+    const pillar = pillars[key];
+    counts[pillar.stemElement] += 1;
+    counts[pillar.branchElement] += 1;
+    weighted[pillar.stemElement] += weights[key];
+    weighted[pillar.branchElement] += key === 'month' ? 3 : weights[key];
+  });
+
+  const dayMasterElement = pillars.day.stemElement;
+  const resourceElement = ELEMENTS[(ELEMENTS.indexOf(dayMasterElement) + 4) % 5];
+  const support = weighted[dayMasterElement] + weighted[resourceElement];
+  const total = Object.values(weighted).reduce((sum, value) => sum + value, 0);
+  const drain = total - support;
+  const ratio = total ? support / total : 0;
+  const strengthLabel = ratio >= 0.6 ? '偏强' : ratio <= 0.4 ? '偏弱' : '中和';
+  const missingElements = ELEMENTS.filter(element => counts[element] === 0);
+
+  const today = buildTodayPillars(new Date(), longitude);
+
+  return {
+    input: { year, month, day, hour, minute, longitude, cityName },
+    solar,
+    pillars,
+    dayMaster: {
+      stem: pillars.day.stem,
+      element: dayMasterElement,
+      elementName: ELEMENT_META[dayMasterElement].name,
+      strength: {
+        label: strengthLabel,
+        ratio: Math.round(ratio * 100),
+        support,
+        drain,
+        note: '按明字与月令加权的简化参考，不作命理结论'
+      }
+    },
+    fiveElements: ELEMENTS.map(element => ({
+      element,
+      name: ELEMENT_META[element].name,
+      color: ELEMENT_META[element].color,
+      count: counts[element],
+      weighted: weighted[element]
+    })),
+    missingElements: missingElements.map(element => ELEMENT_META[element].name),
+    monthOrder,
+    monthJie: latestJie.name,
+    today,
+    disclaimer: BAZI_DISCLAIMER
+  };
+}
+
+function buildTodayPillars(date = new Date(), longitude = 120) {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const noon = new Date(Date.UTC(year, month - 1, day, 12, 0));
+  const solar = trueSolarTime({ year, month, day, hour: 12, minute: 0, longitude });
+  const lichun = solarTermInstant(year, 2);
+  const solarYear = (noon.getTime() - 8 * 3600000) < lichun.getTime() ? year - 1 : year;
+  const yearStemIndex = ((solarYear - 4) % 10 + 10) % 10;
+  const yearBranchIndex = ((solarYear - 4) % 12 + 12) % 12;
+  const latestJie = findLatestJie(year, month, day, 12, 0);
+  const monthBranchIndex = ((latestJie.index / 2) + 1) % 12;
+  const monthOrder = (monthBranchIndex - 2 + 12) % 12;
+  const monthStemIndex = ((yearStemIndex % 5) * 2 + 2 + monthOrder) % 10;
+  const local = solar.date;
+  const jdn = jdnFromParts(local.getUTCFullYear(), local.getUTCMonth() + 1, local.getUTCDate());
+  const dayIndex = ((jdn + 49) % 60 + 60) % 60;
+  return {
+    year: STEMS[yearStemIndex] + BRANCHES[yearBranchIndex],
+    month: STEMS[monthStemIndex] + BRANCHES[monthBranchIndex],
+    day: STEMS[dayIndex % 10] + BRANCHES[dayIndex % 12],
+    dateKey: `${year}-${pad2Bazi(month)}-${pad2Bazi(day)}`
   };
 }
 const CATEGORIES = {
@@ -4395,6 +4899,7 @@ function updateAllUI() {
   updateProfilePage();
   updateBudgetEditList();
   renderDailySign();
+  updateBaziEntry();
 }
 
 // 今日修身签：只读当前账本，不写入任何状态；同一天同一账本得到稳定结果。
@@ -4418,6 +4923,7 @@ function renderDailySign() {
       <div class="daily-sign-action ji"><span class="daily-sign-mark">忌</span><span>${escapeHtml(item.ji)}</span></div>
     </div>
   `).join('');
+  const hasBazi = !!loadBaziProfile();
   el.innerHTML = `
     <div class="daily-sign-head">
       <div class="daily-sign-headtext">
@@ -4430,8 +4936,269 @@ function renderDailySign() {
     <blockquote class="daily-sign-quote">${escapeHtml(fortune.theme.quote)}</blockquote>
     <p class="daily-sign-reading">${escapeHtml(fortune.theme.reading)}</p>
     <div class="daily-sign-resources">${rows}</div>
+    <button class="daily-sign-bazi-link" onclick="openBaziSheet()">${hasBazi ? '查看生辰排盘' : '录入生辰 · 查看排盘'}</button>
     <p class="daily-sign-note">${escapeHtml(fortune.disclaimer)}</p>
   `;
+}
+
+// ============ 生辰排盘 ============
+// 只做传统历法展示：四柱、五行明字、日主强弱参考；不输出吉凶、财运、健康、投资结论。
+const BAZI_STORAGE_BASE = 'xiushenji_bazi';
+let baziEditing = false;
+
+function loadBaziProfile() {
+  const profile = readScopedJSON(BAZI_STORAGE_BASE);
+  if (!profile || typeof profile !== 'object') return null;
+  const year = Number(profile.year);
+  const month = Number(profile.month);
+  const day = Number(profile.day);
+  const hour = Number(profile.hour);
+  const minute = Number(profile.minute);
+  const longitude = Number(profile.longitude);
+  if (![year, month, day, hour, minute, longitude].every(Number.isFinite)) return null;
+  return { year, month, day, hour, minute, longitude, cityName: String(profile.cityName || '') };
+}
+
+function baziPad(value) {
+  return String(value).padStart(2, '0');
+}
+
+function baziDateValue(profile) {
+  if (!profile) return '';
+  return `${profile.year}-${baziPad(profile.month)}-${baziPad(profile.day)}`;
+}
+
+function baziTimeValue(profile) {
+  if (!profile) return '12:00';
+  return `${baziPad(profile.hour)}:${baziPad(profile.minute)}`;
+}
+
+function baziElementName(element) {
+  return ELEMENT_META[element] ? ELEMENT_META[element].name : '';
+}
+
+function baziCityOptions(selected) {
+  const options = BAZI_CITIES.map(city => {
+    const label = `${city.name}（${city.longitude.toFixed(2)}°E）`;
+    return `<option value="${escapeHtml(city.name)}" ${city.name === selected ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+  }).join('');
+  return options + `<option value="manual" ${selected && !BAZI_CITIES.some(city => city.name === selected) ? 'selected' : ''}>手动输入经度</option>`;
+}
+
+function baziFormHtml(profile) {
+  const city = profile ? profile.cityName : '北京';
+  const longitude = profile ? profile.longitude : 116.4074;
+  const today = new Date();
+  const maxDate = `${today.getFullYear()}-${baziPad(today.getMonth() + 1)}-${baziPad(today.getDate())}`;
+  return `
+    <p class="bazi-intro">按北京时间填写出生年月日时。出生地只用于经度校正和真太阳时，不上传、不参与记账。</p>
+    <div class="bazi-form">
+      <label class="bazi-field"><span>出生日期</span>
+        <input class="bazi-input" type="date" id="baziBirthDate" min="1900-01-01" max="${maxDate}" value="${baziDateValue(profile)}">
+      </label>
+      <div class="bazi-form-row">
+        <label class="bazi-field"><span>出生时间</span>
+          <input class="bazi-input" type="time" id="baziBirthTime" value="${baziTimeValue(profile)}">
+        </label>
+        <label class="bazi-field"><span>出生地</span>
+          <select class="bazi-input" id="baziCity" onchange="syncBaziLongitude()">${baziCityOptions(city)}</select>
+        </label>
+      </div>
+      <label class="bazi-field"><span>出生地经度（东经）</span>
+        <input class="bazi-input" type="number" id="baziLongitude" min="73" max="135" step="0.0001" value="${escapeHtml(String(longitude))}" ${profile && BAZI_CITIES.some(item => item.name === city) ? 'readonly' : ''}>
+      </label>
+      <div class="bazi-form-note">真太阳时 = 北京时间 + 经度校正 + 均时差；1986–1991 年夏季夏令时按 1 小时自动折算。23:00 起按子初换日。</div>
+      <div class="bazi-actions">
+        <button class="modal-btn primary" onclick="saveBaziProfile()">保存并排盘</button>
+        ${profile ? '<button class="modal-btn ghost" onclick="cancelBaziEdit()">取消</button>' : ''}
+      </div>
+    </div>
+  `;
+}
+
+function baziResultHtml(profile) {
+  let result;
+  try {
+    result = buildBazi(profile);
+  } catch (err) {
+    console.warn('八字排盘失败：', err);
+    return '<p class="bazi-intro">排盘失败，请检查出生日期、时间和经度。</p>' + baziFormHtml(profile);
+  }
+  const p = result.pillars;
+  const order = ['year', 'month', 'day', 'hour'];
+  const pillarHtml = order.map(key => {
+    const pillar = p[key];
+    const stemColor = ELEMENT_META[pillar.stemElement].color;
+    const branchColor = ELEMENT_META[pillar.branchElement].color;
+    return `
+      <div class="bazi-pillar">
+        <div class="bazi-pillar-label">${pillar.label}</div>
+        <div class="bazi-pillar-chars">
+          <span class="bazi-stem" style="color:${stemColor}">${pillar.stem}</span>
+          <span class="bazi-branch" style="color:${branchColor}">${pillar.branch}</span>
+        </div>
+        <div class="bazi-pillar-elements">${baziElementName(pillar.stemElement)} · ${baziElementName(pillar.branchElement)}</div>
+        <div class="bazi-pillar-hidden">藏 ${pillar.hidden.join('') || '—'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const maxCount = Math.max(1, ...result.fiveElements.map(item => item.count));
+  const bars = result.fiveElements.map(item => `
+    <div class="bazi-bar-row">
+      <span class="bazi-bar-name">${item.name}</span>
+      <span class="bazi-bar-track"><span class="bazi-bar-fill" style="width:${Math.round(item.count / maxCount * 100)}%;background:${item.color}"></span></span>
+      <span class="bazi-bar-count">${item.count}</span>
+    </div>
+  `).join('');
+
+  const missing = result.missingElements.length
+    ? `明字未见：${result.missingElements.join('、')}`
+    : '五行明字齐全';
+  const dstNote = result.solar.dstMinutes ? ' · 已扣除夏令时 1 小时' : '';
+  const cityName = profile.cityName || '按经度';
+  const birthText = `${profile.year}-${baziPad(profile.month)}-${baziPad(profile.day)} ${baziPad(profile.hour)}:${baziPad(profile.minute)}`;
+
+  return `
+    <div class="bazi-result-head">
+      <div>
+        <div class="bazi-kicker">生辰四柱</div>
+        <div class="bazi-title">${p.year.ganzhi} · ${p.month.ganzhi} · ${p.day.ganzhi} · ${p.hour.ganzhi}</div>
+        <div class="bazi-sub">${escapeHtml(cityName)} · ${birthText} 北京时间<br>真太阳时 ${result.solar.text}${dstNote}</div>
+      </div>
+      <div class="bazi-seal" aria-hidden="true">盘</div>
+    </div>
+    <div class="bazi-pillar-grid">${pillarHtml}</div>
+    <div class="bazi-section">
+      <div class="bazi-section-title"><span>五行明字</span><small>天干地支 8 字</small></div>
+      <div class="bazi-bars">${bars}</div>
+      <div class="bazi-today">${missing}</div>
+    </div>
+    <div class="bazi-daymaster">
+      <div class="bazi-daymaster-main">日主：${result.dayMaster.stem}${result.dayMaster.elementName} · 简化参考 ${result.dayMaster.strength.label}</div>
+      <div class="bazi-daymaster-note">${result.dayMaster.strength.note}；月令 ${result.monthJie} 后，${p.month.branch}月。强弱只看明字与月令权重，不等同于专业命理判断。</div>
+    </div>
+    <div class="bazi-today">今日干支：${result.today.year}年 ${result.today.month}月 ${result.today.day}日（历法对照，不作吉凶判断）</div>
+    <div class="bazi-actions">
+      <button class="modal-btn ghost" onclick="editBaziProfile()">修改生辰</button>
+      <button class="modal-btn danger" onclick="deleteBaziProfile()">删除生辰</button>
+    </div>
+    <p class="bazi-note">${escapeHtml(result.disclaimer)}</p>
+  `;
+}
+
+function renderBaziSheet() {
+  const body = document.getElementById('baziBody');
+  if (!body) return;
+  const profile = loadBaziProfile();
+  if (!profile || baziEditing) {
+    body.innerHTML = baziFormHtml(profile);
+    return;
+  }
+  body.innerHTML = baziResultHtml(profile);
+}
+
+function openBaziSheet() {
+  baziEditing = !loadBaziProfile();
+  renderBaziSheet();
+  openModal('baziModal');
+}
+
+function closeBaziSheet() {
+  closeModal('baziModal');
+}
+
+function syncBaziLongitude() {
+  const select = document.getElementById('baziCity');
+  const input = document.getElementById('baziLongitude');
+  if (!select || !input) return;
+  if (select.value === 'manual') {
+    input.readOnly = false;
+    input.focus();
+    return;
+  }
+  const city = BAZI_CITIES.find(item => item.name === select.value);
+  if (city) {
+    input.value = city.longitude;
+    input.readOnly = true;
+  }
+}
+
+function saveBaziProfile() {
+  const dateValue = (document.getElementById('baziBirthDate') || {}).value || '';
+  const timeValue = (document.getElementById('baziBirthTime') || {}).value || '';
+  const citySelect = document.getElementById('baziCity');
+  const longitudeInput = document.getElementById('baziLongitude');
+  if (!dateValue || !timeValue) {
+    showToast('请填写出生日期和时间');
+    return;
+  }
+  const dateParts = dateValue.split('-').map(Number);
+  const timeParts = timeValue.split(':').map(Number);
+  const longitude = Number(longitudeInput ? longitudeInput.value : 116.4074);
+  if (!dateParts.every(Number.isFinite) || !timeParts.every(Number.isFinite)) {
+    showToast('出生日期或时间格式不正确');
+    return;
+  }
+  if (!(longitude >= 73 && longitude <= 135)) {
+    showToast('经度需在 73–135 之间');
+    return;
+  }
+  const cityName = citySelect && citySelect.value !== 'manual' ? citySelect.value : '手动经度';
+  const profile = {
+    year: dateParts[0],
+    month: dateParts[1],
+    day: dateParts[2],
+    hour: timeParts[0],
+    minute: timeParts[1],
+    longitude,
+    cityName
+  };
+  try {
+    localStorage.setItem(scopedStorageKey(BAZI_STORAGE_BASE), JSON.stringify(profile));
+  } catch (err) {
+    console.warn('保存生辰信息失败：', err);
+    showToast('生辰信息保存失败，请检查浏览器存储权限');
+    return;
+  }
+  baziEditing = false;
+  renderBaziSheet();
+  updateBaziEntry();
+  renderDailySign();
+  showToast('生辰已保存在本机');
+}
+
+function editBaziProfile() {
+  baziEditing = true;
+  renderBaziSheet();
+}
+
+function cancelBaziEdit() {
+  baziEditing = false;
+  renderBaziSheet();
+}
+
+function deleteBaziProfile() {
+  if (!confirm('删除本机保存的生辰信息？')) return;
+  try {
+    localStorage.removeItem(scopedStorageKey(BAZI_STORAGE_BASE));
+  } catch (err) {
+    console.warn('删除生辰信息失败：', err);
+  }
+  baziEditing = true;
+  renderBaziSheet();
+  updateBaziEntry();
+  renderDailySign();
+  showToast('已删除生辰信息');
+}
+
+function updateBaziEntry() {
+  const el = document.getElementById('baziSummary');
+  if (!el) return;
+  const profile = loadBaziProfile();
+  el.textContent = profile
+    ? `${profile.cityName || '出生地'} · 已录入`
+    : '四柱 · 五行 · 日主参考';
 }
 
 function updateSummaryCards() {

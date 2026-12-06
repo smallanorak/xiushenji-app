@@ -9,6 +9,7 @@ import { DB_VERSION_CURRENT, LOCAL_SCHEMA_CURRENT } from './core-migrate.js';
 import { parseAmount as moduleParseAmount } from './core-math.js';
 import { buildReportSummary as moduleReportSummary } from './core-report.js';
 import { buildDailyFortune as moduleDailyFortune, FORTUNE_DISCLAIMER as moduleFortuneDisclaimer } from './core-fortune.js';
+import { buildBazi as moduleBazi, BAZI_DISCLAIMER as moduleBaziDisclaimer } from './core-bazi.js';
 import {
   toRecordTime as moduleRecordTime, toApiPayload as modulePayload,
   fingerprint as moduleFingerprint, planMerge as modulePlanMerge, fromApiRecord as moduleFromRemote,
@@ -50,7 +51,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(
-  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, RESOURCE_KEYS, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, syncState, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions, buildReportSummary, recordInScope, dataScopeOwner, buildDailyFortune, FORTUNE_DISCLAIMER };',
+  code + '\n;globalThis.__inline = { QUICK_TAGS, CATEGORIES, RESOURCE_META, RESOURCE_KEYS, quickTagsOf, parseAmount, DB_VERSION, LOCAL_SCHEMA_VERSION, escapeHtml, state, syncState, updateCategoryGrid, syncPayload, syncFromRemote, syncFingerprint, syncPlan, syncRecordTime, SYNC_PAGE_SIZE, renderSyncCard, syncRemotePatch, syncPlanDeletions, syncOwnerKey, syncIsForeign, syncShouldPauseDeletions, buildReportSummary, recordInScope, dataScopeOwner, buildDailyFortune, FORTUNE_DISCLAIMER, buildBazi, BAZI_CITIES, BAZI_DISCLAIMER };',
   sandbox
 );
 const inline = sandbox.__inline;
@@ -296,5 +297,19 @@ assert.equal(inline.FORTUNE_DISCLAIMER, moduleFortuneDisclaimer);
 assert.equal(inlineFortune.resources.length, 4, '今日修身签必须覆盖四资源');
 assert.equal(inlineFortune.resources.find(item => item.type === 'money').tone, 'consume');
 assert.equal(inlineFortune.resources.find(item => item.type === 'emotion').tone, 'empty');
+
+// 13. 八字排盘：页面内实现必须与 core-bazi.js 同口径
+const baziArgs = { year: 2024, month: 2, day: 10, hour: 12, minute: 0, longitude: 116.4074, cityName: '北京' };
+const inlineBazi = inline.buildBazi(baziArgs);
+const moduleBaziResult = moduleBazi(baziArgs);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(inlineBazi)),
+  JSON.parse(JSON.stringify(moduleBaziResult)),
+  '八字排盘两份实现不一致'
+);
+assert.equal(inlineBazi.pillars.year.ganzhi, '甲辰');
+assert.equal(inlineBazi.pillars.hour.ganzhi, '庚午');
+assert.equal(inline.BAZI_DISCLAIMER, moduleBaziDisclaimer);
+assert.ok(Array.isArray(inline.BAZI_CITIES) && inline.BAZI_CITIES.length >= 30, '出生地经度表应内置至少 30 个城市');
 
 console.log('✅ html-inline 一致性测试通过');
