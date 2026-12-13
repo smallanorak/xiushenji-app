@@ -1,6 +1,6 @@
 # 修身记 · xiushenji
 
-> 给高压知识工作者的四资源账本：把金钱、时间、情感、精力放在同一本账里，少记一点，看清一点。
+> 给高压知识工作者的四资源账本：金钱、时间、情感、精力记在同一本账里，填得少，看得清。
 
 [English](README.en.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Support](SUPPORT.md) · [架构](docs/ARCHITECTURE.md)
 
