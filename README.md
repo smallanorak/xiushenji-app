@@ -18,7 +18,7 @@
 
 ## 维护状态
 
-- **当前版本**：`v0.1.0`，可日常使用，仍在快速迭代。
+- **当前版本**：`v0.2.0`（2026-12-18），新增今日修身签、生辰排盘、九套主题与微信小程序 MVP；可日常使用，仍在快速迭代。
 - **分支模型**：`main` 稳定可发布，`develop` 集成下一版本；详见 [`docs/BRANCHING.md`](docs/BRANCHING.md)。
 - **发布节奏**：按需发布，不承诺固定周期；版本和兼容性见 [`CHANGELOG.md`](CHANGELOG.md)。
 - **反馈入口**：使用问题去 Discussions，可复现 bug 去 Issues；安全问题和商业支持边界见 [`SUPPORT.md`](SUPPORT.md)。
